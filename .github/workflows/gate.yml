@@ -1,0 +1,16 @@
+name: gate
+on: [push, workflow_dispatch]
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: proof-of-play — fresh problems, exact marks, the keep rule, the ladder
+        run: node loop.test.mjs
+      # Pinned. An unpinned gate is a gate somebody else can change. No baseline: nothing is excused.
+      - name: witness — try to break the tests
+        run: |
+          git clone --depth 1 --branch v0.2 https://github.com/sjgant80-hub/witness.git /tmp/witness
+          for k in problems keep protocol; do node /tmp/witness/witness.mjs mutate $k.mjs --cap 400 --test "node loop.test.mjs" || exit 1; done
