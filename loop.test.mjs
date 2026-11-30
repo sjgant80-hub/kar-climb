@@ -1,6 +1,6 @@
 // loop.test.mjs — PROOF-OF-PLAY for Kar's nightly climb: fresh problems, exact marks, a keep rule that cannot be talked into it.
 import P, { rng, TEMPLATES, tonight, answerOf, mark } from './problems.mjs';
-import K, { ALPHA, signP, verdict } from './keep.mjs';
+import K, { ALPHA, signP, verdict, best } from './keep.mjs';
 import R, { MIN_LEN, MAX_LEN, proposerPrompt, clean, FIRST_CHAMPION } from './protocol.mjs';
 
 let pass = 0, fail = 0;
@@ -124,6 +124,19 @@ console.log('\n=== §4 · ⚑ THE KEEP RULE: BETTER, AND NOT BY LUCK ===');
   const four = verdict(Array(4).fill(F), Array(4).fill(T));
   ok(!four.keep && four.p === 1 / 16 && four.p > ALPHA, 'four straight wins do not: 1 in 16 is above the bar');
   ok(ALPHA === 1 / 32, 'the bar is 1 in 32');
+  const F5 = Array(5).fill(F), T5 = Array(5).fill(T), F6 = Array(6).fill(F), T6 = Array(6).fill(T);
+  ok(verdict(F5, T5, 1 / 64).keep === false && verdict(F6, T6, 1 / 64).keep === true, '⚑ a tighter bar: five straight wins miss 1 in 64, six clear it');
+  ok(/1-in-64/.test(verdict([F, F, F, F, F, T], [T, T, T, T, T, T], 1 / 64).why), 'the reason names the bar actually used');
+  const two = best(F5, [T5, T5]);
+  ok(two.alpha === 1 / 64 && two.pick === -1 && two.verdicts.length === 2, '⚑ two challengers split the bar: five straight wins each is no longer enough');
+  const b6 = best(F6, [[T, T, T, T, T, F], T6]);
+  ok(b6.pick === 1 && b6.verdicts[1].keep && !b6.verdicts[0].keep, 'the one that clears the split bar is kept');
+  const F7 = Array(7).fill(F), T7 = Array(7).fill(T);
+  ok(best(F7, [[T, T, T, T, T, T, F], T7]).pick === 1 && best(F7, [T7, [T, T, T, T, T, T, F]]).pick === 0, 'of two that clear it, the smaller p wins, either order');
+  ok(best(F6, [T6, T6]).pick === 0, 'a tie keeps the first');
+  ok(best(Array(8).fill(F), [[T, T, T, T, T, T, T, F], [F, T, T, T, T, T, T, T]]).pick === 0, 'equal p and equal wins keep the first');
+  ok(best(F6, []).pick === -1 && best(F6, null).pick === -1 && best(F6, [T6]).alpha === ALPHA, 'no challengers, nothing kept; one challenger keeps the full bar');
+  ok(K.best === best, 'the default export carries best');
   const truthy = verdict([0, 0, 0, 0, 0, 0], ['yes', 1, 1, 1, 1, 1]);
   ok(truthy.wins === 0 && !truthy.keep, 'only true counts as right: a truthy mark is not a win');
   ok(verdict([F, F, F, F, F, F], [T, T, T, T, T, T]).challengerRight === 6 && verdict([T, T, F], [T, T, T]).championRight === 2 && verdict([T, 1, F], [T, T, T]).championRight === 1, 'the totals are counted, and only true counts');

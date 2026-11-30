@@ -11,29 +11,32 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, appendFileSync, rea
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tonight, mark, answerOf, nextLevel } from './problems.mjs';
-import { verdict, ALPHA } from './keep.mjs';
+import { best } from './keep.mjs';
 import { proposerPrompt, clean, FIRST_CHAMPION } from './protocol.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const NIGHTS = join(HERE, 'nights'), CHAMP = join(HERE, 'champion.json'), LEDGER = join(HERE, 'ledger.jsonl');
 const MODEL = 'qwen2.5:7b', OLLAMA = 'http://localhost:11434';
+// two minds propose; Kar (MODEL) always does the answering, so every score is Kar's. A proposer that is not installed sits out.
+const PROPOSERS = [{ who: 'kar-7b', model: MODEL }, { who: 'abliterated-27b', model: 'huihui_ai/Qwen3.8-abliterated:latest' }];
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const DRY = process.argv.includes('--dry');
 const localNight = () => { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
 const night = arg('--night', localNight()), N = DRY ? 3 : Number(arg('--n', 30));
 const say = (m) => console.log(m);
 
-async function ask(system, prompt, max) {
+async function ask(system, prompt, max, model = MODEL) {
   const r = await fetch(OLLAMA + '/api/generate', { method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ model: MODEL, system, prompt, stream: false, keep_alive: '10m', options: { temperature: 0, seed: 7, num_predict: max } }) });
+    body: JSON.stringify({ model, system, prompt, stream: false, think: false, keep_alive: '10m', options: { temperature: 0, seed: 7, num_predict: max } }) });
   if (!r.ok) throw new Error(`Ollama ${r.status}`);
-  return String((await r.json()).response || '');
+  return String((await r.json()).response || '').replace(/<think>[\s\S]*?<\/think>/g, '').trim();
 }
 
 mkdirSync(NIGHTS, { recursive: true });
 const out = join(NIGHTS, `${DRY ? 'dry-' : ''}${night}.json`);
 if (existsSync(out) && !DRY) { say(`night ${night}: already climbed — one proposal a night`); process.exit(0); }
-try { await fetch(OLLAMA + '/api/tags'); } catch { appendFileSync(LEDGER, JSON.stringify({ night, status: 'skipped', why: 'Ollama did not answer' }) + '\n'); say('Ollama down — honest skip'); process.exit(0); }
+let installed = [];
+try { installed = ((await (await fetch(OLLAMA + '/api/tags')).json()).models || []).map((m) => m.name); } catch { appendFileSync(LEDGER, JSON.stringify({ night, status: 'skipped', why: 'Ollama did not answer' }) + '\n'); say('Ollama down — honest skip'); process.exit(0); }
 
 const champ = existsSync(CHAMP) ? JSON.parse(readFileSync(CHAMP, 'utf8')) : { protocol: FIRST_CHAMPION, since: night, by: 'first champion', history: [] };
 // last night's misses: the champion's wrong answers in the most recent real night on record
@@ -47,37 +50,53 @@ const misses = last ? last.problems.filter((p) => !p.champion.right).map((p) => 
 
 const started = new Date().toISOString();
 say(`== Kar's climb · night ${night} · ${MODEL} · level ${level} · champion since ${champ.since} · ${misses.length} misses from last night`);
-const raw = await ask('', proposerPrompt(champ.protocol, misses), 400);
-const prop = clean(raw, champ.protocol);
-say(prop.ok ? `proposal: ${prop.protocol.slice(0, 160)}${prop.protocol.length > 160 ? '…' : ''}` : `proposal refused: ${prop.why}`);
+const proposals = [];
+for (const P of PROPOSERS) {
+  if (!installed.includes(P.model)) { proposals.push({ who: P.who, model: P.model, raw: null, ok: false, why: 'not installed' }); say(`${P.who}: not installed, sits out`); continue; }
+  let raw;
+  // a proposer that cannot load (out of memory, measured 30 Nov) sits out; the night goes on with the others
+  try { raw = await ask('', proposerPrompt(champ.protocol, misses), 400, P.model); }
+  catch (e) { proposals.push({ who: P.who, model: P.model, raw: null, ok: false, why: 'could not answer: ' + String(e.message).slice(0, 120) }); say(`${P.who}: could not answer, sits out`); continue; }
+  // free the memory: Kar and the 27B do not fit loaded together (measured 30 Nov: the 14B failed to load beside the 27B)
+  await fetch(OLLAMA + '/api/generate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model: P.model, keep_alive: 0 }) }).catch(() => {});
+  const c = clean(raw, champ.protocol);
+  // two proposers writing the same text are one challenger, not two
+  const dup = c.ok && proposals.some((q) => q.ok && q.protocol === c.protocol);
+  proposals.push({ who: P.who, model: P.model, raw, ok: c.ok && !dup, protocol: c.ok ? c.protocol : null, why: dup ? 'the same as an earlier proposal' : c.ok ? null : c.why });
+  say(c.ok && !dup ? `${P.who} proposes: ${c.protocol.slice(0, 140)}${c.protocol.length > 140 ? '…' : ''}` : `${P.who}: refused (${dup ? 'duplicate' : c.why})`);
+}
+const live = proposals.filter((q) => q.ok);
 
 const problems = tonight(Number(night), N, level);           // made only now, after the proposal is fixed
 const rec = { night, model: MODEL, started, n: N, level, champion: champ.protocol, championSince: champ.since,
-  missesShown: misses.length, proposalRaw: raw, proposal: prop.ok ? prop.protocol : null, proposalRefused: prop.ok ? null : prop.why, problems: [] };
+  missesShown: misses.length, proposals, problems: [] };
 for (const p of problems) {
   const c = await ask(champ.protocol, p.text, 300);
   const row = { id: p.id, text: p.text, answer: p.answer, champion: { reply: c, said: answerOf(c), right: mark([p], [c])[0] } };
-  if (prop.ok) { const x = await ask(prop.protocol, p.text, 300); row.challenger = { reply: x, said: answerOf(x), right: mark([p], [x])[0] }; }
+  row.challengers = [];
+  for (const q of live) { const x = await ask(q.protocol, p.text, 300); row.challengers.push({ who: q.who, reply: x, said: answerOf(x), right: mark([p], [x])[0] }); }
   rec.problems.push(row);
-  say(`${p.id}: answer ${p.answer} · champion ${row.champion.said}${row.champion.right ? ' ✓' : ' ✗'}${row.challenger ? ` · challenger ${row.challenger.said}${row.challenger.right ? ' ✓' : ' ✗'}` : ''}`);
+  say(`${p.id}: answer ${p.answer} · champion ${row.champion.said}${row.champion.right ? ' ✓' : ' ✗'}${row.challengers.map((x) => ` · ${x.who} ${x.said}${x.right ? ' ✓' : ' ✗'}`).join('')}`);
 }
 const champRight = rec.problems.filter((p) => p.champion.right).length;
 rec.championRight = champRight;
-if (prop.ok) {
-  const v = verdict(rec.problems.map((p) => p.champion.right), rec.problems.map((p) => p.challenger.right));
-  rec.verdict = v;
-  if (v.keep && !DRY) {
-    const next = { protocol: prop.protocol, since: night, by: 'kept by keep.mjs', history: [...(champ.history || []), { protocol: champ.protocol, since: champ.since, until: night }] };
+if (live.length) {
+  const b = best(rec.problems.map((p) => p.champion.right), live.map((_, i) => rec.problems.map((p) => p.challengers[i].right)));
+  rec.alpha = b.alpha;
+  rec.verdicts = b.verdicts.map((v, i) => ({ who: live[i].who, ...v }));
+  rec.verdict = b.pick >= 0 ? rec.verdicts[b.pick] : { keep: false, why: rec.verdicts.map((v) => `${v.who}: ${v.why}`).join('; ') };
+  if (b.pick >= 0 && !DRY) {
+    const next = { protocol: live[b.pick].protocol, since: night, by: `proposed by ${live[b.pick].who}, kept by keep.mjs`, history: [...(champ.history || []), { protocol: champ.protocol, since: champ.since, by: champ.by, until: night }] };
     writeFileSync(CHAMP, JSON.stringify(next, null, 1) + '\n');
   }
 }
 rec.finished = new Date().toISOString();
 writeFileSync(out, JSON.stringify(rec, null, 1) + '\n');
 const line = { night, status: DRY ? 'dry' : 'climbed', n: N, level, championRight: champRight,
-  proposal: prop.ok ? 'tried' : 'refused: ' + prop.why,
-  ...(rec.verdict ? { challengerRight: rec.verdict.challengerRight, wins: rec.verdict.wins, losses: rec.verdict.losses, p: rec.verdict.p, kept: rec.verdict.keep && !DRY, why: rec.verdict.why } : {}) };
+  proposals: proposals.map((q) => ({ who: q.who, tried: q.ok, ...(q.ok ? {} : { why: q.why }) })),
+  ...(rec.verdicts ? { alpha: rec.alpha, challengers: rec.verdicts.map((v) => ({ who: v.who, right: v.challengerRight, wins: v.wins, losses: v.losses, p: v.p })), kept: rec.verdict.keep && !DRY ? rec.verdict.who : null, why: rec.verdict.why } : {}) };
 if (!DRY) appendFileSync(LEDGER, JSON.stringify(line) + '\n');
-say(`night ${night} · level ${level}: champion ${champRight}/${N}` + (rec.verdict ? ` · challenger ${rec.verdict.challengerRight}/${N} · ${rec.verdict.why} (bar: p ≤ ${ALPHA})` : ''));
+say(`night ${night} · level ${level}: champion ${champRight}/${N}` + (rec.verdicts ? rec.verdicts.map((v) => ` · ${v.who} ${v.challengerRight}/${N}`).join('') + ` · ${rec.verdict.why} (bar per challenger: p ≤ 1/${Math.round(1 / rec.alpha)})` : ' · no challenger'));
 
 // publish the night: this night's record, the ledger and the champion, nothing else, as the noreply identity
 if (!DRY) {
@@ -86,7 +105,7 @@ if (!DRY) {
   try {
     const files = [`nights/${night}.json`, 'ledger.jsonl', ...(existsSync(CHAMP) ? ['champion.json'] : [])];
     git('add', '--', ...files);
-    git('commit', '-m', `night ${night} · level ${level}: champion ${champRight}/${N}` + (rec.verdict ? ` · challenger ${rec.verdict.challengerRight}/${N} · ${rec.verdict.keep ? 'KEPT' : 'dropped'}` : ' · no challenger'));
+    git('commit', '-m', `night ${night} · level ${level}: champion ${champRight}/${N}` + (rec.verdicts ? ` · ${rec.verdict.keep && !DRY ? 'KEPT ' + rec.verdict.who : 'none kept'}` : ' · no challenger'));
     git('push', '-q');
     say('published: ' + git('log', '--format=%h', '-1').trim());
   } catch (e) { say('not published (the night is still recorded here): ' + String(e.stderr || e.message).split('\n')[0]); }
