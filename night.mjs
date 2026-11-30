@@ -78,3 +78,16 @@ const line = { night, status: DRY ? 'dry' : 'climbed', n: N, level, championRigh
   ...(rec.verdict ? { challengerRight: rec.verdict.challengerRight, wins: rec.verdict.wins, losses: rec.verdict.losses, p: rec.verdict.p, kept: rec.verdict.keep && !DRY, why: rec.verdict.why } : {}) };
 if (!DRY) appendFileSync(LEDGER, JSON.stringify(line) + '\n');
 say(`night ${night} · level ${level}: champion ${champRight}/${N}` + (rec.verdict ? ` · challenger ${rec.verdict.challengerRight}/${N} · ${rec.verdict.why} (bar: p ≤ ${ALPHA})` : ''));
+
+// publish the night: this night's record, the ledger and the champion, nothing else, as the noreply identity
+if (!DRY) {
+  const { execFileSync } = await import('node:child_process');
+  const git = (...a) => execFileSync('git', ['-C', HERE, '-c', 'user.name=Simon Gant', '-c', 'user.email=sjgant80-hub@users.noreply.github.com', ...a], { stdio: 'pipe' }).toString();
+  try {
+    const files = [`nights/${night}.json`, 'ledger.jsonl', ...(existsSync(CHAMP) ? ['champion.json'] : [])];
+    git('add', '--', ...files);
+    git('commit', '-m', `night ${night} · level ${level}: champion ${champRight}/${N}` + (rec.verdict ? ` · challenger ${rec.verdict.challengerRight}/${N} · ${rec.verdict.keep ? 'KEPT' : 'dropped'}` : ' · no challenger'));
+    git('push', '-q');
+    say('published: ' + git('log', '--format=%h', '-1').trim());
+  } catch (e) { say('not published (the night is still recorded here): ' + String(e.stderr || e.message).split('\n')[0]); }
+}
