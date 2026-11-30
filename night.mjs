@@ -25,8 +25,8 @@ const localNight = () => { const d = new Date(); return `${d.getFullYear()}${Str
 const night = arg('--night', localNight()), N = DRY ? 3 : Number(arg('--n', 30));
 const say = (m) => console.log(m);
 
-async function ask(system, prompt, max, model = MODEL) {
-  const r = await fetch(OLLAMA + '/api/generate', { method: 'POST', headers: { 'content-type': 'application/json' },
+async function ask(system, prompt, max, model = MODEL, ms = 0) {
+  const r = await fetch(OLLAMA + '/api/generate', { method: 'POST', headers: { 'content-type': 'application/json' }, ...(ms ? { signal: AbortSignal.timeout(ms) } : {}),
     body: JSON.stringify({ model, system, prompt, stream: false, think: false, keep_alive: '10m', options: { temperature: 0, seed: 7, num_predict: max } }) });
   if (!r.ok) throw new Error(`Ollama ${r.status}`);
   return String((await r.json()).response || '').replace(/<think>[\s\S]*?<\/think>/g, '').trim();
@@ -53,12 +53,16 @@ say(`== Kar's climb · night ${night} · ${MODEL} · level ${level} · champion 
 const proposals = [];
 for (const P of PROPOSERS) {
   if (!installed.includes(P.model)) { proposals.push({ who: P.who, model: P.model, raw: null, ok: false, why: 'not installed' }); say(`${P.who}: not installed, sits out`); continue; }
-  let raw;
-  // a proposer that cannot load (out of memory, measured 30 Nov) sits out; the night goes on with the others
-  try { raw = await ask('', proposerPrompt(champ.protocol, misses), 400, P.model); }
-  catch (e) { proposals.push({ who: P.who, model: P.model, raw: null, ok: false, why: 'could not answer: ' + String(e.message).slice(0, 120) }); say(`${P.who}: could not answer, sits out`); continue; }
-  // free the memory: Kar and the 27B do not fit loaded together (measured 30 Nov: the 14B failed to load beside the 27B)
+  // the 27B swaps on this laptop (17 GB model, 15.7 GB memory): it never starts at or after 07:00 local, and gets 10 minutes at most
+  const big = P.model !== MODEL;
+  if (big && new Date().getHours() >= 7 && !DRY) { proposals.push({ who: P.who, model: P.model, raw: null, ok: false, why: 'too late: no big-model start after 07:00' }); say(`${P.who}: after 07:00, sits out`); continue; }
+  let raw, failed = null;
+  // a proposer that cannot load (out of memory, measured 30 Nov) or runs past its cap sits out; the night goes on with the others
+  try { raw = await ask('', proposerPrompt(champ.protocol, misses), 400, P.model, big ? 10 * 60 * 1000 : 0); }
+  catch (e) { failed = String(e.message).slice(0, 120); }
+  // free the memory whether it answered or not: Kar and the 27B do not fit loaded together (the 14B failed to load beside the 27B, 30 Nov)
   await fetch(OLLAMA + '/api/generate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model: P.model, keep_alive: 0 }) }).catch(() => {});
+  if (failed !== null) { proposals.push({ who: P.who, model: P.model, raw: null, ok: false, why: 'could not answer: ' + failed }); say(`${P.who}: could not answer, sits out`); continue; }
   const c = clean(raw, champ.protocol);
   // two proposers writing the same text are one challenger, not two
   const dup = c.ok && proposals.some((q) => q.ok && q.protocol === c.protocol);
