@@ -55,8 +55,8 @@ function replay(rows, tasks, big, memoryIn) {
 
 export function read(record) {
   const seed = get(record, 'seed'), small = list(get(get(record, 'bodies'), 'small')), big = str(get(get(record, 'bodies'), 'big'));
-  if (!Number.isInteger(seed) || small.length !== 2 || small.some((s) => str(s) === '') || small[0] === small[1] || big === '' || small.includes(big)) return null;
-  const key = plan(seed);
+  if (small.length !== 2 || small.some((s) => str(s) === '') || small[0] === small[1] || big === '' || small.includes(big)) return null;
+  const key = plan(seed);          // a seed that is not a whole number, 1 or more, is nobody's seed: the plan's own seed will not be it
   if (key.seed !== seed || !same(get(record, 'old'), key.old) || !same(get(record, 'fresh'), key.fresh)) return null;
   const one = replay(get(record, 'phase1'), key.phase1, big, []);
   if (!one.whole) return null;

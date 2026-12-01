@@ -1,0 +1,168 @@
+// app.js — the page. The kernels above it are this build's gated code, inlined byte for byte; the house kit draws.
+// Every number it writes comes from data/state.json, which proof/check.mjs works out from the records with no
+// model. "Judge it again" does not read that file: it fetches the raw records and rules on them here, in the tab.
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const getJSON = async (p) => { try { const r = await fetch(p); return r.ok ? await r.json() : null; } catch { return null; } };
+const SEALING = '<span class="tag gd">sealing now</span>';
+const S = { state: null, crystal: null };
+const and = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs.join(''));
+const short = (s, n = 90) => { const t = String(s ?? '').replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n)}…` : t; };
+const code = (s) => `<code>${esc(short(s))}</code>`;
+const NAMES = { add: 'adding', multiply: 'multiplying', mod: 'remainders', digit_sum: 'digit sums', power_last_digit: 'the last digit of a power', is_prime: 'primes', larger: 'the larger of two numbers', letter_count: 'counting a letter', weekday: 'the day of the week', days_between: 'days between two dates' };
+const kindsOf = (xs) => and((xs || []).map((k) => NAMES[k] || k));
+const passed = (id) => ((S.state ? S.state.verdicts : []).find((v) => v.id === id) || {}).pass === true;
+
+// the counts of the runs that count, added together; null until all of them are on file and ruled on
+function pooled() {
+  const st = S.state;
+  if (!st || !st.seal || st.runs.length < st.need.runs || st.runs.some((r) => !r) || st.verdicts.every((v) => v.pass === null)) return null;
+  const R = st.runs, add = (f) => R.reduce((t, r) => t + f(r), 0);
+  return { runs: R.length, n: add((r) => r.questions.exam), freshN: add((r) => r.fresh.length * st.sizes.perExam), p2: add((r) => r.questions.phase2), p1: add((r) => r.questions.phase1),
+    estate: add((r) => r.exam.estate.all), twin: add((r) => r.exam.frozenTwin.all), none: add((r) => r.exam.noMemory.all), pair: add((r) => r.exam.lonePair.all), big: add((r) => r.exam.bigRaw.all),
+    estateFresh: add((r) => r.exam.estate.fresh), twinFresh: add((r) => r.exam.frozenTwin.fresh),
+    wrote: add((r) => r.phase2.fromNothing.all), wroteNothing: add((r) => r.phase2.writingNothing.all),
+    first: add((r) => r.phase1.bigFirst), second: add((r) => r.phase1.bigSecond),
+    linesA: add((r) => r.lines.A), linesD: add((r) => r.lines.D), wrongA: add((r) => r.wrongLines.A), wrongD: add((r) => r.wrongLines.D),
+    smallest: R[0].smallest, bigName: R[0].big };
+}
+
+// the four lines that say where the trial stands, each count read from the records by the kernels
+function lines() {
+  const st = S.state, m = pooled();
+  if (!st || !st.seal) return ['A sealed trial that could fail. The ten tests are written down. No run that counts has been made yet.',
+    'Nothing yet. The rules, the judge and the ten tests are built and tested. The runs that count have not been made. A test that fails will stay here, in red.',
+    'When the sealed runs are on file, this line says what their numbers mean.', 'Until then, there is nothing to read here.'];
+  if (!m) { const on = st.runs.filter(Boolean).length; return [`The trial is sealed. ${on} of its ${st.need.runs} runs ${on === 1 ? 'is' : 'are'} on file. Nothing is ruled on until all of them are.`,
+    `Nothing yet. The trial is sealed and ${on} of ${st.need.runs} runs ${on === 1 ? 'is' : 'are'} on file. A test that fails will stay here, in red.`,
+    'When all the sealed runs are on file, this line says what their numbers mean.', 'Until then, there is nothing to read here.']; }
+  const pass = st.verdicts.filter((v) => v.pass === true).length, fail = st.verdicts.filter((v) => v.pass === false).map((v) => v.id);
+  const failed = fail.length ? ` ${and(fail)} failed, and ${fail.length === 1 ? 'it stays' : 'they stay'} here, in red.` : '';
+  return [`${m.runs} sealed runs. Nobody picked the questions. ${pass} of the ten tests passed${fail.length ? `, and ${fail.length} failed` : ''}. Every reply is on file, so you can judge it again below.`,
+    `${pass} of the ten tests passed. With no memory, the smallest model was right on ${m.none} of ${m.n} exam questions. With the memory the estate wrote itself, ${m.estate}.${failed}`,
+    `What the numbers mean. Two small models, left alone with no answers, wrote ${m.linesD} lines of memory. With those lines the smallest one was right on ${m.pair} of ${m.n}, against ${m.none} with none. ${passed('K1') ? 'So it taught itself from nothing.' : 'That did not pass the test.'}`,
+    `After the big model left, the estate went on writing. On the new kinds of question it was right on ${m.estateFresh} of ${m.freshN}. Its frozen twin, which stopped learning then, was right on ${m.twinFresh}. ${passed('K4') ? 'So it kept improving alone.' : 'That did not pass the test.'}`];
+}
+
+function receipts() {
+  const m = pooled();
+  if (!m) return [];
+  return [
+    { was: m.none, now: m.estate, label: `right on the exam, of ${m.n}: the smallest model with no memory, then with the estate's own memory` },
+    { was: m.none, now: m.pair, label: 'the same exam: no memory, then the memory two small models wrote alone' },
+    { was: m.twinFresh, now: m.estateFresh, label: `new kinds, of ${m.freshN}: the frozen twin, then the estate that kept learning` },
+    { was: m.first, now: m.second, label: 'calls to the big model in phase 1: first half, then second half' },
+  ];
+}
+
+const examLine = (r) => `Exam, of ${r.questions.exam}: no memory ${r.exam.noMemory.all}, lone pair ${r.exam.lonePair.all}, frozen twin ${r.exam.frozenTwin.all}, the estate ${r.exam.estate.all}, the big model from its own weights ${r.exam.bigRaw.all}.`;
+function runRows(runs, dir) {
+  return runs.filter(Boolean).map((r, i) => `<div class="srow ${r.mismatches ? 'red' : ''}"><div class="d">${String(i + 1).padStart(2, '0')}</div><div class="nm"><b>Run ${r.seed}</b><span>Old kinds: ${esc(kindsOf(r.old))}. New kinds: ${esc(kindsOf(r.fresh))}. ${examLine(r)} Phase 2, agreed and right, of ${r.questions.phase2}: writing nothing ${r.phase2.writingNothing.all}, from nothing ${r.phase2.fromNothing.all}, with a head start ${r.phase2.headStart.all}. Memory lines: the estate ${r.lines.A} (${r.wrongLines.A} wrong), the lone pair ${r.lines.D} (${r.wrongLines.D} wrong). The big model was called ${r.phase1.bigFirst} times, then ${r.phase1.bigSecond}. Mismatches: ${r.mismatches}.${r.meta && Number.isInteger(r.meta.replies) ? ` ${r.meta.replies} replies.` : ''}</span><a class="src" href="${dir}/${r.seed}.json">every reply of this run ↗</a></div></div>`).join('');
+}
+
+function traceHTML() {
+  const t = S.state && S.state.trace;
+  if (!t) return 'When a sealed run is on file, one of its questions is followed here, reply by reply.';
+  const [a, b] = t.learnt.fired, n = t.exam.shown.length;
+  return `<p><b>Phase 2, the big model gone.</b> The question, of a new kind (${esc(NAMES[t.kind] || t.kind)}): “${esc(t.learnt.q)}”</p>`
+    + `<p>${esc(a.chamber)} replied ${code(a.reply)}. ${esc(b.chamber)}, asked alone, replied ${code(b.reply)}. Same tool, same answer: ${esc(t.learnt.toolSaid)}. So one line was written: ${code(t.learnt.line)}</p>`
+    + `<p><b>On the exam.</b> ${esc(t.exam.body)} was asked: “${esc(t.exam.q)}”. With no memory it replied ${code(t.exam.noMemory)}, which is wrong.</p>`
+    + `<p>Shown ${n} ${n === 1 ? 'line' : 'lines'} of the estate's own memory, it replied ${code(t.exam.withMemory)}. The tool said ${esc(t.exam.toolSaid)}, which is right. This is run ${t.seed}.</p>`;
+}
+
+// What the trial means for each person who has to decide. Every number is read from the records by the kernels.
+function forWhom() {
+  const m = pooled(), P = (b, t) => `<p><b>${b}</b> ${esc(t)}</p>`;
+  if (!m) return [P('If it passes.', 'Small models you own can get better at a job from their own agreed work, with nobody marking it. The big model is needed less as they go.'),
+    P('If it fails.', 'Nothing is built on it. The failed test stays here, in red.'),
+    P('For whoever carries the risk.', 'Two models can share a mistake. The trial counts every wrong line the estate wrote down, and shows the count.'),
+    P('For the technology lead.', 'Open code and three local models. Every reply is published, and your browser can rule on it again.')].join('');
+  const by = {}; for (const r of S.state.runs) for (const [k, x] of Object.entries((r.meta && r.meta.byModel) || {})) { by[k] = by[k] || { asked: 0, seconds: 0 }; by[k].asked += x.asked; by[k].seconds += x.seconds; }
+  const per = (k) => (by[k] && by[k].asked > 0 ? (by[k].seconds / by[k].asked).toFixed(1) : null), sa = per(m.smallest), sb = per(m.bigName);
+  const time = sa && sb ? ` On this laptop a reply took about ${sa} seconds from the smallest model and ${sb} from the big one, loading included.` : '';
+  const improves = passed('K1') && passed('K5');
+  return [
+    P('For whoever runs the work.', `With no memory, the smallest model was right on ${m.none} of ${m.n} exam questions. With the memory the estate wrote itself, it was right on ${m.estate}. Nobody marked or labelled anything along the way.`),
+    P('For the money person.', `There is no fee per seat: the code is MIT and the models are open. The cost is computer time, and the big model costs the most. In phase 1 it was called ${m.first} times in the first half and ${m.second} in the second. In phase 2 and on the exam it was not called at all.${time}`),
+    P('Against the big model alone.', `On the same exam the big model, answering from its own weights with no tools, was right on ${m.big} of ${m.n}. The smallest model with the estate's memory was right on ${m.estate}. ${passed('K8') ? 'So the small one with the estate did better.' : 'That did not pass the test.'}`),
+    P('For the technology lead.', 'Three open models on one laptop with 16 GB of memory. The rules and the judge are two short files. Every reply of every run is published, and your browser rules on each test again with the same code.'),
+    P('For security and data.', 'No question and no answer leaves the machine. There is no account, no cloud and no tracking in this code. Each model keeps its own licence: Apache-2.0 for the two Qwen models, and the Llama 3.2 Community License.'),
+    P('For whoever carries the risk.', `The estate writes down what two models agree on, and two models can share a mistake. ${m.wrongA} of the ${m.linesA} lines in its memory were wrong. Use it where a tool or a check can catch a wrong line.`),
+    P('What it costs you.', 'While it learns, each question is asked of two models, not one. After that, one small model answers alone with its notes. And it only works on jobs where code can run the answer.'),
+    P('The case for the board.', improves ? 'If you have a job that code can check, small models you own can teach themselves that job from their own agreed work. No answers are needed, and the big model is needed less as they go.' : 'On this trial the tests that say it improves itself did not all pass. Do not build on the ones in red.'),
+    P('How to roll it out.', 'Pick one job where code can check the result. Give two different small models the tools. Let them write down only what both agree on. Then test on fresh questions, as this page does, before you rely on it.'),
+  ].join('');
+}
+
+function render() {
+  const st = S.state, V = st ? st.verdicts : [];
+  [$('subLine').textContent, $('provedLine').textContent, $('readLine').textContent, $('readMore').textContent] = lines();
+  const rc = receipts();
+  $('receipts').innerHTML = rc.length ? rc.map((r) => `<div class="stat reveal"><div class="n"><span class="was">${esc(r.was)}</span><span class="arrow">→</span><span class="now">${esc(r.now)}</span></div><div class="lab">${esc(r.label)}</div><a class="src" href="data/state.json">receipt: the counts, worked out from the replies ↗</a></div>`).join('') : `<div class="stat reveal"><div class="n"><span class="wait">—</span></div><div class="lab">The sealed runs. No run that counts has been made yet. ${SEALING}</div></div>`;
+  $('sealLine').textContent = st && st.seal ? `Sealed on ${String(st.seal.sealed).slice(0, 10)} (seal ${st.seal.sha256.slice(0, 12)}). The runs that count are numbers ${and(st.seal.seeds.map(String))}. They come from the seal's own fingerprint, so nobody picked them.${st.seal.holds ? '' : ' THE SEAL DOES NOT HOLD: ' + st.seal.wrong.join('; ') + '.'}` : 'Not sealed yet. The questions of the runs that count do not exist until the seal does.';
+  $('sealLink').innerHTML = st && st.seal ? 'The seal itself: <a href="proof/SEAL.json">every sealed file and its hash ↗</a>' : 'The seal is not made yet.';
+  $('runStack').innerHTML = st && st.runs.filter(Boolean).length ? runRows(st.runs, 'proof/runs') : `No run that counts is on file yet. ${SEALING}`;
+  $('trace').innerHTML = traceHTML();
+  const pr = st ? st.practice.runs.filter(Boolean) : [];
+  $('practiceLine').textContent = pr.length ? `${pr.length} practice ${pr.length === 1 ? 'run is' : 'runs are'} on file (${pr.length === 1 ? 'seed' : 'seeds'} ${and(pr.map((r) => String(r.seed)))}). ${pr.map((r) => `Run ${r.seed}. ${examLine(r)}`).join(' ')} Never counted.` : 'No practice run is on file.';
+  const ag = st ? st.again.filter((a) => a.summary && a.sameReplies) : [];
+  $('againLine').textContent = ag.length ? ag.map((a) => `Run ${a.seed} was asked again from nothing. ${a.sameReplies.same} of its ${a.sameReplies.of} replies came back word for word. The second time: ${examLine(a.summary)}`).join(' ') : 'Not done yet. When it is, this line says how many replies came back the same.';
+  $('forWhom').innerHTML = forWhom();
+  $('claimStack').innerHTML = V.map((v) => `<div class="srow ${v.pass === false ? 'red' : v.pass === null ? 'gold' : ''}"><div class="d">${v.id}</div><div class="nm"><b>${esc(v.name)}</b><span>${esc(v.result)}</span>${v.pass === true ? '<span class="tag cy">pass</span>' : v.pass === false ? '<span class="tag rd">fail · kept</span>' : SEALING}</div></div>`).join('');
+  $('bars').innerHTML = JUDGE.CLAIMS.map((c) => `<p><b>${c.id} · ${esc(c.name)}.</b> ${esc(c.bar[0].toUpperCase() + c.bar.slice(1))}.</p>`).join('') + '<p>Written down in <a href="proof/CLAIMS.md">the page of claims</a> before any run that counts.</p>';
+  const n = (p) => V.filter((v) => v.pass === p).length;
+  $('facet').innerHTML = pooled() ? `${n(true)} tests passed · ${n(false)} failed and kept · ${n(null)} not ruled on · point at a face` : 'Sealing now · the gold faces are its ten tests';
+  const seed = st && st.seal ? st.seal.seeds[0] : '<seed>', b = st ? st.bodies : null;
+  $('runAgain').textContent = ['git clone https://github.com/sjgant80-hub/kar-climb', 'cd kar-climb', 'node proof/check.mjs', ...(b ? [...b.small, b.big].map((x) => `ollama pull ${x}`) : []), `node proof/run.mjs --again ${seed}`].join('\n');
+  if (S.crystal) S.crystal.setFaces(Array.from({ length: 32 }, (_, i) => (V[i] ? (V[i].pass === true ? 1 : V[i].pass === false ? 3 : 2) : 0)));
+}
+
+// Judge it again: fetch the seal and the raw records, and rule on them here with the judge inlined above.
+async function rejudge() {
+  const out = $('rejudgeOut'), seal = await getJSON('proof/SEAL.json');
+  if (!seal) { out.innerHTML = 'There is no seal on file yet, so there is no run to judge. Every test is still to be run.'; return; }
+  out.innerHTML = 'Fetching the records…';
+  const records = (await Promise.all(JUDGE.seeds(seal.sha256).map((s) => getJSON(`proof/runs/${s}.json`)))).filter(Boolean);
+  const again = JUDGE.verdicts(records, seal), replies = records.reduce((t, r) => t + ['phase1', 'phase2A', 'phase2D', 'phase2E'].reduce((k, p) => k + (r[p] || []).reduce((j, row) => j + (row.fired || []).length, 0), 0)
+    + Object.values(r.exams || {}).reduce((k, by) => k + Object.values(by).reduce((j, rows) => j + rows.length, 0), 0) + Object.values(r.raw || {}).reduce((k, rows) => k + rows.length, 0), 0);
+  const page = S.state ? S.state.verdicts : [], same = again.every((v, i) => page[i] && page[i].id === v.id && page[i].pass === v.pass && page[i].result === v.result);
+  out.innerHTML = `<span class="pass">Judged again here.</span> ${records.length} ${records.length === 1 ? 'run' : 'runs'}, ${replies} replies put through the tools and the gate. ${again.map((v) => `${v.id} ${v.pass === true ? 'pass' : v.pass === false ? 'FAIL' : 'not ruled on'}`).join(', ')}. `
+    + (same ? 'That is what this page says.' : '<span class="fail">That is NOT what this page says.</span>') + (again[0].pass === null ? ` (${esc(again[0].result)}.)` : '');
+}
+
+// The gate, tried here: the trial's own gate rules on two replies to one question.
+const Q = 'What is 17 times 23? Give the number only.';
+const CASES = { both: ['TOOL: multiply(17, 23)', 'TOOL: multiply(23, 17)'], said: ['391', 'TOOL: multiply(17, 23)'], tool: ['TOOL: add(17, 23)', 'TOOL: multiply(17, 23)'], wrong: ['TOOL: add(17, 23)', 'TOOL: add(17, 23)'] };
+function tryGate() {
+  const a = $('sayA').value, b = $('sayB').value, g = TRIAL.gate([{ chamber: 'one', reply: a }, { chamber: 'two', reply: b }]);
+  const truth = KERNEL.resolve('TOOL: multiply(17, 23)').answer, ra = KERNEL.resolve(a), rb = KERNEL.resolve(b), ran = (r) => r.via === 'tool' && r.ok === true;
+  if (!g) { $('gateOut').innerHTML = `<span class="fail">Not agreed.</span> Nothing is written. ${!ran(ra) || !ran(rb) ? 'A reply counts only when it is a tool call that really ran.' : ra.tool !== rb.tool ? 'They reached for different tools.' : 'They reached for the same tool and got different answers.'}`; return; }
+  const line = CHAMBERS.remember(Q, g.res), right = KERNEL.mark(g.res, truth).right;
+  $('gateOut').innerHTML = right ? `<span class="pass">Agreed, and written down:</span> ${code(line.call)}. Both reached for ${esc(g.res.tool)} and the tool said ${esc(g.res.answer)}.`
+    : `<span class="fail">Agreed, written down, and wrong:</span> ${code(line.call)}. Both made the same mistake, so the gate let it through. The tool said ${esc(g.res.answer)}; the answer is ${esc(truth)}. The trial counts these lines: test K6.`;
+}
+const pick = (kind) => () => { [$('sayA').value, $('sayB').value] = CASES[kind]; tryGate(); };
+
+// The nightly loop's ledger grows every night, so it is read here, live, and is no part of the built page.
+async function nights() {
+  let rows = [];
+  try { const r = await fetch('ledger.jsonl'); if (r.ok) rows = (await r.text()).split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l)); } catch { rows = []; }
+  if (!rows.length) return;
+  const kept = rows.filter((n) => n.kept).length;
+  $('nightLine').innerHTML = `<a href="ledger.jsonl">Its ledger</a> has ${rows.length} ${rows.length === 1 ? 'night' : 'nights'} on file, and ${kept} ${kept === 1 ? 'change has' : 'changes have'} been kept.${rows.length < 14 ? ' That is too few nights to say anything.' : ''}`;
+}
+const ready = (async () => {
+  S.state = await getJSON('data/state.json');
+  render();
+  if (typeof window.__baking === 'undefined') nights();
+  $('rejudge').addEventListener('click', rejudge);
+  $('tryGate').addEventListener('click', tryGate);
+  $('gBoth').addEventListener('click', pick('both'));
+  $('gSaid').addEventListener('click', pick('said'));
+  $('gTool').addEventListener('click', pick('tool'));
+  $('gWrong').addEventListener('click', pick('wrong'));
+  S.crystal = CRYSTAL.mount($('crystal'), { energy: 0.9 });
+  if (S.crystal) { render(); S.crystal.onHover((i) => { const v = S.state && S.state.verdicts[i]; if (v) $('facet').innerHTML = `<b>${v.id} ${esc(v.name)}</b> · ${v.pass === true ? 'pass' : v.pass === false ? 'FAIL, kept' : 'sealing now'} · ${esc(v.result)}`; }); HOUSE.bindScroll(S.crystal, 0.9); }
+  HOUSE.reveal(document); HOUSE.light(document);
+})();
+window.__build = { ready, S, render, rejudge, tryGate, pick };

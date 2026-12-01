@@ -7,7 +7,10 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SEALED, fileHash, sealHash, now, check } from './seal.mjs';
-import { summary } from './check.mjs';
+import { summary, trace, sameReplies } from './tell.mjs';
+import { state } from './check.mjs';
+import { plan } from './trial.mjs';
+import { call } from './made-up.mjs';
 import { CLAIMS, NEED, seeds, read } from './judge.mjs';
 import { SIZES, kinds, run } from './trial.mjs';
 import { estate, BODIES } from './made-up.mjs';
@@ -88,12 +91,60 @@ test('the seal: it holds when nothing moved, and says what moved when something 
 test('the summary of a run says what the judge read, by the names the page uses', async () => {
   const rec = await run(estate(1001), 1001, BODIES), s = summary(rec), m = read(rec), n = (xs) => xs.filter(Boolean).length;
   assert.deepEqual([s.seed, s.smallest, s.other, s.big, s.questions], [1001, 's0', 's1', 'big', { phase1: 40, phase2: 60, exam: 100 }]);
-  assert.deepEqual([s.exam.estate.all, s.exam.frozenTwin.all, s.exam.noMemory.all, s.exam.lonePair.all, s.exam.bigRaw], [n(m.exams.A.s0), n(m.exams.B.s0), n(m.exams.C.s0), n(m.exams.D.s0), n(m.raw)]);
-  for (const arm of ['estate', 'frozenTwin', 'noMemory', 'lonePair']) assert.equal(s.exam[arm].fresh + s.exam[arm].old, s.exam[arm].all);
-  assert.deepEqual([s.examOther.estate, s.examOther.noMemory], [n(m.exams.A.s1), n(m.exams.C.s1)]);
+  assert.deepEqual([s.exam.estate.all, s.exam.frozenTwin.all, s.exam.noMemory.all, s.exam.lonePair.all, s.exam.bigRaw.all], [n(m.exams.A.s0), n(m.exams.B.s0), n(m.exams.C.s0), n(m.exams.D.s0), n(m.raw)]);
+  for (const arm of ['estate', 'frozenTwin', 'noMemory', 'lonePair', 'bigRaw']) assert.equal(s.exam[arm].fresh + s.exam[arm].old, s.exam[arm].all);
+  assert.equal(s.exam.estate.fresh, n(m.exams.A.s0.filter((_, i) => m.examFresh[i])), 'the new kinds are counted apart');
+  assert.equal(s.exam.estate.old, n(m.exams.A.s0.filter((_, i) => !m.examFresh[i])));
+  assert.deepEqual([s.examOther.estate.all, s.examOther.frozenTwin.all, s.examOther.noMemory.all, s.examOther.lonePair.all], [n(m.exams.A.s1), n(m.exams.B.s1), n(m.exams.C.s1), n(m.exams.D.s1)]);
+  assert.deepEqual(s.phase2.wrong, { headStart: 0, fromNothing: 0, writingNothing: 0 });
   assert.deepEqual([s.phase2.headStart.all, s.phase2.fromNothing.all, s.phase2.writingNothing.all], [n(m.phase2.A), n(m.phase2.D), n(m.phase2.E)]);
   assert.equal(s.phase2.headStart.fresh, n(m.phase2.A.filter((_, i) => m.phase2Fresh[i])));
   assert.deepEqual([s.lines, s.wrongLines, s.mismatches, s.phase1, s.meta], [m.lines, m.wrongLines, 0, m.phase1, null]);
   assert.deepEqual([s.old, s.fresh], [rec.old, rec.fresh]);
   for (const x of [null, {}, 7, { seed: 1 }]) assert.equal(summary(x), null);
+  assert.deepEqual(summary({ ...rec, meta: { made: 'then' } }).meta, { made: 'then' });
+});
+
+test('one question followed through a run: learnt by the two small models alone, then used on the exam', async () => {
+  const rec = await run(estate(1001), 1001, BODIES), t = trace(rec), p = plan(1001), m = read(rec);
+  assert.ok(p.fresh.includes(t.kind), 'it is one of the NEW kinds'); assert.equal(t.seed, 1001);
+  const i = p.phase2.findIndex((x) => x.q === t.learnt.q), row = rec.phase2A[i];
+  assert.ok(i >= 0 && p.phase2[i].tool === t.kind && m.phase2.A[i] === true, 'a phase-2 question of that kind, agreed and right');
+  assert.deepEqual(t.learnt.fired, row.fired); assert.equal(t.learnt.line, row.call); assert.equal(t.learnt.line, call(p.phase2[i])); assert.equal(t.learnt.toolSaid, p.phase2[i].answer);
+  assert.ok(t.learnt.fired.every((f) => f.chamber !== 'big'), 'no big model was in the room');
+  const j = p.exam.findIndex((x) => x.q === t.exam.q);
+  assert.ok(j >= 0 && p.exam[j].tool === t.kind && m.exams.A.s0[j] === true && m.exams.C.s0[j] === false, 'an exam question of the same kind: right with the memory, wrong without');
+  assert.deepEqual([t.exam.body, t.exam.withMemory, t.exam.noMemory, t.exam.toolSaid], ['s0', rec.exams.A.s0[j].reply, rec.exams.C.s0[j].reply, p.exam[j].answer]);
+  assert.ok(t.exam.shown.length >= 1 && t.exam.shown.length <= SIZES.k && t.exam.shown.every((x) => rec.memories.A.some((l) => l.q === x.q && l.call === x.call)), 'what it was shown is lines of the estate\'s own memory');
+  // it is the FIRST such question of the run, and a run with none gives nothing
+  const first = p.phase2.findIndex((x, n) => p.fresh.includes(x.tool) && m.phase2.A[n] && p.exam.some((e, k) => e.tool === x.tool && m.exams.A.s0[k] && !m.exams.C.s0[k]));
+  assert.equal(i, first);
+  const flat = await run(estate(1001, { skill: { s0: [0.2, 0.2, 0.2], s1: [0.45, 0.45, 0.45] } }), 1001, BODIES);
+  assert.equal(trace(flat), null, 'an estate that gained nothing from its memory has no such question');
+  for (const x of [null, {}, 7, { seed: 1 }]) assert.equal(trace(x), null);
+});
+
+test('the same run twice: how many replies came back word for word', async () => {
+  const rec = await run(estate(1001), 1001, BODIES), all = sameReplies(rec, rec);
+  const replies = [rec.phase1, rec.phase2A, rec.phase2D, rec.phase2E].flat().reduce((t, r) => t + r.fired.length, 0) + 8 * 100 + 100;
+  assert.deepEqual(all, { same: replies, of: replies });
+  const two = structuredClone(rec); two.exams.A.s0[3].reply = 'something else'; two.raw.big[0].reply = 'x'; two.phase1[0].fired[0].reply = 'y';
+  assert.deepEqual(sameReplies(rec, two), { same: replies - 3, of: replies });
+  // the same words from another model, or to another question, are not the same reply
+  const swapped = structuredClone(rec); [swapped.exams.B.s0[0].reply, swapped.exams.B.s0[1].reply] = ['one thing', 'another thing']; [swapped.exams.B.s0[1].reply, swapped.exams.B.s0[0].reply] = ['one thing', 'another thing'];
+  assert.equal(sameReplies(rec, swapped).same, replies - 2);
+  const other = await run(estate(1002), 1002, BODIES);
+  assert.equal(sameReplies(rec, other), null, 'two runs of different seeds are not the same run twice');
+  for (const x of [null, {}, 7]) { assert.equal(sameReplies(rec, x), null); assert.equal(sameReplies(x, rec), null); }
+});
+
+test('the state of the trial, read from what is on file', () => {
+  const s = state();
+  assert.deepEqual([s.v, s.claims.length, s.need.runs, s.kinds.length, s.sizes.perExam], ['kar-climb-rsi-state/1', 10, 3, 10, 10]);
+  assert.equal(s.verdicts.length, 10); assert.equal(s.unread, 0);
+  assert.ok(s.runs.every((r) => r !== null && r.mismatches === 0), 'every record on file reads, and says what the tools and the gate say');
+  if (s.seal) { assert.equal(s.seal.holds, true, s.seal.wrong.join('; ')); assert.ok(s.runs.every((r) => s.seal.seeds.includes(r.seed))); }
+  else assert.ok(s.verdicts.every((v) => v.pass === null && v.result === 'the trial is not sealed'));
+  assert.ok(s.practice.runs.every((r) => r !== null));
+  assert.equal(s.nights, undefined, 'the nightly ledger grows every night, so nothing built from this state may count it');
 });

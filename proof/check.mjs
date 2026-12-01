@@ -8,45 +8,28 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { read, verdicts, practice, seeds, CLAIMS, BARS, NEED } from './judge.mjs';
+import { summary, trace, sameReplies } from './tell.mjs';
+import { SIZES, kinds } from './trial.mjs';
 import { check } from './seal.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const records = (dir) => (existsSync(join(HERE, dir)) ? readdirSync(join(HERE, dir)).filter((f) => /^\d+\.json$/.test(f)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10)).map((f) => JSON.parse(readFileSync(join(HERE, dir, f), 'utf8'))) : []);
-const count = (xs) => xs.filter(Boolean).length;
+const json = (p) => JSON.parse(readFileSync(p, 'utf8'));
+const records = (root, dir) => (existsSync(join(root, dir)) ? readdirSync(join(root, dir)).filter((f) => /^\d+\.json$/.test(f)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10)).map((f) => json(join(root, dir, f))) : []);
 
-/** summary(record) → the counts of one run a reader wants to see, or null. */
-export function summary(record) {
-  const m = read(record); if (!m) return null;
-  const s0 = m.small[0], pick = (marks, mask, want) => marks.filter((_, i) => mask[i] === want);
-  const exam = (arm) => ({ all: count(m.exams[arm][s0]), fresh: count(pick(m.exams[arm][s0], m.examFresh, true)), old: count(pick(m.exams[arm][s0], m.examFresh, false)) });
-  const two = (marks) => ({ all: count(marks), fresh: count(pick(marks, m.phase2Fresh, true)), old: count(pick(marks, m.phase2Fresh, false)) });
-  return { seed: m.seed, old: record.old, fresh: record.fresh, questions: m.questions, smallest: s0, other: m.small[1], big: m.big,
-    exam: { estate: exam('A'), frozenTwin: exam('B'), noMemory: exam('C'), lonePair: exam('D'), bigRaw: count(m.raw) },
-    examOther: { estate: count(m.exams.A[m.small[1]]), frozenTwin: count(m.exams.B[m.small[1]]), noMemory: count(m.exams.C[m.small[1]]), lonePair: count(m.exams.D[m.small[1]]) },
-    phase1: m.phase1, phase2: { headStart: two(m.phase2.A), fromNothing: two(m.phase2.D), writingNothing: two(m.phase2.E), wrong: { headStart: m.phase2.wrongA, fromNothing: m.phase2.wrongD, writingNothing: m.phase2.wrongE } },
-    lines: m.lines, wrongLines: m.wrongLines, mismatches: m.mismatches, meta: record.meta || null };
-}
-
-/** state() → everything the page and the README say, worked out from what is on file. */
-export function state() {
-  const sealFile = join(HERE, 'SEAL.json'), seal = existsSync(sealFile) ? JSON.parse(readFileSync(sealFile, 'utf8')) : null;
-  const sealWrong = seal ? check() : [], runs = records('runs'), prac = records('practice'), again = records('again');
-  const earlier = existsSync(join(HERE, 'earlier-seals.json')) ? JSON.parse(readFileSync(join(HERE, 'earlier-seals.json'), 'utf8')) : [];
-  return { v: 'kar-climb-rsi-state/1', bars: BARS, need: NEED, claims: CLAIMS,
+/** state(root) → everything the page and the README say, worked out from what is on file under root/proof. */
+export function state(root = join(HERE, '..')) {
+  const P = join(root, 'proof'), sealFile = join(P, 'SEAL.json'), seal = existsSync(sealFile) ? json(sealFile) : null;
+  const sealWrong = seal ? check(root) : [], runs = records(P, 'runs'), prac = records(P, 'practice'), again = records(P, 'again');
+  const earlier = existsSync(join(P, 'earlier-seals.json')) ? json(join(P, 'earlier-seals.json')) : [];
+  const bodies = json(join(P, 'bodies.json'));
+  const traced = runs.map(trace).find((t) => t !== null);
+  return { v: 'kar-climb-rsi-state/1', bars: BARS, need: NEED, claims: CLAIMS, sizes: SIZES, kinds: kinds(),
+    bodies: { small: bodies.small, big: bodies.big, digests: bodies.digests },
     seal: seal ? { sha256: seal.sha256, sealed: seal.sealed, seeds: seeds(seal.sha256), bodies: seal.bodies, holds: sealWrong.length === 0, wrong: sealWrong } : null,
     earlierSeals: earlier.map((s) => ({ sha256: s.sha256, sealed: s.sealed, replaced: s.replaced, why: s.why })),
-    verdicts: verdicts(runs, seal), runs: runs.map(summary), unread: runs.filter((r) => read(r) === null).length,
+    verdicts: verdicts(runs, seal), runs: runs.map(summary), unread: runs.filter((r) => read(r) === null).length, trace: traced === undefined ? null : traced,
     practice: { runs: prac.map(summary), verdicts: practice(prac) },
-    again: again.map((a) => { const first = runs.find((r) => r.seed === a.seed), sum = summary(a); return { seed: a.seed, summary: sum, sameReplies: first ? sameReplies(first, a) : null }; }) };
-}
-
-// how many of a run's replies came back word for word the second time
-function sameReplies(a, b) {
-  const flat = (r) => [...['phase1', 'phase2A', 'phase2D', 'phase2E'].flatMap((p) => (r[p] || []).flatMap((row) => row.fired.map((f) => `${p}|${row.id}|${f.chamber}|${f.reply}`))),
-    ...Object.entries(r.exams || {}).flatMap(([arm, by]) => Object.entries(by).flatMap(([body, rows]) => rows.map((x) => `exam|${arm}|${body}|${x.id}|${x.reply}`))),
-    ...Object.entries(r.raw || {}).flatMap(([body, rows]) => rows.map((x) => `raw|${body}|${x.id}|${x.reply}`))];
-  const A = flat(a), B = new Set(flat(b));
-  return { same: A.filter((x) => B.has(x)).length, of: A.length };
+    again: again.map((a) => ({ seed: a.seed, summary: summary(a), sameReplies: runs.some((r) => r.seed === a.seed) ? sameReplies(runs.find((r) => r.seed === a.seed), a) : null })) };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
@@ -54,7 +37,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   if (process.argv.includes('--json')) console.log(JSON.stringify(s));
   else {
     console.log(s.seal ? `seal ${s.seal.sha256.slice(0, 12)} · ${s.seal.holds ? 'holds' : 'DOES NOT HOLD: ' + s.seal.wrong.join('; ')} · the runs that count: seeds ${s.seal.seeds.join(', ')}` : 'not sealed yet');
-    for (const r of s.runs.filter(Boolean)) console.log(`run ${r.seed}: exam (${r.smallest} alone, of ${r.questions.exam}) estate ${r.exam.estate.all} · frozen twin ${r.exam.frozenTwin.all} · no memory ${r.exam.noMemory.all} · lone pair ${r.exam.lonePair.all} · ${r.big} raw ${r.exam.bigRaw} · mismatches ${r.mismatches}`);
+    for (const r of s.runs.filter(Boolean)) console.log(`run ${r.seed}: exam (${r.smallest} alone, of ${r.questions.exam}) estate ${r.exam.estate.all} · frozen twin ${r.exam.frozenTwin.all} · no memory ${r.exam.noMemory.all} · lone pair ${r.exam.lonePair.all} · ${r.big} raw ${r.exam.bigRaw.all} · mismatches ${r.mismatches}`);
     for (const v of s.verdicts) console.log(`${v.id.padEnd(3)} ${v.pass === null ? 'not ruled on' : v.pass ? 'PASS' : 'FAIL'}  ${v.name} — ${v.result}`);
     if (s.practice.runs.length) console.log(`practice runs on file (never counted): ${s.practice.runs.filter(Boolean).map((r) => r.seed).join(', ')}`);
   }

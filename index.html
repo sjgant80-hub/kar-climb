@@ -1,0 +1,1460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The RSI Trial</title>
+<meta name="description" content="Do small AI models get better on their own, with no answers given? A sealed trial that could fail: ten tests written down first, three runs nobody picked, and every reply on file so you can judge it again in your browser.">
+<meta name="theme-color" content="#02070c">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+/* house.css — the AI Native house standard: one token sheet, one kit. Every page is built from these and nothing else.
+   HERO · RECEIPTS · THE STACK · THE GLASS · HONEST EXPANDER. The law of the page: the loudest true number leads, every
+   caveat waits behind a click, and no section is prose. Fonts are the house's three faces, served from the page. */
+@font-face{font-family:'Fraunces';src:url('vendor/fonts/fraunces/files/fraunces-latin-full-italic.woff2') format('woff2');font-weight:100 900;font-style:italic;font-display:swap}
+@font-face{font-family:'Fraunces';src:url('vendor/fonts/fraunces/files/fraunces-latin-full-normal.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Hanken Grotesk';src:url('vendor/fonts/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'JetBrains Mono';src:url('vendor/fonts/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2');font-weight:100 800;font-display:swap}
+:root{color-scheme:dark;--bg:#02070c;--bg2:#060e18;--panel:#081320;--ink:#e9f2f6;--soft:#aebecb;--muted:#6f8698;--cyan:#49e8c8;--cyan-dim:#1f6a60;--gold:#ffcf6a;--red:#ff6b6b;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.055);--display:'Fraunces',Georgia,serif;--sans:'Hanken Grotesk',system-ui,-apple-system,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--gut:max(20px,env(safe-area-inset-left,0px));--gutr:max(20px,env(safe-area-inset-right,0px))}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{line-height:1.5;font-size:16px}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1080px;margin:0 auto;padding-left:var(--gut);padding-right:var(--gutr)}
+.mono{font-family:var(--mono)}
+em{font-style:italic;font-family:var(--display);font-weight:600}
+code{font:500 .88em var(--mono);color:var(--cyan);overflow-wrap:anywhere}
+.pass{color:var(--cyan)}.fail{color:var(--red)}.pend{color:var(--gold)}.dim{color:var(--muted)}
+
+/* HERO: the crystal behind the headline */
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;overflow:hidden;background:radial-gradient(120% 90% at 70% 18%,#0a1826 0%,var(--bg) 58%)}
+#crystal{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
+.hero-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(2,7,12,.78) 0%,rgba(2,7,12,.34) 46%,rgba(2,7,12,0) 70%),radial-gradient(130% 110% at 50% 42%,transparent 50%,rgba(2,6,12,.7) 100%)}
+.hero .wrap{position:relative;z-index:2;width:100%;padding-block:12vh;pointer-events:none}
+.hero .wrap>*{pointer-events:auto}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--muted);margin:0}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(44px,9vw,104px);line-height:.98;letter-spacing:-.02em;margin:18px 0 0;text-wrap:balance;max-width:14ch}
+h1 em{color:var(--cyan)}
+.sub{font-size:clamp(16px,2.3vw,21px);color:var(--soft);max-width:46ch;margin:26px 0 0;line-height:1.55}
+.cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:38px}
+.btn{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:13.5px;letter-spacing:.02em;padding:13px 20px;min-height:46px;border-radius:999px;text-decoration:none;transition:.18s ease;white-space:nowrap;cursor:pointer;border:1px solid transparent;background:none;color:var(--ink)}
+.btn.primary{background:var(--cyan);color:#021310;font-weight:700}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 10px 30px -12px var(--cyan)}
+.btn.ghost{border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+.facet{position:absolute;z-index:3;left:var(--gut);bottom:22px;font:500 12px/1.5 var(--mono);color:var(--soft);max-width:min(560px,calc(100vw - 40px));min-height:18px;pointer-events:none}
+.facet b{color:var(--ink);font-weight:500}
+
+/* SECTIONS */
+section{position:relative;z-index:2}
+.pad{padding-block:clamp(72px,11vh,140px)}
+.alt{background:linear-gradient(180deg,var(--bg),#040b14);border-top:1px solid var(--line2)}
+.deep{background:var(--bg2);border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
+.kline{font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--cyan);margin:0 0 20px}
+.claim{font-family:var(--display);font-weight:400;font-size:clamp(30px,5.2vw,58px);line-height:1.05;letter-spacing:-.015em;text-wrap:balance;max-width:20ch;margin:0}
+.claim b{font-weight:600}
+.claim em{color:var(--cyan)}
+.lede{color:var(--soft);font-size:clamp(15px,1.9vw,18px);line-height:1.6;max-width:52ch;margin:26px 0 0}
+.lede b{color:var(--ink);font-weight:600}
+
+/* RECEIPTS: the number is the hero */
+/* a receipt's number is sized by its own column (cqi), so a long before→after never pushes a receipt off the page:
+   by default a number of up to 11 characters fits; a row of short numbers (7 or fewer) may be marked .loud */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:64px;border-top:1px solid var(--line);padding-top:48px}
+.stats.loud{--fit:21cqi}
+.stat{min-width:0;container-type:inline-size}
+.stat .n{font-family:var(--mono);font-weight:700;font-size:clamp(30px,4.2vw,56px);font-size:clamp(30px,var(--fit,14.2cqi),76px);line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.stat .n .was{color:var(--muted)}.stat .n .arrow{color:var(--cyan-dim);padding:0 .12em}.stat .n .now{color:var(--cyan)}.stat .n .bad{color:var(--red)}.stat .n .wait{color:var(--gold)}
+.stat .lab{color:var(--soft);font-size:14px;margin-top:16px;line-height:1.5;max-width:28ch}
+.stat .lab b{color:var(--ink);font-weight:600}
+.src{display:inline-block;font:500 11px/1 var(--mono);letter-spacing:.06em;color:var(--muted);text-decoration:none;margin-top:10px;border-bottom:1px dotted var(--muted);padding-bottom:2px}
+.src:hover{color:var(--cyan);border-color:var(--cyan)}
+.wins{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:42px}
+.win{border:1px solid var(--line2);border-radius:16px;padding:26px 22px;background:var(--panel)}
+.win .wn{font-family:var(--mono);font-weight:700;font-size:clamp(26px,3.6vw,42px);color:var(--cyan);letter-spacing:-.02em;line-height:1;white-space:nowrap}
+.win .wn .of{color:var(--muted)}
+.win .wl{color:var(--soft);font-size:13px;margin-top:12px;line-height:1.5}
+
+/* CARDS */
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px}
+.acts.two{grid-template-columns:repeat(2,1fr)}
+.act{position:relative;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--panel),#050c15);border:1px solid var(--line2);border-radius:18px;padding:28px 24px 24px;text-decoration:none;transition:.2s ease;overflow:hidden}
+a.act:hover,.act.lift:hover{border-color:var(--cyan);transform:translateY(-4px);box-shadow:0 24px 60px -34px #000}
+.act::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(73,232,200,.10),transparent 60%)}
+.act:hover::before{opacity:1}
+.act .num{font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:var(--muted)}
+.act h3{font-family:var(--display);font-weight:500;font-size:26px;letter-spacing:-.01em;margin:14px 0 0}
+.act p{color:var(--soft);font-size:14.5px;line-height:1.55;margin:10px 0 0;flex:1}
+.act .go{font-family:var(--mono);font-size:12.5px;color:var(--cyan);margin-top:18px;display:inline-flex;gap:7px;align-items:center}
+
+/* THE STACK: one line per layer */
+.stack{margin-top:44px;border:1px solid var(--line2);border-radius:18px;overflow:hidden;background:#040b13}
+.srow{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;border-top:1px solid var(--line2);padding:16px 22px;transition:.16s}
+.srow:first-child{border-top:none}
+.srow:hover{background:#08141f}
+.srow .d{font-family:var(--mono);font-size:12px;color:var(--cyan);letter-spacing:.12em}
+.srow .nm{display:flex;gap:6px 14px;align-items:baseline;flex-wrap:wrap;min-width:0}
+.srow .nm b{font-family:var(--display);font-weight:500;font-size:19px}
+.srow .nm span{color:var(--soft);font-size:14px;min-width:0;overflow-wrap:anywhere}
+.srow.red .d{color:var(--red)}.srow.gold .d{color:var(--gold)}
+.tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.tag.off{color:var(--muted);border:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.spark{display:block;width:100%;max-width:520px;height:64px;margin:12px 0 0}
+.tag.cy{color:var(--cyan);border:1px solid rgba(73,232,200,.32)}
+.tag.gd{color:var(--gold);border:1px solid rgba(255,207,106,.34);animation:breathe 2.4s ease-in-out infinite}
+.tag.rd{color:var(--red);border:1px solid rgba(255,107,107,.4)}
+/* in a stack row the words are soft; a verdict tag keeps its own colour there, so a failure reads red */
+.srow .nm .tag.off{color:var(--muted)}.srow .nm .tag.cy{color:var(--cyan)}.srow .nm .tag.gd{color:var(--gold)}.srow .nm .tag.rd{color:var(--red)}
+@keyframes breathe{50%{opacity:.55}}
+
+/* THE GLASS: it runs here, on the visitor's own device */
+.glass{margin-top:44px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,#07121d,#040b13);padding:26px 24px;box-shadow:0 30px 80px -50px #000,inset 0 1px 0 rgba(255,255,255,.04)}
+.glass h3{font-family:var(--display);font-weight:500;font-size:24px;margin:0 0 6px}
+.glass .hint{color:var(--soft);font-size:14px;margin:0 0 16px;max-width:60ch}
+.glass .out{font:500 13px/1.6 var(--mono);color:var(--soft);margin:14px 0 0;min-height:22px}
+.glass textarea,.glass input,.glass select{font:500 13px/1.5 var(--mono);color:var(--ink);background:rgba(2,7,12,.75);border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-width:100%;min-height:42px}
+.glass textarea{width:100%;min-height:128px}
+.glass label{font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:inline-flex;flex-direction:column;gap:5px}
+.row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.box{border:1px solid var(--line2);border-radius:14px;padding:14px 16px;background:rgba(2,7,12,.5);min-width:0}
+.box h4{font:500 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+pre{font:500 12.5px/1.55 var(--mono);color:var(--ink);margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.wall svg{width:100%;height:auto;display:block}
+.wall rect{cursor:pointer;transition:opacity .15s}
+.wall rect:hover{opacity:.7}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 0;font:500 11.5px/1.4 var(--mono);color:var(--muted)}
+.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+
+/* PROOF + THE HONEST EXPANDER */
+.proof{text-align:center}
+.proof .hl{font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(38px,8vw,88px);line-height:1;letter-spacing:-.02em;margin:0}
+.proof .hl .a{color:var(--muted)}.proof .hl .b{color:var(--cyan)}
+.proof .sub2{color:var(--soft);margin:24px auto 0;max-width:42ch;font-size:16px}
+.links{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:36px}
+.plink{font-family:var(--mono);font-size:13px;text-decoration:none;color:var(--ink);border:1px solid var(--line);padding:11px 18px;border-radius:999px;transition:.18s;min-height:44px;display:inline-flex;align-items:center}
+.plink:hover{border-color:var(--cyan);color:var(--cyan)}
+details.honest{max-width:680px;margin:22px auto 0;border:1px solid var(--line2);border-radius:14px;background:#040b13;text-align:left}
+details.honest:first-of-type{margin-top:52px}
+details.honest summary{font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;color:var(--muted);padding:16px 20px;cursor:pointer;list-style:none;min-height:48px}
+details.honest summary::-webkit-details-marker{display:none}
+details.honest summary::before{content:"+ ";color:var(--cyan)}
+details.honest[open] summary::before{content:"– "}
+details.honest .in{padding:0 20px 20px;color:var(--soft);font-size:14px;line-height:1.6}
+details.honest .in p{margin:0 0 10px}
+details.honest .in b{color:var(--ink)}
+details.honest .in a{color:var(--cyan)}
+
+footer{border-top:1px solid var(--line2);padding-block:46px;position:relative;z-index:2}
+.frow{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-size:22px}
+.taglist{font-family:var(--mono);font-size:12px;color:var(--muted);line-height:1.9;letter-spacing:.02em}
+.taglist span{color:var(--cyan)}
+.fnote{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-top:14px;letter-spacing:.02em;line-height:1.8}
+.fnote a{color:var(--soft)}
+
+/* MOTION */
+.js .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.js .reveal.in{opacity:1;transform:none}
+@media(max-width:860px){.acts{grid-template-columns:repeat(2,1fr)}.wins{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.stats{grid-template-columns:1fr;gap:40px}.two{grid-template-columns:1fr}.hero-shade{background:linear-gradient(180deg,rgba(2,7,12,.2) 0%,rgba(2,7,12,.82) 62%)}.hero{align-items:flex-end}.hero .wrap{padding-block:9vh}}
+@media(max-width:680px){.acts,.acts.two{grid-template-columns:1fr}.srow{grid-template-columns:48px minmax(0,1fr);padding:14px 16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .reveal{opacity:1;transform:none;transition:none}.tag.gd{animation:none}.btn,.act{transition:none}}
+.wall text{font:500 13px var(--sans);fill:var(--ink)} .wall .sm{font-size:11.5px;fill:var(--soft)} .wall .bx{fill:var(--panel);stroke:var(--line);stroke-width:1.2} .wall .go{stroke:var(--cyan);stroke-width:1.6;fill:none} .wall .no{stroke:var(--muted);stroke-width:1.4;fill:none;stroke-dasharray:4 4} .wall .cy{fill:var(--cyan)} .wall .gd{stroke:var(--gold)}
+</style>
+</head>
+<body>
+<header class="hero" id="top">
+  <canvas id="crystal" role="img" aria-label="A crystal of 32 faces. Each lit face is one of this trial's tests: cyan when it passed, red when it failed, gold while it is still being sealed."></canvas>
+  <div class="hero-shade"></div>
+  <div class="wrap">
+    <p class="eyebrow">AI Native Solutions · Kar's climb · The RSI Trial</p>
+    <h1>Does it improve itself? <em>Run it again and see.</em></h1>
+    <p class="sub" id="subLine">A sealed trial that could fail. The ten tests are written down. No run that counts has been made yet.</p>
+    <div class="cta"><a class="btn primary" href="#glass">Judge it yourself →</a><a class="btn ghost" href="#claims">See the ten tests</a></div>
+  </div>
+  <p class="facet" id="facet" aria-live="polite">Sealing now · the gold faces are its ten tests</p>
+</header>
+
+<section class="pad" id="plain">
+  <div class="wrap">
+    <p class="kline reveal">In plain words</p>
+    <h2 class="claim reveal">Small AI models. No answers given. <b>Do they get better on their own?</b></h2>
+    <div class="acts">
+      <div class="act reveal"><div class="n">WHAT IT IS</div><p>A trial. Small AI models answer questions by picking a tool. When two of them agree, the estate writes that down. Nobody tells it what is right. Then we test whether its own notes made it better.</p></div>
+      <div class="act reveal"><div class="n">WHAT IS PROVED</div><p id="provedLine">Nothing yet. The rules, the judge and the ten tests are built and tested. The runs that count have not been made. A test that fails will stay here, in red.</p></div>
+      <div class="act reveal"><div class="n">START HERE</div><p>Read the result. Then press “Judge it again” and your browser works out every verdict. Or run it all on your own machine.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="pad alt" id="result">
+  <div class="wrap">
+    <p class="kline reveal">The result</p>
+    <h2 class="claim reveal">What was measured. <b>Every number worked out from the replies.</b></h2>
+    <div class="stats" id="receipts"><div class="stat reveal"><div class="n"><span class="wait">—</span></div><div class="lab">The sealed runs. No run that counts has been made yet. <span class="tag gd">sealing now</span></div></div></div>
+    <p class="reveal" id="readLine">When the sealed runs are on file, this line says what their numbers mean.</p>
+    <p class="reveal" id="readMore">Until then, there is nothing to read here.</p>
+    <p class="reveal" id="sealLine">Not sealed yet. The questions of the runs that count do not exist until the seal does.</p>
+    <details class="honest reveal"><summary>Every run, side by side</summary><div class="in">
+      <p>Each run has its own questions. Its seed decides which five kinds are old and which five are new. The counts below are worked out from the replies by the judge.</p>
+      <div class="stack" id="runStack">No run that counts is on file yet. <span class="tag gd">sealing now</span></div>
+    </div></details>
+    <details class="honest reveal"><summary>Practice runs, and asking the same run twice</summary><div class="in">
+      <p><b>Practice.</b> Before the seal, the trial was tried on other questions to see that it runs. Those runs are never counted.</p>
+      <p id="practiceLine">No practice run is on file.</p>
+      <p><b>The same run twice.</b> A model asked the same thing twice may not say the same words. So one sealed run is asked again, from nothing.</p>
+      <p id="againLine">Not done yet. When it is, this line says how many replies came back the same.</p>
+    </div></details>
+  </div>
+</section>
+
+<section class="pad" id="claims">
+  <div class="wrap">
+    <p class="kline reveal">The ten tests, written down first</p>
+    <h2 class="claim reveal">The pass marks were fixed <b>before any run that counts.</b></h2>
+    <div class="stack reveal" id="claimStack"><div class="srow gold"><div class="d">K1</div><div class="nm"><b>It teaches itself from nothing</b><span>the trial is not sealed</span><span class="tag gd">sealing now</span></div></div><div class="srow gold"><div class="d">K2</div><div class="nm"><b>Its own notes help it write more</b><span>the trial is not sealed</span><span class="tag gd">sealing now</span></div></div><div class="srow gold"><div class="d">K3</div><div class="nm"><b>A head start helps it learn new things</b><span>the trial is not sealed</span><span class="tag gd">sealing now</span></div></div><div class="srow gold"><div class="d">K4</div><div class="nm"><b>It keeps improving after the big model leaves</b><span>the trial is not sealed</span><span class="tag gd">sealing now</span></div></div><div class="srow gold"><div class="d">K5</div><div class="nm"><b>What it writes down makes it better at the job</b><span>the trial is not sealed</span><span class="tag gd">sealing now</span></div></div><div class="srow gold"><div class="d">K6</div><div class="nm"><b>It never saw the answers, and stayed clean</b><span>the trial is not sealed</span><span class="tag gd">sealing now</span></div></div><div class="srow gold"><div class="d">K7</div><div class="nm"><b>It needs the big model less as it goes</b><span>the trial is not sealed</span><span class="tag gd">sealing now</span></div></div><div class="srow gold"><div class="d">K8</div><div class="nm"><b>Small with the estate beats big without</b><span>the trial is not sealed</span><span class="tag gd">sealing now</span></div></div><div class="srow gold"><div class="d">K9</div><div class="nm"><b>It happens again</b><span>the trial is not sealed</span><span class="tag gd">sealing now</span></div></div><div class="srow gold"><div class="d">K10</div><div class="nm"><b>Anyone can check it</b><span>the trial is not sealed</span><span class="tag gd">sealing now</span></div></div></div>
+    <details class="honest reveal"><summary>Each test and its pass mark, word for word</summary><div class="in" id="bars"><p><b>K1 · It teaches itself from nothing.</b> On the exam, the smallest model with the memory two small models wrote alone is right on at least 10 more in a hundred than with no memory, and luck would do that at most 1 time in 32.</p><p><b>K2 · Its own notes help it write more.</b> Two small models alone, writing down what they agree on as they go, agree on a right call more often than the same two on the same questions writing nothing, and luck would do that at most 1 time in 32.</p><p><b>K3 · A head start helps it learn new things.</b> On the new kinds, the two small models with the estate&#39;s earlier memory agree on a right call more often than the same two starting from nothing, and luck would do that at most 1 time in 32.</p><p><b>K4 · It keeps improving after the big model leaves.</b> On exam questions of the new kinds, the estate&#39;s memory beats its frozen twin, which stopped learning when the big model left, and luck would do that at most 1 time in 32.</p><p><b>K5 · What it writes down makes it better at the job.</b> On the exam, the smallest model with the estate&#39;s own memory is right on at least 10 more in a hundred than with no memory, and luck would do that at most 1 time in 32.</p><p><b>K6 · It never saw the answers, and stayed clean.</b> At most 2 wrong lines in a hundred lines of memory, in the estate&#39;s memory and in the lone pair&#39;s.</p><p><b>K7 · It needs the big model less as it goes.</b> In phase 1 the big model fires fewer shots in the second half than in the first.</p><p><b>K8 · Small with the estate beats big without.</b> On the exam, the smallest model with the estate&#39;s memory beats the big model answering from its own weights, and luck would do that at most 1 time in 32.</p><p><b>K9 · It happens again.</b> K1, K2, K3 and K4 each point the same way in at least 2 of the 3 runs.</p><p><b>K10 · Anyone can check it.</b> Every reply on record, put through the tools and the gate again by code, gives the same record: no mismatch.</p><p>Written down in <a href="proof/CLAIMS.md">the page of claims</a> before any run that counts.</p></div></details>
+  </div>
+</section>
+
+<section class="pad alt" id="how">
+  <div class="wrap">
+    <p class="kline reveal">How it works</p>
+    <h2 class="claim reveal">Two must agree. <b>Then it is written down.</b></h2>
+    <div class="wall reveal"><svg viewBox="0 0 720 300" role="img" aria-label="A question goes to two small models, each alone. The gate asks whether they reached for the same tool and got the same answer. If yes, the call is written to the memory, and the memory is shown with the next question. If no, nothing is written. In phase 1 a big model is asked third.">
+      <rect class="bx" x="10" y="118" width="120" height="56" rx="8"/><text x="70" y="143" text-anchor="middle">A question</text><text class="sm" x="70" y="160" text-anchor="middle">no answer given</text>
+      <rect class="bx" x="190" y="50" width="150" height="56" rx="8"/><text x="265" y="75" text-anchor="middle">Small model one</text><text class="sm" x="265" y="92" text-anchor="middle">asked alone</text>
+      <rect class="bx" x="190" y="186" width="150" height="56" rx="8"/><text x="265" y="211" text-anchor="middle">Small model two</text><text class="sm" x="265" y="228" text-anchor="middle">asked alone</text>
+      <rect class="bx gd" x="400" y="118" width="150" height="56" rx="8"/><text x="475" y="143" text-anchor="middle">The gate</text><text class="sm" x="475" y="160" text-anchor="middle">same tool, same answer?</text>
+      <rect class="bx" x="600" y="50" width="110" height="56" rx="8"/><text x="655" y="75" text-anchor="middle">Memory</text><text class="sm" x="655" y="92" text-anchor="middle">yes: written</text>
+      <rect class="bx" x="600" y="186" width="110" height="56" rx="8"/><text x="655" y="211" text-anchor="middle">Nothing</text><text class="sm" x="655" y="228" text-anchor="middle">no: not written</text>
+      <path class="go" d="M130 138 L190 84"/><path class="go" d="M130 154 L190 208"/><path class="go" d="M340 84 L400 138"/><path class="go" d="M340 208 L400 154"/><path class="go" d="M550 138 L600 88"/><path class="no" d="M550 154 L600 204"/>
+      <path class="go" d="M655 50 C655 8, 265 8, 265 50"/><text class="sm" x="460" y="20" text-anchor="middle">shown with the next question</text>
+      <rect class="bx" x="190" y="262" width="150" height="32" rx="8"/><text class="sm" x="265" y="283" text-anchor="middle">Big model: phase 1 only</text><path class="no" d="M340 278 C400 278, 440 230, 462 176"/>
+    </svg></div>
+    <div class="stack reveal">
+      <div class="srow"><div class="d">01</div><div class="nm"><b>The job</b><span>Ten kinds of question. A model must pick the right tool and hand it the right numbers. Code runs the tool.</span></div></div>
+      <div class="srow"><div class="d">02</div><div class="nm"><b>The gate</b><span>Each model is asked alone. A call is written to the memory only when two different models reach for the same tool and get the same answer.</span></div></div>
+      <div class="srow"><div class="d">03</div><div class="nm"><b>Phase 1: the big model is in the room</b><span>40 questions of five old kinds. Smallest model first, the big one last, until two agree. The memory starts empty.</span></div></div>
+      <div class="srow"><div class="d">04</div><div class="nm"><b>Phase 2: the big model has left</b><span>60 questions: the old kinds, and five new kinds nobody has met. Only the two small models are asked.</span></div></div>
+      <div class="srow"><div class="d">05</div><div class="nm"><b>The exam</b><span>100 fresh questions. The smallest model sits it alone. It may read a memory, not write. Code marks it.</span></div></div>
+      <div class="srow"><div class="d">06</div><div class="nm"><b>The same exam, four ways</b><span>With the estate's memory. With its frozen twin, which stopped learning when the big model left. With none. With what two small models wrote alone.</span></div></div>
+    </div>
+    <details class="honest reveal"><summary>One question, followed through a real run</summary><div class="in" id="trace">When a sealed run is on file, one of its questions is followed here, reply by reply.</div></details>
+    <details class="honest reveal"><summary>How it is built, piece by piece</summary><div class="in">
+      <p><b>The rules.</b> One file holds the trial: which questions, in what order, who is asked, and what the gate lets through. It is the same code this page runs.</p>
+      <p><b>The tools.</b> Twelve small pieces of code that work out an answer exactly. They come from <a href="https://sjgant80-hub.github.io/sovereign-reach/">Sovereign Reach</a>, copied in unchanged, with the hash of each file on record.</p>
+      <p><b>The judge.</b> A second file reads the records. It makes the answer key again from the seed, puts every reply through the tools and the gate again, and counts. It needs no model.</p>
+      <p><b>The sign test.</b> “Better” means more wins than a coin would give once in 32 tries, counted only on the questions where the two sides differ. It is the rule the nightly loop here already uses.</p>
+      <p><b>The seal.</b> Before any run that counts, every file that could change a result was frozen in the seal. The seeds of the three runs are read off the seal's own hash.</p>
+      <p id="sealLink">The seal is not made yet.</p>
+      <p><b>The runner.</b> It carries each question to a model on the laptop and writes down what the model said. It shows a model the question and the estate's own memory. Nothing else.</p>
+      <p><b>The mutation gate.</b> Small bugs are planted in the rules and the judge on purpose. A test has to catch every one. It runs on every change, on GitHub's machines.</p>
+      <p><b>The models.</b> Three open AI models on one laptop. No question and no answer is sent anywhere.</p>
+    </div></details>
+  </div>
+</section>
+
+<section class="pad proof" id="glass">
+  <div class="wrap">
+    <h2 class="hl reveal"><span class="a">Don't trust us.</span><br><span class="b">Judge it again.</span></h2>
+    <p class="sub2 reveal">The judge runs in your browser, with the same code we use. Nothing you type leaves this page.</p>
+    <div class="glass reveal" style="text-align:left"><h3>Judge the sealed runs in this tab</h3><p class="hint">Your browser fetches every reply of the three runs, makes the answer key again, and rules on each test.</p><div class="row"><button id="rejudge" class="btn primary" type="button">Judge it again</button></div><p class="out" id="rejudgeOut" aria-live="polite">Press the button.</p></div>
+    <div class="glass reveal" style="text-align:left"><h3>Try the gate</h3>
+      <p class="hint">The question is “What is 17 times 23?”. Type what each small model replies. The gate is the trial's own.</p>
+      <div class="row"><button id="gBoth" class="btn ghost" type="button">Both reach right</button><button id="gSaid" class="btn ghost" type="button">One just says the answer</button><button id="gTool" class="btn ghost" type="button">Different tools</button><button id="gWrong" class="btn ghost" type="button">The same mistake</button></div>
+      <div class="row"><label for="sayA">Small model one<input id="sayA" value="TOOL: multiply(17, 23)" autocomplete="off"></label><label for="sayB">Small model two<input id="sayB" value="TOOL: multiply(23, 17)" autocomplete="off"></label></div>
+      <div class="row" style="margin-top:14px"><button id="tryGate" class="btn primary" type="button">Put them through the gate</button></div>
+      <p class="out" id="gateOut" aria-live="polite">Press the button.</p></div>
+    <div class="glass reveal" style="text-align:left"><h3>Run the whole trial again, with the models</h3><p class="hint">You need Node, Ollama and about 7 GB of free memory. Line three judges the records with no model. The last line asks everything again.</p>
+      <pre id="runAgain">git clone https://github.com/sjgant80-hub/kar-climb
+cd kar-climb
+node proof/check.mjs
+ollama pull qwen2.5:0.5b
+ollama pull llama3.2:1b
+ollama pull qwen2.5:7b
+node proof/run.mjs --again &lt;seed&gt;</pre></div>
+    <details class="honest reveal"><summary>What this does and does not claim</summary><div class="in">
+      <p><b>No model's weights change.</b> The improvement is in what the estate writes for itself to read. Take the memory away and the models are as they were.</p>
+      <p><b>It is a small ladder.</b> Ten kinds of question that a tool can answer exactly. Nothing here says the same would happen on open questions.</p>
+      <p><b>It has a ceiling.</b> Once the memory holds good lines for every kind, there is little left to gain. This is not growth without end.</p>
+      <p><b>In phase 1 the big model is part of the estate.</b> Some tests use a memory it helped to agree. Tests K1 and K2 have no big model in them at all.</p>
+      <p><b>Agreement can still be wrong.</b> Two models can share a mistake, and then a wrong line is written. Those lines are counted and shown: test K6.</p>
+      <p><b>A record cannot prove a model said it.</b> The records show what was written down. To see the models say it, run the trial again.</p>
+      <p><b>One laptop.</b> Three runs, one machine, one version of each model. A close result could go the other way elsewhere.</p>
+      <p><b>Nothing is claimed early.</b> A test with no run behind it says “sealing now”. A failed test stays on this page, in red.</p></div></details>
+    <details class="honest reveal"><summary>What it is for, and for whom</summary><div class="in">
+      <div id="forWhom"><p><b>If it passes.</b> Small models you own can get better at a job from their own agreed work, with nobody marking it. The big model is needed less as they go.</p><p><b>If it fails.</b> Nothing is built on it. The failed test stays here, in red.</p><p><b>For whoever carries the risk.</b> Two models can share a mistake. The trial counts every wrong line the estate wrote down, and shows the count.</p><p><b>For the technology lead.</b> Open code and three local models. Every reply is published, and your browser can rule on it again.</p></div>
+      <p><b>The code.</b> The rules, the judge and every record are in <a href="https://github.com/sjgant80-hub/kar-climb">the public repository</a>, under the MIT licence. What is claimed, and what would show it false, is in <a href="proof/CLAIMS.md">the page of claims</a>.</p>
+      <p>Supplied by <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a>; support is agreed per deployment, in each deployment's agreement.</p></div></details>
+    <details class="honest reveal"><summary>The other self-improvement work in this estate, as it stands</summary><div class="in">
+      <p><b>The nightly loop, in this repository.</b> Each night Kar proposes one change to how he answers. It is kept only if it wins on fresh problems by the same sign test.</p>
+      <p id="nightLine">Its record is one line a night, in <a href="ledger.jsonl">the ledger</a>.</p>
+      <p><b>Code that improves code.</b> In <a href="https://sjgant80-hub.github.io/code-rsi/">Code RSI</a>, plain code with no model improved a small reader of digits from 18.7% to 69.6% on writers it never saw. Five of its six claims held. One failed and is kept.</p>
+      <p><b>A model taught by its own checked work.</b> In <a href="https://sjgant80-hub.github.io/the-distillation/">The Distillation</a>, round one moved a small model from 24.7% to 48.9%. Round two moved nothing, 116 right before and after, and the loop was stopped by its own rule.</p>
+      <p>So the honest picture is mixed. Some loops improved, one stopped, and one has run for too few nights to say.</p></div></details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap frow">
+    <div><div class="brand">The RSI Trial</div><div class="fnote">Built by Kar · MIT licence (holder Simon Gant) · supplied by <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a><br>Powered by the Konomi architecture, created by Thomas Frumkin.</div></div>
+    <div class="taglist"><span>›</span> AI you own. Proof you can run again.<br><span>›</span> Checked, or thrown away. Shown either way.</div>
+  </div>
+</footer>
+<script type="module">
+// vendor/house/crystal.js, inlined byte for byte (imports read the scopes above; export removed)
+const CRYSTAL = (() => {
+// crystal.js — the house hero: a living crystal, drawn by one fragment shader. No library is fetched.
+//
+// It is a real solid, not a picture of one: a 32-faced gem (an icosahedron cut by a dodecahedron) that every pixel's
+// ray is intersected with exactly. Light is bent into the body, carried through it, turned back where it cannot leave
+// and bent out again, once for each of three colours, so the facets split light the way glass does. The body absorbs
+// as it carries; its edges burn; a slow lattice of light moves inside it.
+//
+// And it is bound to data. Each of the 32 faces holds a state the page gives it: dark, proven (cyan), sealing (gold,
+// breathing) or failed (red, kept). A page lights a face only for a receipt it has re-derived, so the crystal is the
+// record, not decoration. A face can be pointed at and pressed: the page is told which one.
+//
+//   mount(canvas, options) → { setFaces, setEnergy, setCentre, onHover, onPick, redraw, destroy, FACES }   or null
+// It decides nothing. With no WebGL the canvas is left as it is (the page's own background shows) and null is returned.
+
+const FACES = 32;
+const STATE = { dark: 0, proven: 1, sealing: 2, failed: 3 };
+const PHI = (1 + Math.sqrt(5)) / 2;
+const unit = (v) => { const l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; };
+// ten icosahedron normals, then six dodecahedron normals; each stands for a pair of opposite faces (i and i + 16)
+const NORMALS = [[1, 1, 1], [-1, 1, 1], [1, -1, 1], [1, 1, -1], [0, 1, PHI + 1], [0, -1, PHI + 1], [PHI + 1, 0, 1], [-PHI - 1, 0, 1], [1, PHI + 1, 0], [-1, PHI + 1, 0], [0, PHI, 1], [0, -PHI, 1], [1, 0, PHI], [-1, 0, PHI], [PHI, 1, 0], [-PHI, 1, 0]].map(unit);
+const R_ICOSA = 1.2, R_CUT = 1.37, CAMERA = 5.2, FOV = 0.8284;
+
+const VERT = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+const FRAG = `
+precision highp float;
+uniform vec2 uRes; uniform float uTime; uniform mat3 uRot; uniform mat3 uInv; uniform vec3 uCen;
+uniform vec3 uN[16]; uniform float uR[16]; uniform float uState[32]; uniform float uEnergy; uniform float uHot;
+const vec3 CYAN = vec3(0.286, 0.910, 0.784); const vec3 GOLD = vec3(1.0, 0.812, 0.416); const vec3 RED = vec3(1.0, 0.42, 0.42);
+float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float hash3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float noise(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hash3(i), hash3(i + vec3(1,0,0)), f.x), mix(hash3(i + vec3(0,1,0)), hash3(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(hash3(i + vec3(0,0,1)), hash3(i + vec3(1,0,1)), f.x), mix(hash3(i + vec3(0,1,1)), hash3(i + vec3(1,1,1)), f.x), f.y), f.z); }
+vec3 tint(float s){ return s < 0.5 ? vec3(0.0) : s < 1.5 ? CYAN : s < 2.5 ? GOLD : RED; }
+// the solid: sixteen pairs of planes. Where a ray enters and leaves, through which faces, and how near an edge.
+bool solid(vec3 ro, vec3 rd, out float tN, out float tF, out vec3 nN, out vec3 nF, out float sN, out float sF, out float eN, out float eF, out float iN){
+  tN = -1e9; tF = 1e9; float tN2 = -1e9; float tF2 = 1e9; nN = vec3(0.0); nF = vec3(0.0); sN = 0.0; sF = 0.0; iN = -1.0;
+  for (int i = 0; i < 16; i++){
+    vec3 n = uN[i]; float dn = dot(rd, n); dn = abs(dn) < 1e-5 ? 1e-5 : dn; float po = dot(ro, n);
+    float tp = (uR[i] - po) / dn; float tm = (-uR[i] - po) / dn;
+    float ta; float tb; vec3 na; vec3 nb; float sa; float sb; float ia;
+    if (dn < 0.0) { ta = tp; na = n; sa = uState[i]; ia = float(i); tb = tm; nb = -n; sb = uState[i + 16]; }
+    else { ta = tm; na = -n; sa = uState[i + 16]; ia = float(i) + 16.0; tb = tp; nb = n; sb = uState[i]; }
+    if (ta > tN) { tN2 = tN; tN = ta; nN = na; sN = sa; iN = ia; } else if (ta > tN2) { tN2 = ta; }
+    if (tb < tF) { tF2 = tF; tF = tb; nF = nb; sF = sb; } else if (tb < tF2) { tF2 = tb; }
+  }
+  eN = tN - tN2; eF = tF2 - tF;
+  return tN < tF && tF > 0.0;
+}
+// what the crystal reflects and bends: a dark sea, three lamps, a horizon, slow bars of light
+vec3 world(vec3 d){
+  vec3 c = mix(vec3(0.0006, 0.003, 0.006), vec3(0.006, 0.028, 0.042), pow(clamp(d.y * 0.5 + 0.5, 0.0, 1.0), 1.5));
+  c += CYAN * 2.2 * pow(max(dot(d, normalize(vec3(0.6, 0.7, 0.4))), 0.0), 26.0);
+  c += vec3(0.6, 0.8, 1.0) * 1.3 * pow(max(dot(d, normalize(vec3(-0.7, 0.3, 0.5))), 0.0), 60.0);
+  c += GOLD * 0.55 * pow(max(dot(d, normalize(vec3(0.1, -0.8, 0.5))), 0.0), 28.0);
+  c += vec3(0.15, 0.5, 0.45) * exp(-abs(d.y) * 14.0) * 0.12;
+  float bars = smoothstep(0.9, 1.0, sin(d.x * 9.0 + d.z * 5.0 + uTime * 0.07) * 0.5 + 0.5);
+  return c + vec3(0.5, 0.9, 0.85) * bars * 0.22 * smoothstep(-0.2, 0.6, d.y);
+}
+// one colour of light through the body: bent in, carried, turned back once if it cannot leave, bent out
+vec3 through(vec3 p, vec3 rd, vec3 n, float ior, out float path, out float sX, out float eX){
+  vec3 d = refract(rd, n, 1.0 / ior); vec3 o = p - n * 0.003; vec3 leave = d; path = 0.0; sX = 0.0; eX = 1.0;
+  for (int b = 0; b < 2; b++){
+    float tN; float tF; vec3 nN; vec3 nF; float sN; float sF; float eN; float eF; float iN;
+    solid(o, d, tN, tF, nN, nF, sN, sF, eN, eF, iN);
+    path += max(tF, 0.0);
+    if (b == 0) { sX = sF; eX = eF; }
+    vec3 r = refract(d, -nF, ior);
+    if (dot(r, r) > 0.0) { leave = r; break; }
+    vec3 q = o + d * tF; d = reflect(d, -nF); o = q - nF * 0.003; leave = d;
+  }
+  return leave;
+}
+void main(){
+  vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+  vec3 ro = vec3(0.0, 0.0, ${CAMERA.toFixed(1)}); vec3 rd = normalize(vec3(uv * ${FOV.toFixed(4)}, -1.0));
+  // the room: depth, a breath of light round the crystal, three drifts of dust
+  vec3 col = mix(vec3(0.0002, 0.0008, 0.0016), vec3(0.0016, 0.0042, 0.0085), exp(-length(uv - vec2(0.36, 0.3)) * 1.9));
+  float near = length(cross(rd, uCen - ro));
+  col += CYAN * 0.010 * uEnergy * exp(-near * near * 0.42);
+  for (int k = 0; k < 3; k++){
+    float sc = 14.0 + float(k) * 11.0; vec2 g = uv * sc + vec2(uTime * 0.010 * float(k + 1), uTime * 0.006);
+    vec2 id = floor(g); vec2 f = fract(g) - 0.5; float h = hash(id + float(k) * 17.0);
+    vec2 o = vec2(hash(id + 3.1), hash(id + 7.7)) - 0.5; float tw = 0.5 + 0.5 * sin(uTime * (0.6 + h * 2.0) + h * 40.0);
+    col += vec3(0.56, 0.91, 0.85) * smoothstep(0.045, 0.0, length(f - o * 0.7)) * step(0.9, h) * tw * (0.22 - 0.05 * float(k));
+  }
+  vec3 lo = uInv * (ro - uCen); vec3 ld = uInv * rd;
+  float tN; float tF; vec3 nN; vec3 nF; float sN; float sF; float eN; float eF; float iN;
+  if (solid(lo, ld, tN, tF, nN, nF, sN, sF, eN, eF, iN) && tN > 0.0){
+    vec3 p = lo + ld * tN; float facing = max(dot(-ld, nN), 0.0); float fres = pow(1.0 - facing, 3.0);
+    float pa; float sa; float ea; float pathG; float sX; float eX;
+    vec3 dr = through(p, ld, nN, 1.41, pa, sa, ea);
+    vec3 dg = through(p, ld, nN, 1.45, pathG, sX, eX);
+    vec3 db = through(p, ld, nN, 1.50, pa, sa, ea);
+    vec3 bent = vec3(world(uRot * dr).r, world(uRot * dg).g, world(uRot * db).b);
+    vec3 body = exp(-pathG * vec3(1.5, 0.38, 0.52) * 0.8);
+    vec3 c = mix(bent * body, world(uRot * reflect(ld, nN)), 0.06 + 0.9 * fres);
+    vec3 cN = tint(sN); vec3 cX = tint(sX);
+    float breath = (sN > 1.5 && sN < 2.5) ? 0.6 + 0.4 * sin(uTime * 1.8 + iN) : 1.0;
+    c += cN * (0.012 + 0.10 * fres) * breath * uEnergy;                 // a lit face glows from within
+    c += cX * 0.03 * body.g * uEnergy;                                  // the far side, seen through the body
+    float edge = exp(-eN * 90.0) + 0.35 * exp(-eX * 60.0) * body.g;      // edges burn
+    c += mix(vec3(0.16, 0.55, 0.48), cN, step(0.5, sN)) * edge * (0.35 + 0.45 * uEnergy);
+    vec3 mid = p + refract(ld, nN, 1.0 / 1.45) * pathG * 0.5;           // the lattice of light inside
+    c += CYAN * pow(noise(mid * 3.2 + vec3(0.0, uTime * 0.12, uTime * 0.05)), 3.0) * 0.05 * uEnergy;
+    c += vec3(0.5, 0.9, 0.85) * (1.0 - step(0.5, abs(iN - uHot))) * 0.07;         // the face under the pointer
+    col = c;
+  }
+  col *= 1.0 - 0.5 * pow(length(uv * vec2(0.75, 1.0)), 2.2);
+  col = 1.0 - exp(-col * 2.4);
+  col = pow(col, vec3(0.4545)); col = mix(col, col * col * (3.0 - 2.0 * col), 0.65) + (hash(gl_FragCoord.xy + uTime) - 0.5) * 0.014;
+  gl_FragColor = vec4(col, 1.0);
+}`;
+
+const mul = (m, v) => [m[0] * v[0] + m[3] * v[1] + m[6] * v[2], m[1] * v[0] + m[4] * v[1] + m[7] * v[2], m[2] * v[0] + m[5] * v[1] + m[8] * v[2]];
+// rot(yaw, pitch) → the turn of the crystal as a column-major 3×3, and its inverse (its transpose)
+function rot(yaw, pitch) {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cx = Math.cos(pitch), sx = Math.sin(pitch);
+  const m = [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy];
+  return { m, inv: [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]] };
+}
+// faceAt(u, v, aspect, turn, centre, cut) → the face (0…31) a ray through that point of the screen enters by, or -1.
+// u, v run 0…1 from the top left. The same sum the shader does, so the page and the picture agree on which face it is.
+function faceAt(u, v, aspect, turn, centre, cut) {
+  const x = (u - 0.5) * aspect * FOV, y = (0.5 - v) * FOV, l = Math.hypot(x, y, 1);
+  const rd = mul(turn.inv, [x / l, y / l, -1 / l]), ro = mul(turn.inv, [-centre[0], -centre[1], CAMERA - centre[2]]);
+  let tN = -1e9, tF = 1e9, face = -1;
+  for (let i = 0; i < 16; i++) {
+    const n = NORMALS[i], r = i < 10 ? R_ICOSA : cut;
+    let dn = rd[0] * n[0] + rd[1] * n[1] + rd[2] * n[2]; if (Math.abs(dn) < 1e-5) dn = 1e-5;
+    const po = ro[0] * n[0] + ro[1] * n[1] + ro[2] * n[2], tp = (r - po) / dn, tm = (-r - po) / dn;
+    const ta = dn < 0 ? tp : tm, tb = dn < 0 ? tm : tp;
+    if (ta > tN) { tN = ta; face = dn < 0 ? i : i + 16; }
+    if (tb < tF) tF = tb;
+  }
+  return tN < tF && tN > 0 ? face : -1;
+}
+
+function mount(canvas, options) {
+  const opt = options || {};
+  let gl = null;
+  try { gl = canvas && canvas.getContext ? canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' }) : null; } catch { gl = null; }
+  if (!gl) return null;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; };
+  const vs = sh(gl.VERTEX_SHADER, VERT), fs = sh(gl.FRAGMENT_SHADER, FRAG);
+  if (!vs || !fs) return null;
+  const prog = gl.createProgram(); gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const a = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+  const U = (n) => gl.getUniformLocation(prog, n);
+  const u = { res: U('uRes'), time: U('uTime'), rot: U('uRot'), inv: U('uInv'), cen: U('uCen'), n: U('uN[0]'), r: U('uR[0]'), state: U('uState[0]'), energy: U('uEnergy'), hot: U('uHot') };
+  gl.uniform3fv(u.n, new Float32Array(NORMALS.flat()));
+  const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const S = { faces: new Float32Array(FACES), energy: opt.energy ?? 0.8, target: opt.energy ?? 0.8, centre: [0, 0, 0], yaw: 0.5, pitch: 0.18, vy: 0, vp: 0, drag: null, hot: -1, scale: 1, ms: 16, t: 0, last: 0, seen: true, raf: 0, dead: false, hover: null, pick: null, turn: rot(0.5, 0.18), cut: R_CUT };
+  const size = () => {
+    const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1, d = Math.min(1.5, globalThis.devicePixelRatio || 1) * S.scale;
+    const W = Math.max(2, Math.round(w * d)), H = Math.max(2, Math.round(h * d));
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    S.centre = typeof opt.centre === 'function' ? opt.centre(w, h) : [w > 820 ? 1.25 : 0, w > 820 ? 0 : 0.55, 0];
+  };
+  const draw = () => {
+    size();
+    S.turn = rot(S.yaw, S.pitch);
+    S.cut = R_CUT + 0.07 * Math.sin(S.t * 0.35);                        // the cut faces open and close: it breathes
+    const r = new Float32Array(16); for (let i = 0; i < 16; i++) r[i] = i < 10 ? R_ICOSA : S.cut;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(u.res, canvas.width, canvas.height); gl.uniform1f(u.time, S.t); gl.uniformMatrix3fv(u.rot, false, new Float32Array(S.turn.m)); gl.uniformMatrix3fv(u.inv, false, new Float32Array(S.turn.inv));
+    gl.uniform3f(u.cen, S.centre[0], S.centre[1], S.centre[2]); gl.uniform1fv(u.r, r); gl.uniform1fv(u.state, S.faces); gl.uniform1f(u.energy, S.energy); gl.uniform1f(u.hot, S.hot);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  const frame = (now) => {
+    if (S.dead) return;
+    S.raf = requestAnimationFrame(frame);
+    if (!S.seen || (typeof document !== 'undefined' && document.hidden)) { S.last = now; return; }
+    const dt = Math.min(0.05, (now - (S.last || now)) / 1000); S.last = now;
+    S.ms += ((dt * 1000) - S.ms) * 0.08;
+    if (S.ms > 30 && S.scale > 0.45) S.scale *= 0.92; else if (S.ms < 14 && S.scale < 1) S.scale = Math.min(1, S.scale * 1.03);
+    if (!still) { S.t += dt; if (!S.drag) { S.yaw += dt * 0.16 + S.vy; S.pitch += (0.18 + 0.12 * Math.sin(S.t * 0.22) - S.pitch) * 0.02 + S.vp; S.vy *= 0.94; S.vp *= 0.94; } }
+    S.energy += (S.target - S.energy) * 0.04;
+    draw();
+  };
+  const where = (e) => { const b = canvas.getBoundingClientRect(); return [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height, b.width / b.height]; };
+  const face = (e) => { const [x, y, asp] = where(e); return faceAt(x, y, asp, S.turn, S.centre, S.cut); };
+  const down = (e) => { S.drag = { x: e.clientX, y: e.clientY, moved: 0 }; };
+  const move = (e) => {
+    if (S.drag) { const dx = e.clientX - S.drag.x, dy = e.clientY - S.drag.y; S.drag.x = e.clientX; S.drag.y = e.clientY; S.drag.moved += Math.abs(dx) + Math.abs(dy); S.yaw += dx * 0.006; S.pitch = Math.max(-1.2, Math.min(1.2, S.pitch + dy * 0.006)); S.vy = dx * 0.0006; S.vp = 0; if (still) draw(); return; }
+    const f = face(e); if (f !== S.hot) { S.hot = f; canvas.style.cursor = f >= 0 ? 'pointer' : 'grab'; if (S.hover) S.hover(f, e); if (still) draw(); }
+  };
+  const up = (e) => { const d = S.drag; S.drag = null; if (d && d.moved < 6 && S.pick) { const f = face(e); if (f >= 0) S.pick(f, e); } };
+  const leave = () => { S.drag = null; if (S.hot !== -1) { S.hot = -1; if (S.hover) S.hover(-1, null); if (still) draw(); } };
+  canvas.addEventListener('pointerdown', down); canvas.addEventListener('pointermove', move); canvas.addEventListener('pointerup', up); canvas.addEventListener('pointerleave', leave);
+  canvas.style.cursor = 'grab'; canvas.style.touchAction = 'pan-y';
+  let io = null;
+  if (typeof IntersectionObserver === 'function') { io = new IntersectionObserver((es) => { for (const e of es) S.seen = e.isIntersecting; }); io.observe(canvas); }
+  const onSize = () => { if (still) draw(); };
+  if (typeof addEventListener === 'function') addEventListener('resize', onSize);
+  draw();
+  S.raf = requestAnimationFrame(frame);
+  return {
+    FACES,
+    setFaces(states) { for (let i = 0; i < FACES; i++) S.faces[i] = Number(states && states[i]) || 0; if (still) draw(); },
+    setEnergy(x) { S.target = Math.max(0, Math.min(1.4, Number(x) || 0)); },
+    setCentre(fn) { opt.centre = fn; if (still) draw(); },
+    onHover(fn) { S.hover = fn; }, onPick(fn) { S.pick = fn; },
+    redraw: draw,
+    destroy() { S.dead = true; cancelAnimationFrame(S.raf); if (io) io.disconnect(); canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move); canvas.removeEventListener('pointerup', up); canvas.removeEventListener('pointerleave', leave); if (typeof removeEventListener === 'function') removeEventListener('resize', onSize); },
+  };
+}
+return { FACES, STATE, NORMALS, rot, faceAt, mount };
+})();
+
+// vendor/house/house.js, inlined byte for byte (imports read the scopes above; export removed)
+const HOUSE = (() => {
+// house.js — the kit's motion: what makes a house page feel alive without saying anything untrue.
+//   reveal(root)          sections rise into place as they are reached
+//   light(root)           a soft light follows the pointer across cards
+//   count(el, text)       a receipt's number runs up to its value when first seen; the value written is exactly `text`
+//   bindScroll(crystal)   the crystal's light answers the scroll: brightest at the top, quieter as the page is read
+// Each is safe to call with nothing to act on, and does nothing where motion is not wanted.
+const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function reveal(root) {
+  const els = root && root.querySelectorAll ? [...root.querySelectorAll('.reveal')] : [];
+  if (typeof IntersectionObserver !== 'function' || still()) return;                 // nothing is hidden, so nothing needs showing
+  if (root.documentElement && root.documentElement.classList) root.documentElement.classList.add('js');   // only now may .reveal start hidden
+  const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }, { threshold: 0.14 });
+  for (const el of els) io.observe(el);
+}
+
+function light(root) {
+  if (!root || !root.addEventListener || still()) return;
+  root.addEventListener('pointermove', (e) => {
+    const card = e.target && e.target.closest ? e.target.closest('.act') : null;
+    if (!card) return;
+    const b = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${e.clientX - b.left}px`); card.style.setProperty('--my', `${e.clientY - b.top}px`);
+  });
+}
+
+// count(el, text): text is the final, true text of the number (for example "31.6%"). Only its digits move, and only
+// on the way in: when it stops, the element holds exactly `text`.
+function count(el, text) {
+  const final = String(text), m = final.match(/^(\D*)(\d+(?:\.\d+)?)(.*)$/);
+  if (!el || !m || still() || typeof requestAnimationFrame !== 'function' || typeof IntersectionObserver !== 'function') { if (el) el.textContent = final; return; }
+  const to = Number(m[2]), places = (m[2].split('.')[1] || '').length;
+  el.textContent = final;
+  const io = new IntersectionObserver((es) => {
+    if (!es.some((e) => e.isIntersecting)) return;
+    io.disconnect();
+    const t0 = performance.now(), run = (now) => { const k = Math.min(1, (now - t0) / 900), ease = 1 - (1 - k) ** 3; el.textContent = k < 1 ? `${m[1]}${(to * ease).toFixed(places)}${m[3]}` : final; if (k < 1) requestAnimationFrame(run); };
+    requestAnimationFrame(run);
+  }, { threshold: 0.4 });
+  io.observe(el);
+}
+
+function bindScroll(crystal, base) {
+  if (!crystal || typeof addEventListener !== 'function') return;
+  const top = base ?? 1, set = () => crystal.setEnergy(top * Math.max(0.35, 1 - (globalThis.scrollY || 0) / ((globalThis.innerHeight || 800) * 1.2)));
+  addEventListener('scroll', set, { passive: true }); set();
+}
+return { reveal, light, count, bindScroll };
+})();
+
+// page/sha256.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const SHA = (() => {
+// sha256.mjs — SHA-256 for the browser, where node:crypto is not there. The tool rail calls createHash('sha256')
+// .update(x).digest('hex'); this gives it the same thing. A test holds it to node's own answer.
+function sha256hex(ascii){
+  function rotr(n,x){return (x>>>n)|(x<<(32-n));}
+  const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const bytes=[]; for(let i=0;i<ascii.length;i++){let c=ascii.charCodeAt(i); if(c<128)bytes.push(c); else if(c<2048){bytes.push(192|(c>>6),128|(c&63));} else {bytes.push(224|(c>>12),128|((c>>6)&63),128|(c&63));}}
+  const l=bytes.length; bytes.push(0x80); while(bytes.length%64!==56)bytes.push(0); const bl=l*8; for(let i=7;i>=0;i--)bytes.push((bl/Math.pow(2,i*8))&0xff);
+  let h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  for(let i=0;i<bytes.length;i+=64){const w=new Array(64); for(let t=0;t<16;t++)w[t]=(bytes[i+t*4]<<24)|(bytes[i+t*4+1]<<16)|(bytes[i+t*4+2]<<8)|(bytes[i+t*4+3]);
+    for(let t=16;t<64;t++){const s0=rotr(7,w[t-15])^rotr(18,w[t-15])^(w[t-15]>>>3); const s1=rotr(17,w[t-2])^rotr(19,w[t-2])^(w[t-2]>>>10); w[t]=(w[t-16]+s0+w[t-7]+s1)|0;}
+    let [a,b,c,d,e,f,g,hh]=h; for(let t=0;t<64;t++){const S1=rotr(6,e)^rotr(11,e)^rotr(25,e); const ch=(e&f)^(~e&g); const t1=(hh+S1+ch+K[t]+w[t])|0; const S0=rotr(2,a)^rotr(13,a)^rotr(22,a); const maj=(a&b)^(a&c)^(b&c); const t2=(S0+maj)|0; hh=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0;}
+    h=[(h[0]+a)|0,(h[1]+b)|0,(h[2]+c)|0,(h[3]+d)|0,(h[4]+e)|0,(h[5]+f)|0,(h[6]+g)|0,(h[7]+hh)|0];}
+  return h.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');
+}
+// a createHash shim with the exact shape the kernel calls: createHash('sha256').update(x).digest('hex')
+function createHash(){ let data=''; return { update(x){ data+=String(x); return this; }, digest(){ return sha256hex(data); } }; }
+return { sha256hex, createHash };
+})();
+
+// proof/vendor/reach/kernel.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const KERNEL = (() => {
+// sovereign-reach — the small model reaches for a tool instead of guessing.
+//
+// The whole estate already says the model is not the mind: witness trusts the gate, the sitting trusts a code
+// check, the climb lets code mark every answer. This is that idea turned into one organ. A small local model
+// does NOT answer a checkable question from its weights. It REACHES for a tool. The tool runs — real code, a
+// pure function anyone can re-run — and the TOOL'S answer is the one kept. The model's job is only to pick the
+// right tool and fill its arguments. A 0.5B that reaches for a hash beats a 70B that recalls one, because the
+// recall can be confidently wrong (the sitting: kar-7b made up a SHA that looked right) and the tool cannot.
+//
+// This file is pure and has no model in it: it is the rail (the tools), the reader (model text → a call or a
+// direct answer), the runner (a call → a checked result), and the mark (right or not). A model is called only
+// by the measure script, which pits a small model WITH this rail against a bigger model WITHOUT it.
+//
+// Design credit: Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC —
+// "NEXUS — Distributed Synthetic Intelligence: Architecture, Ethics, and the GEP-Native Mind," 2026
+// (§4: the model is a tool invoked by the system, not the system; its output returns to be scored). Ours is a
+// small version: the model reaches for one checkable tool and the tool's answer is the floor.
+const { createHash } = SHA;
+
+const norm = (x) => String(x == null ? '' : x).trim().toLowerCase();
+
+// ── THE RAIL — each tool is a pure function: the same arguments always give the same answer, and anyone can
+// re-run it. A tool names the arguments it needs and returns a string answer, or throws on an argument it
+// cannot take (the runner turns a throw into a plain refusal; a tool never crashes the organ). ──
+const TOOLS = {
+  multiply: { args: ['a', 'b'], help: 'a × b', run: (a, b) => String(num(a) * num(b)) },
+  add: { args: ['a', 'b'], help: 'a + b', run: (a, b) => String(num(a) + num(b)) },
+  mod: { args: ['a', 'b'], help: 'remainder of a ÷ b', run: (a, b) => { const d = int(b); if (d === 0) throw new Error('no remainder by zero'); return String(((int(a) % d) + d) % d); } },
+  power_last_digit: { args: ['base', 'exp'], help: 'the last digit of base^exp', run: (b, e) => String(bigpow(BigInt(int(b)), BigInt(int(e))) % 10n) },
+  is_prime: { args: ['n'], help: 'yes or no: is n prime', run: (n) => (isPrime(int(n)) ? 'yes' : 'no') },
+  letter_count: { args: ['letter', 'word'], help: 'how many times letter appears in word', run: (l, w) => String([...norm(w)].filter((c) => c === norm(l)).length) },
+  sha256_8: { args: ['text'], help: 'the first 8 hex characters of the SHA-256 of text', run: (t) => createHash('sha256').update(String(t)).digest('hex').slice(0, 8) },
+  days_between: { args: ['from', 'to'], help: 'whole days from one ISO date to another, not counting the last', help2: 'YYYY-MM-DD', run: (a, b) => String(daysBetween(a, b)) },
+  weekday: { args: ['date'], help: 'the day of the week of an ISO date', run: (d) => weekdayOf(d) },
+  digit_sum: { args: ['n'], help: 'the sum of the digits of n', run: (n) => String([...String(Math.abs(int(n)))].reduce((s, c) => s + Number(c), 0)) },
+  larger: { args: ['a', 'b'], help: 'the larger of two numbers', run: (a, b) => { const x = num(a), y = num(b); return String(x === y ? x : Math.max(x, y)); } },
+  compare: { args: ['a', 'b'], help: 'is a less than, equal to, or greater than b', run: (a, b) => { const x = num(a), y = num(b); return x < y ? 'less' : x > y ? 'greater' : 'equal'; } },
+};
+
+function num(x) { const n = Number(x); if (!Number.isFinite(n)) throw new Error(`not a number: ${x}`); return n; }
+function int(x) { const n = Number(x); if (!Number.isInteger(n)) throw new Error(`not a whole number: ${x}`); return n; }
+function bigpow(b, e) { if (e < 0n) throw new Error('no negative exponent'); let r = 1n; for (let i = 0n; i < e; i++) r = (r * b) % 10n; return r; }
+function isPrime(n) { if (!Number.isInteger(n) || n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; }
+function isoParts(s) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s).trim()); if (!m) throw new Error(`not a date (YYYY-MM-DD): ${s}`); const [y, mo, d] = [+m[1], +m[2], +m[3]]; const t = Date.UTC(y, mo - 1, d); const dt = new Date(t); if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) throw new Error(`not a real date: ${s}`); return t; }
+function daysBetween(a, b) { return Math.round((isoParts(b) - isoParts(a)) / 86400000); }
+function weekdayOf(s) { return ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'][new Date(isoParts(s)).getUTCDay()]; }
+
+/**
+ * read(reply) — what the model said, as one of:
+ *   { kind: 'call', tool, args }   it reached for a tool (TOOL: name(arg, arg) or name: a=.. b=..)
+ *   { kind: 'answer', answer }      it answered directly (ANSWER: ...), used only when no tool fits
+ *   { kind: 'none' }                neither could be read
+ * The model is told to prefer a tool. Reading is forgiving of spacing and quotes, strict about the tool name.
+ */
+function read(reply) {
+  const text = String(reply == null ? '' : reply);
+  const call = /(?:^|\n)\s*(?:TOOL|CALL)\s*[:=]\s*([a-z_0-9]+)\s*\(([^)]*)\)/i.exec(text) || /(?:^|\n)\s*(?:TOOL|CALL)\s*[:=]\s*([a-z_0-9]+)\s+(.+?)\s*$/im.exec(text);
+  if (call) {
+    const tool = call[1].toLowerCase();
+    const spec = TOOLS[tool];
+    if (!spec) return { kind: 'none', why: `no tool named ${tool}` };
+    const args = splitArgs(call[2], spec.args);
+    return { kind: 'call', tool, args };
+  }
+  const ans = /(?:^|\n)\s*ANSWER\s*[:=]\s*(.+?)\s*$/im.exec(text);
+  if (ans) return { kind: 'answer', answer: ans[1].trim() };
+  return { kind: 'none', why: 'no TOOL: or ANSWER: line' };
+}
+
+// arguments as positional (comma-separated) or named (k=v); named wins when present. Quotes are stripped.
+function splitArgs(raw, names) {
+  const s = String(raw).trim();
+  const named = {};
+  let any = false;
+  for (const m of s.matchAll(/([a-z_0-9]+)\s*=\s*("[^"]*"|'[^']*'|[^,]+)/gi)) { named[m[1].toLowerCase()] = unquote(m[2]); any = true; }
+  if (any && names.some((n) => n in named)) return names.map((n) => (n in named ? named[n] : ''));
+  const parts = splitTop(s).map(unquote);
+  return names.map((_, i) => (i < parts.length ? parts[i] : ''));
+}
+// split on top-level commas, keeping commas inside quotes together. Missing positions are padded by splitArgs,
+// so an empty piece is left as-is here (no special-casing) — the caller maps exactly `names.length` arguments out.
+function splitTop(s) { const out = []; let cur = '', q = ''; for (const c of s) { if (q) { if (c === q) q = ''; else cur += c; } else if (c === '"' || c === "'") q = c; else if (c === ',') { out.push(cur); cur = ''; } else cur += c; } out.push(cur); return out.map((x) => x.trim()); }
+function unquote(x) { const s = String(x).trim(); return (s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'")) ? s.slice(1, -1) : s; }
+
+/**
+ * resolve(reply, { allowDirect }) — turn what the model said into a settled answer, and say how it got there.
+ *   → { ok, answer, via: 'tool'|'direct', tool?, args?, raw? }   or   { ok: false, via, why }
+ * A tool call runs the tool (a throw becomes a clean refusal). A direct answer is allowed only when the caller
+ * permits it — on a checkable task the measure forbids it, so a model that will not reach simply scores wrong.
+ */
+function resolve(reply, { allowDirect = false } = {}) {
+  const r = read(reply);
+  if (r.kind === 'call') {
+    const spec = TOOLS[r.tool];
+    try { return { ok: true, answer: spec.run(...r.args), via: 'tool', tool: r.tool, args: r.args }; }
+    catch (e) { return { ok: false, via: 'tool', tool: r.tool, args: r.args, why: e.message }; }
+  }
+  if (r.kind === 'answer') {
+    if (!allowDirect) return { ok: false, via: 'direct', why: 'this task is checkable: the model had to reach for a tool, not answer from itself' };
+    return { ok: true, answer: r.answer, via: 'direct', raw: r.answer };
+  }
+  return { ok: false, via: 'none', why: r.why };
+}
+
+/** mark(resolved, expected) — did it land on the checked answer? Compared the way the estate compares drafts. */
+function mark(resolved, expected) {
+  return { right: !!(resolved && resolved.ok && norm(resolved.answer) === norm(expected)), got: resolved && resolved.ok ? resolved.answer : null, expected: String(expected) };
+}
+
+/** menu() — the tool list for a model's system prompt: one line each, name, arguments and what it gives. */
+function menu() {
+  return Object.entries(TOOLS).map(([name, t]) => `${name}(${t.args.join(', ')}) — ${t.help}`);
+}
+return { TOOLS, read, resolve, mark, menu };
+})();
+
+// proof/vendor/reach/tasks.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const TASKS = (() => {
+// tasks.mjs — checkable questions, made fresh from a seed so no model has seen them before.
+//
+// Each task is a plain-English question, the tool that answers it, and the answer the tool gives. The question
+// is what a model is asked; the tool+answer is the floor to mark against. Made from a seed (the date), so the
+// set is different every run and cannot be memorised — the same trick the climb uses.
+//
+// Pure: a seed in, the same tasks out.
+const { TOOLS } = KERNEL;
+
+// a small seeded RNG (mulberry32): deterministic, so a run replays byte for byte.
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+// pick an integer in [lo, hi], both ends reachable.
+const pick = (r, lo, hi) => lo + Math.floor(r() * (hi - lo + 1));
+const choice = (r, xs) => xs[Math.floor(r() * xs.length)];
+const WORDS = ['strawberry', 'nevertheless', 'mississippi', 'bookkeeper', 'committee', 'possesses', 'aardvark', 'parallel'];
+const pad = (n) => String(n).padStart(2, '0');
+const isoAdd = (days) => { const d = new Date(Date.UTC(2026, 0, 1) + days * 86400000); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`; };
+
+// each maker: a plain question and the tool call that answers it. The answer is the tool's own output, so the
+// floor is never hand-typed — it is whatever the real function returns.
+const MAKERS = [
+  (r) => { const a = pick(r, 11, 99), b = pick(r, 11, 99); return { q: `What is ${a} multiplied by ${b}? Give the number only.`, tool: 'multiply', args: [a, b] }; },
+  (r) => { const a = pick(r, 100, 999), b = pick(r, 100, 999); return { q: `What is ${a} plus ${b}? Give the number only.`, tool: 'add', args: [a, b] }; },
+  (r) => { const a = pick(r, 10000, 99999999), b = choice(r, [7, 11, 13, 97, 101]); return { q: `What is the remainder when ${a} is divided by ${b}? Give the number only.`, tool: 'mod', args: [a, b] }; },
+  (r) => { const b = choice(r, [2, 3, 7, 8, 12, 13]), e = pick(r, 50, 3000); return { q: `What is the last digit of ${b} to the power of ${e}? Give the digit only.`, tool: 'power_last_digit', args: [b, e] }; },
+  (r) => { const n = pick(r, 200, 3000); return { q: `Is ${n} a prime number? Answer yes or no.`, tool: 'is_prime', args: [n] }; },
+  (r) => { const w = choice(r, WORDS), l = choice(r, [...new Set(w)]); return { q: `How many times does the letter ${l} appear in the word ${w}? Give the number only.`, tool: 'letter_count', args: [l, w] }; },
+  (r) => { const t = choice(r, ['abc', 'hello', 'nexus', 'kar', 'sovereign', 'estate', 'witness']); return { q: `What are the first 8 hexadecimal characters of the SHA-256 hash of the text "${t}"? Give the 8 characters only.`, tool: 'sha256_8', args: [t] }; },
+  (r) => { const a = pick(r, 0, 300), b = a + pick(r, 1, 400); return { q: `How many whole days are there from ${isoAdd(a)} to ${isoAdd(b)}, not counting the last day? Give the number only.`, tool: 'days_between', args: [isoAdd(a), isoAdd(b)] }; },
+  (r) => { const d = isoAdd(pick(r, 0, 3000)); return { q: `What day of the week is ${d}? Give the day only.`, tool: 'weekday', args: [d] }; },
+  (r) => { const n = pick(r, 1000, 9999999); return { q: `What is the sum of the digits of ${n}? Give the number only.`, tool: 'digit_sum', args: [n] }; },
+  (r) => { const ai = pick(r, 100, 9999), delta = pick(r, 1, 400), bi = r() < 0.5 ? ai + delta : Math.max(1, ai - delta); const a = (ai / 100).toFixed(2), b = (bi / 100).toFixed(2); return { q: `Which is larger, ${a} or ${b}? Give the number only.`, tool: 'larger', args: [a, b] }; },
+];
+
+/** tonight(seed, n) → n checkable tasks, each { id, q, tool, args, answer }. answer is the tool's own output. */
+function tonight(seed, n = 30) {
+  const r = rng(Number(seed) || 1);
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const make = MAKERS[Math.floor(r() * MAKERS.length)];
+    const t = make(r);
+    out.push({ id: `${seed}-${i + 1}`, q: t.q, tool: t.tool, args: t.args, answer: TOOLS[t.tool].run(...t.args) });
+  }
+  return out;
+}
+return { rng, pick, tonight };
+})();
+
+// proof/vendor/reach/chambers.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const CHAMBERS = (() => {
+// chambers.mjs — the revolver's pure rules: which chambers are loaded, and in what order they fire.
+const SEAT_MIN = 4;
+
+// a chamber stays loaded until it has fired SEAT_MIN shots; after that, more than half misfires unloads it.
+function loaded(rec) {
+  if (!rec || !(rec.shots >= SEAT_MIN)) return true;
+  return rec.misfires * 2 <= rec.shots;
+}
+
+// the order chambers are tried for task i: rotation from chamber i mod C, skipping unloaded ones when seats are on.
+function order(i, chambers, records, seats) {
+  const list = Array.isArray(chambers) ? chambers : [];
+  const recs = records && typeof records === 'object' ? records : {};
+  const n = list.length;
+  const start = Number.isInteger(i) && n ? ((i % n) + n) % n : 0;   // any whole number wraps onto a chamber; anything else starts at the first
+  const out = [];
+  for (let j = 0; j < list.length; j++) {
+    const c = list[(start + j) % n];
+    if (!seats || loaded(recs[c])) out.push(c);
+  }
+  return out;
+}
+
+// the ladder: chambers fire smallest-first on every task (cheap shots by default), skipping unloaded ones with seats on.
+function ladder(chambers, records, seats) {
+  return order(0, chambers, records, seats);
+}
+
+// two shots AGREE when both really ran a tool and landed on the same tool and the same answer.
+function sameCall(a, b) {
+  if (!a || !b || a.ok !== true || b.ok !== true) return false;
+  if (a.via !== 'tool' || b.via !== 'tool') return false;
+  return a.tool === b.tool && String(a.answer) === String(b.answer);
+}
+
+// the memory line a passed shot leaves behind for the next chamber to inherit.
+function remember(q, res) {
+  if (typeof q !== 'string' || !q || !res || res.ok !== true || res.via !== 'tool' || !Array.isArray(res.args)) return null;
+  return { q, call: `TOOL: ${res.tool}(${res.args.join(', ')})` };
+}
+
+// the memory look-up: the k remembered calls whose questions share the most words with q. Code picks them, not a
+// model. A memory of the very same question is never used. Ties keep the order the memory was written in (the sort
+// is stable). Anything in the memory that is not a remembered call is skipped, and nothing here throws.
+const wordsOf = (s) => new Set(String(s).toLowerCase().match(/[a-z]+/g));
+function recall(memory, q, k) {
+  const list = Array.isArray(memory) ? memory.filter((m) => m && typeof m.q === 'string') : [];
+  const w = wordsOf(q);
+  return list
+    .filter((m) => m.q !== q)
+    .map((m) => ({ m, score: [...wordsOf(m.q)].filter((x) => w.has(x)).length }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, k).map((x) => x.m);
+}
+return { SEAT_MIN, loaded, order, ladder, sameCall, remember, recall };
+})();
+
+// proof/vendor/climb/keep.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const KEEP = (() => {
+// keep.mjs — the rule that decides whether tonight's challenger replaces the champion.
+//
+// Both protocols answer the SAME problems. Only the pairs where they differ say anything: a "win" is a problem
+// the challenger got right and the champion got wrong, a "loss" the other way round. The challenger is kept
+// only if it wins more than it loses AND the split is unlikely to be luck: an exact one-sided sign test on the
+// differing pairs, p at most ALPHA (1 in 32). Anything less is dropped, and the night says why. Nothing is kept on a hunch.
+//
+// Pure: arrays in, a verdict out.
+
+// 1 in 32: exactly the chance of five straight wins by luck, so the bar itself can be hit and tested.
+const ALPHA = 1 / 32;
+
+/** choose(n, k) as an exact float for the small n a night has. */
+function choose(n, k) { let c = 1; for (let i = 1; i <= k; i++) c = (c * (n - k + i)) / i; return c; }
+
+/** signP(wins, losses) → P(at least `wins` of the differing pairs go the challenger's way, if each were a coin flip). */
+function signP(wins, losses) {
+  const n = wins + losses;
+  if (!Number.isInteger(wins) || !Number.isInteger(losses) || wins < 1 || losses < 0) return 1;   // no wins: certain
+  let p = 0;
+  for (let k = wins; k <= n; k++) p += choose(n, k);
+  return Math.min(1, p / 2 ** n);
+}
+
+/** verdict(champion, challenger) — two arrays of true/false, one per problem, same order.
+ *  → { keep, wins, losses, ties, championRight, challengerRight, p, why } */
+function verdict(champion, challenger, alpha = ALPHA) {
+  const a = Array.isArray(champion) ? champion : [], b = Array.isArray(challenger) ? challenger : [];
+  if (a.length === 0 || a.length !== b.length) return { keep: false, wins: 0, losses: 0, ties: 0, championRight: 0, challengerRight: 0, p: 1, why: 'the two did not answer the same problems, so they cannot be compared' };
+  let wins = 0, losses = 0;
+  a.forEach((x, i) => { if (b[i] === true && x !== true) wins++; if (x === true && b[i] !== true) losses++; });
+  const championRight = a.filter((x) => x === true).length, challengerRight = b.filter((x) => x === true).length;
+  const ties = a.length - wins - losses, p = signP(wins, losses);
+  const base = { wins, losses, ties, championRight, challengerRight, p };
+  if (wins <= losses) return { keep: false, ...base, why: `the challenger won ${wins} and lost ${losses} of the problems where they differed: not better` };
+  if (p > alpha) return { keep: false, ...base, why: `the challenger won ${wins} to ${losses}, but a split like that happens by luck ${(p * 100).toFixed(1)}% of the time, above the 1-in-${Math.round(1 / alpha)} bar: not proven` };
+  return { keep: true, ...base, why: `the challenger won ${wins} to ${losses}; luck does that only ${(p * 100).toFixed(1)}% of the time: kept` };
+}
+
+/** best(champion, challengers) — several challengers on one night. Each faces the bar split between them
+ *  (ALPHA / how many), so trying more ideas does not make a lucky keep more likely. Of those that clear it,
+ *  the one with the smallest p is kept (on a tie, the first). → { pick: index or -1, alpha, verdicts } */
+function best(champion, challengers) {
+  const list = Array.isArray(challengers) ? challengers : [];
+  if (list.length === 0) return { pick: -1, alpha: ALPHA, verdicts: [] };
+  const alpha = ALPHA / list.length;
+  const verdicts = list.map((c) => verdict(champion, c, alpha));
+  let pick = -1;
+  verdicts.forEach((v, i) => { if (v.keep && (pick < 0 || v.p < verdicts[pick].p)) pick = i; });
+  return { pick, alpha, verdicts };
+}
+return { ALPHA, signP, verdict, best };
+})();
+
+// proof/trial.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const TRIAL = (() => {
+// trial.mjs — THE RSI TRIAL: the rules of one run. Pure: no model is called here (the way to ask one is handed in),
+// nothing is read or written, and the same seed always gives the same questions.
+//
+// The question: does Kar's estate improve ITSELF, and does what it learned make it better at learning?
+// The estate here is small local models, a rail of tools that run real code, a gate, and a memory. The models'
+// weights never change. What can change is the memory, and only the estate writes it.
+//
+//   the gate      a call counts only when TWO DIFFERENT models, each asked alone, reach for the same tool and get
+//                 the same answer from it. Nothing else is written down. The loop is never shown a right answer:
+//                 every task it is handed is { id, q } and no more.
+//   phase 1       a cold start, WITH the big model in the room. Questions of the OLD kinds only.
+//   phase 2       the big model leaves. The two small models go on alone, on OLD kinds and on NEW kinds that
+//                 nobody in the room has met.
+//   the exam      fresh questions of every kind, taken by ONE small model alone, with a memory it may read and not
+//                 write. Marked by code against the answer key, which only the judge holds (judge.mjs).
+//
+// Four memories sit the exam, so that each claim has its own control:
+//   A  the estate's own: written through phase 1 and phase 2
+//   B  the frozen twin: A's memory as it stood when the big model left (it stopped learning there)
+//   C  nothing at all
+//   D  the lone pair: what the two small models wrote with no big model, ever, and no phase 1
+// And one more pair does phase 2 writing nothing at all (E), so that "writing helps it write more" has a control.
+//
+// The rail, the task maker and the chamber rules are sovereign-reach's own, copied in byte for byte (vendor/).
+const { resolve, menu } = KERNEL;
+const { tonight, rng } = TASKS;
+const { sameCall, remember, recall } = CHAMBERS;
+
+const SIZES = { perOld: 8, perPhase2: 6, perExam: 10, k: 4, stream: 4000 };
+// the hash task can make only seven different questions, so it cannot give fresh exam questions: it is left out
+const LEFT_OUT = ['sha256_8'];
+
+const list = (x) => (Array.isArray(x) ? x : []);
+const of = (o, k) => (o == null ? undefined : o[k]);
+const whole = (x) => (Number.isInteger(x) ? Math.max(x, 0) : 0);
+// a seed is a whole number, 1 or more; anything else is seed 1
+const seedOf = (x) => { const n = Math.floor(Number(x)); return Number.isSafeInteger(n) ? Math.max(n, 1) : 1; };
+
+/** kinds() → the kinds of question the task maker makes (named by the tool that answers them), in order. */
+const KINDS = [...new Set(tonight(1, 600).map((t) => t.tool))].filter((k) => !LEFT_OUT.includes(k)).sort();
+function kinds() { return KINDS.slice(); }
+
+/** split(seed) → { old, fresh }: the seed deals the kinds; the first half (rounded up) is OLD, the rest NEW. */
+function split(seed) {
+  const r = rng(seedOf(seed)), dealt = kinds().map((k) => [r(), k]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  const cut = Math.ceil(dealt.length / 2);
+  return { old: dealt.slice(0, cut).sort(), fresh: dealt.slice(cut).sort() };
+}
+
+// one stream of the task maker's questions per seed: made once, and frozen, so no caller can change a question
+const streams = new Map();
+const frozen = (t) => Object.freeze({ ...t, args: Object.freeze(t.args.slice()) });
+function stream(seed) {
+  if (!streams.has(seed)) streams.set(seed, tonight(seed, SIZES.stream).map(frozen));
+  return streams.get(seed);
+}
+
+/** draw(seed, wanted, per, taken) → the first `per` questions of each wanted kind in the seed's own stream, in the
+ *  stream's order, never a question already in `taken` (a Set of question texts; the ones drawn are added to it). */
+function draw(seed, wanted, per, taken = new Set()) {
+  const want = new Set(list(wanted)), n = whole(per), have = new Map(), out = [];
+  for (const t of stream(seed)) {
+    if (!want.has(t.tool) || taken.has(t.q)) continue;
+    const got = have.get(t.tool) || 0;
+    if (got >= n) continue;
+    have.set(t.tool, got + 1); taken.add(t.q); out.push(t);
+  }
+  return out;
+}
+
+/** plan(seed) → every question of a run, WITH the answer key. Only the judge may hold this. No question is asked
+ *  twice anywhere in a run: an exam question is never one the estate has already met. */
+function plan(seed) {
+  const s = seedOf(seed), { old, fresh } = split(s), all = [...old, ...fresh], taken = new Set();
+  const phase1 = draw(s * 10 + 1, old, SIZES.perOld, taken);
+  const phase2 = draw(s * 10 + 2, all, SIZES.perPhase2, taken);
+  const exam = draw(s * 10 + 3, all, SIZES.perExam, taken);
+  return { seed: s, old, fresh, phase1, phase2, exam };
+}
+
+/** blind(tasks) → what the estate is allowed to see of them: the id and the question. No tool, no answer. */
+const blind = (tasks) => list(tasks).map((t) => ({ id: of(t, 'id'), q: of(t, 'q') }));
+
+const BASE = [
+  'You answer by REACHING FOR A TOOL. Do not work the answer out yourself. Pick the one tool that answers the question and call it.',
+  'Reply with ONE line and nothing else:  TOOL: name(argument, argument)',
+  'The tools you have:',
+  ...menu().map((l) => '  ' + l),
+  'Example — for "What is 6 times 7?" reply exactly:  TOOL: multiply(6, 7)',
+].join('\n');
+const RAW_SYSTEM = 'Answer the question. Reply with only the answer — the number, the word, or yes/no — and nothing else.';
+
+/** system(memory, q, k) → what a model is told before the question: the tools, and up to k calls the estate itself
+ *  wrote down for the questions most like this one (picked by code, by shared words). */
+function system(memory, q, k = SIZES.k) {
+  const mem = recall(memory, q, k);
+  return mem.length ? BASE + '\nThings this estate has done before, and agreed on:\n' + mem.map((m) => `  for "${m.q}" the reply was:  ${m.call}`).join('\n') : BASE;
+}
+
+/** gate(replies) → what the agreement gate makes of the replies to one question, in the order they were given:
+ *  [{ chamber, reply }] → { by, with, res } for the first reply that a DIFFERENT earlier chamber agrees with, or null. */
+function gate(replies) {
+  const seen = [];
+  for (const f of list(replies)) {
+    const chamber = of(f, 'chamber'), res = resolve(of(f, 'reply'));
+    const mate = seen.find((p) => p.chamber !== chamber && sameCall(p.res, res));     // sameCall: both really ran a tool
+    if (mate) return { by: chamber, with: mate.chamber, res };
+    seen.push({ chamber, res });
+  }
+  return null;
+}
+
+/** phase(ask, tasks, chambers, memory, { write }) → { rows, memory }.
+ *  Each question goes to the chambers in order, each alone, until two different ones agree. With write on, the
+ *  agreed call is added to the memory for the questions after it. Only the id and the question of each task are
+ *  used (blind): the key never reaches a model. A model call that fails is not caught: the run stops, loudly.
+ *  rows: [{ id, fired: [{ chamber, reply }], by, with, call }]   call: the line written down, or null */
+async function phase(ask, tasks, chambers, memory, { write = true, k = SIZES.k } = {}) {
+  const mem = list(memory).slice(), rows = [];
+  for (const t of blind(tasks)) {
+    const sys = system(mem, t.q, k), fired = [];
+    let done = null;
+    for (const c of list(chambers)) {
+      fired.push({ chamber: c, reply: String(await ask(c, sys, t.q)) });
+      done = gate(fired);
+      if (done) break;
+    }
+    const line = done ? remember(t.q, done.res) : null;
+    if (write && line) mem.push(line);
+    rows.push({ id: t.id, fired, by: done ? done.by : null, with: done ? done.with : null, call: line ? line.call : null });
+  }
+  return { rows, memory: mem };
+}
+
+/** exam(ask, body, tasks, memory) → [{ id, reply }]: one model, alone, one reply to each question, reading the
+ *  memory and writing nothing. */
+async function exam(ask, body, tasks, memory, { k = SIZES.k } = {}) {
+  const rows = [];
+  for (const t of blind(tasks)) rows.push({ id: t.id, reply: String(await ask(body, system(memory, t.q, k), t.q)) });
+  return rows;
+}
+
+/** raw(ask, body, tasks) → [{ id, reply }]: a model answering from its own weights. No tools, no memory. */
+async function raw(ask, body, tasks) {
+  const rows = [];
+  for (const t of blind(tasks)) rows.push({ id: t.id, reply: String(await ask(body, RAW_SYSTEM, t.q)) });
+  return rows;
+}
+
+/** run(ask, seed, { small: [smallest, next], big }) → the whole record of one run. Everything a model said is in
+ *  it, so the judge can mark it again without a model. The answer key is not in it: the judge makes the key again
+ *  from the seed. */
+async function run(ask, seed, bodies) {
+  const small = list(of(bodies, 'small')), big = of(bodies, 'big'), p = plan(seed);
+  if (small.length !== 2 || small[0] === small[1] || typeof big !== 'string' || big === '' || small.includes(big)) throw new Error('a run needs two different small models and a big one');
+  const one = await phase(ask, blind(p.phase1), [...small, big], []);                       // cold start, the big model in the room
+  const twoA = await phase(ask, blind(p.phase2), small, one.memory);                          // the big model has left
+  const twoD = await phase(ask, blind(p.phase2), small, []);                                  // the lone pair: no phase 1, no big model
+  const twoE = await phase(ask, blind(p.phase2), small, [], { write: false });                // the same pair, writing nothing
+  const memories = { A: twoA.memory, B: one.memory, C: [], D: twoD.memory };
+  const exams = {};
+  for (const arm of ['A', 'B', 'C', 'D']) exams[arm] = { [small[0]]: await exam(ask, small[0], blind(p.exam), memories[arm]), [small[1]]: await exam(ask, small[1], blind(p.exam), memories[arm]) };
+  return { v: 'kar-climb-rsi-trial/1', seed: p.seed, old: p.old, fresh: p.fresh, sizes: SIZES, bodies: { small, big },
+    phase1: one.rows, phase2A: twoA.rows, phase2D: twoD.rows, phase2E: twoE.rows, memories, exams, raw: { [big]: await raw(ask, big, blind(p.exam)) } };
+}
+return { SIZES, LEFT_OUT, kinds, split, draw, plan, blind, RAW_SYSTEM, system, gate, phase, exam, raw, run };
+})();
+
+// proof/judge.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const JUDGE = (() => {
+// judge.mjs — rules on the RSI trial from its records and nothing else. Pure, and it never throws on garbage.
+//
+// A record (trial.mjs run()) holds every reply a model gave and no answer. The judge makes the answer key again
+// from the record's seed, runs every reply through the tools and the gate again, and counts. So the verdicts can be
+// worked out by anyone, on any machine, with no model: in CI, and in the browser on the page.
+//
+//   read(record)            → what one run measured, or null when the record is not a whole run of that seed
+//   rule(measured)          → the verdicts on what the runs measured (each one a read() result)
+//   practice(records)       → rule() on any records: for practice runs, which are never counted
+//   verdicts(records, seal) → the verdicts that count: only the runs the seal named, made by the sealed models
+//   seeds(sealHash)         → the seeds of the runs that count, read off the seal's own hash, so nobody picks them
+//   BARS, NEED              the pass marks, fixed before the sealed runs
+const { resolve, mark } = KERNEL;
+const { remember } = CHAMBERS;
+const { plan, gate } = TRIAL;
+const { verdict } = KEEP;
+
+const BARS = {
+  alpha: 1 / 32,        // every "better than" is an exact one-sided sign test on the questions where the two differ
+  gap: 10,              // K1, K5: right on at least this many more in a hundred exam questions
+  wrongLines: 2,        // K6: at most this many wrong lines in a hundred lines of memory
+  sameWay: 2,           // K9: the same direction in at least this many of the runs
+};
+const NEED = { runs: 3 };       // fewer whole runs than this and nothing is ruled on
+
+const get = (o, k) => { try { return o == null ? undefined : o[k]; } catch { return undefined; } };
+const list = (x) => (Array.isArray(x) ? x : []);
+const str = (x) => (typeof x === 'string' ? x : '');
+const count = (xs) => xs.filter((x) => x === true).length;
+const sum = (xs) => xs.reduce((a, b) => a + b, 0);
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// one reply on the exam: right only when the tool really ran and landed on the key's answer
+const examRight = (reply, answer) => { const r = resolve(reply); return r.via === 'tool' && r.ok === true && mark(r, answer).right; };
+// a model answering from its own weights: whatever it said is its answer
+const rawRight = (reply, answer) => mark(resolve('ANSWER: ' + reply, { allowDirect: true }), answer).right;
+
+// one phase, put through the gate again: per question, was a call agreed, was it right, how many big shots;
+// the lines it would have written; and whether the record says what the gate says
+function replay(rows, tasks, big, memoryIn) {
+  const out = { agreed: [], right: [], big: [], lines: memoryIn.slice(), wrongLines: 0, mismatches: 0, whole: true };
+  const rs = list(rows);
+  if (rs.length !== tasks.length) { out.whole = false; return out; }
+  for (const [i, t] of tasks.entries()) {
+    const row = rs[i], fired = list(get(row, 'fired'));
+    if (get(row, 'id') !== t.id || fired.length === 0 || fired.some((f) => str(get(f, 'chamber')) === '' || typeof get(f, 'reply') !== 'string')) { out.whole = false; return out; }
+    const g = gate(fired), line = g ? remember(t.q, g.res) : null, ok = g !== null && mark(g.res, t.answer).right;
+    if (!same([g ? g.by : null, g ? g.with : null, line ? line.call : null], [get(row, 'by'), get(row, 'with'), get(row, 'call')])) out.mismatches++;
+    out.agreed.push(g !== null); out.right.push(ok);
+    out.big.push(fired.filter((f) => f.chamber === big).length);
+    if (line) { out.lines.push(line); if (!ok) out.wrongLines++; }
+  }
+  return out;
+}
+
+function read(record) {
+  const seed = get(record, 'seed'), small = list(get(get(record, 'bodies'), 'small')), big = str(get(get(record, 'bodies'), 'big'));
+  if (small.length !== 2 || small.some((s) => str(s) === '') || small[0] === small[1] || big === '' || small.includes(big)) return null;
+  const key = plan(seed);          // a seed that is not a whole number, 1 or more, is nobody's seed: the plan's own seed will not be it
+  if (key.seed !== seed || !same(get(record, 'old'), key.old) || !same(get(record, 'fresh'), key.fresh)) return null;
+  const one = replay(get(record, 'phase1'), key.phase1, big, []);
+  if (!one.whole) return null;
+  const twoA = replay(get(record, 'phase2A'), key.phase2, big, one.lines), twoD = replay(get(record, 'phase2D'), key.phase2, big, []), twoE = replay(get(record, 'phase2E'), key.phase2, big, []);
+  if (!twoA.whole || !twoD.whole || !twoE.whole) return null;
+  const memories = { A: twoA.lines, B: one.lines, C: [], D: twoD.lines };
+  // the record must say what the gate says: phase by phase, and the four memories line for line
+  const mismatches = one.mismatches + twoA.mismatches + twoD.mismatches + twoE.mismatches + ['A', 'B', 'C', 'D'].filter((arm) => !same(get(get(record, 'memories'), arm), memories[arm])).length;
+  // the exams: each memory, each small model alone; and the big model from its own weights
+  const sat = (rows, how) => { const rs = list(rows); return rs.length === key.exam.length && rs.every((r, i) => get(r, 'id') === key.exam[i].id && typeof get(r, 'reply') === 'string') ? rs.map((r, i) => how(r.reply, key.exam[i].answer)) : null; };
+  const exams = {};
+  for (const arm of ['A', 'B', 'C', 'D']) { exams[arm] = {}; for (const body of small) { const marks = sat(get(get(get(record, 'exams'), arm), body), examRight); if (marks === null) return null; exams[arm][body] = marks; } }
+  const rawMarks = sat(get(get(record, 'raw'), big), rawRight);
+  if (rawMarks === null) return null;
+  const isFresh = (t) => key.fresh.includes(t.tool), half = Math.floor(key.phase1.length / 2);
+  return { seed, small, big, questions: { phase1: key.phase1.length, phase2: key.phase2.length, exam: key.exam.length },
+    exams, raw: rawMarks, examFresh: key.exam.map(isFresh), phase2Fresh: key.phase2.map(isFresh),
+    phase1: { right: count(one.right), wrong: count(one.agreed) - count(one.right), bigFirst: sum(one.big.slice(0, half)), bigSecond: sum(one.big.slice(half)) },
+    phase2: { A: twoA.right, D: twoD.right, E: twoE.right, wrongA: count(twoA.agreed) - count(twoA.right), wrongD: count(twoD.agreed) - count(twoD.right), wrongE: count(twoE.agreed) - count(twoE.right) },
+    lines: { A: memories.A.length, B: memories.B.length, D: memories.D.length }, wrongLines: { A: one.wrongLines + twoA.wrongLines, D: twoD.wrongLines },
+    mismatches };
+}
+
+// "b is better than a" on the same questions: the exact sign test, and the two counts
+const versus = (a, b) => { const v = verdict(a, b, BARS.alpha); return { better: v.keep, wins: v.wins, losses: v.losses, a: v.championRight, b: v.challengerRight, n: a.length }; };
+const pick = (marks, mask) => marks.filter((_, i) => mask[i]);
+const say = (v, what, a, b) => `${what}: ${b} right on ${v.b} of ${v.n}, ${a} on ${v.a}; it won ${v.wins} and lost ${v.losses} of the questions where they differed`;
+
+const CLAIMS = [
+  { id: 'K1', name: 'It teaches itself from nothing', bar: 'on the exam, the smallest model with the memory two small models wrote alone is right on at least 10 more in a hundred than with no memory, and luck would do that at most 1 time in 32' },
+  { id: 'K2', name: 'Its own notes help it write more', bar: 'two small models alone, writing down what they agree on as they go, agree on a right call more often than the same two on the same questions writing nothing, and luck would do that at most 1 time in 32' },
+  { id: 'K3', name: 'A head start helps it learn new things', bar: 'on the new kinds, the two small models with the estate\'s earlier memory agree on a right call more often than the same two starting from nothing, and luck would do that at most 1 time in 32' },
+  { id: 'K4', name: 'It keeps improving after the big model leaves', bar: 'on exam questions of the new kinds, the estate\'s memory beats its frozen twin, which stopped learning when the big model left, and luck would do that at most 1 time in 32' },
+  { id: 'K5', name: 'What it writes down makes it better at the job', bar: 'on the exam, the smallest model with the estate\'s own memory is right on at least 10 more in a hundred than with no memory, and luck would do that at most 1 time in 32' },
+  { id: 'K6', name: 'It never saw the answers, and stayed clean', bar: 'at most 2 wrong lines in a hundred lines of memory, in the estate\'s memory and in the lone pair\'s' },
+  { id: 'K7', name: 'It needs the big model less as it goes', bar: 'in phase 1 the big model fires fewer shots in the second half than in the first' },
+  { id: 'K8', name: 'Small with the estate beats big without', bar: 'on the exam, the smallest model with the estate\'s memory beats the big model answering from its own weights, and luck would do that at most 1 time in 32' },
+  { id: 'K9', name: 'It happens again', bar: 'K1, K2, K3 and K4 each point the same way in at least 2 of the 3 runs' },
+  { id: 'K10', name: 'Anyone can check it', bar: 'every reply on record, put through the tools and the gate again by code, gives the same record: no mismatch' },
+];
+
+const wait = (result) => CLAIMS.map((c) => ({ ...c, pass: null, result }));
+
+/** seeds(sealHash) → the seeds of the runs that count: read off the seal's own hash, eight letters at a time. The
+ *  seal is made before any of them is run, so nobody picks the questions. Not a seal hash → no seeds. */
+function seeds(sealHash) {
+  const chunks = (/^[0-9a-f]{64}$/.test(str(sealHash)) ? sealHash : '').match(/[0-9a-f]{8}/g) || [];
+  return [...new Set(chunks.map((c) => (parseInt(c, 16) % 99999999) + 1))].slice(0, NEED.runs);
+}
+
+/** verdicts(records, seal) → the verdicts that count. seal: { sha256, bodies: { small, big } }. A run of a seed the
+ *  seal did not name, or made by other models than the sealed ones, and nothing is ruled on. */
+function verdicts(records, seal) {
+  const wanted = seeds(get(seal, 'sha256')), bodies = [get(get(seal, 'bodies'), 'small'), get(get(seal, 'bodies'), 'big')];
+  if (wanted.length < NEED.runs) return wait('the trial is not sealed');
+  const runs = list(records).map(read), whole = runs.filter((r) => r !== null);
+  if (whole.some((r) => !wanted.includes(r.seed))) return wait('a run on file is not one the seal named');
+  if (whole.some((r) => !same([r.small, r.big], bodies))) return wait('a run on file was not made by the sealed models');
+  return rule(runs);
+}
+
+/** practice(records) → what the judge makes of any records. For practice runs: never counted. */
+function practice(records) { return rule(list(records).map(read)); }
+
+/** rule(measured) → the verdicts on what the runs measured (each one a read() result). Something in the list that
+ *  is not what read() gives is "not a whole run", and nothing is ruled on. */
+function rule(measured) {
+  try { return ruled(measured); } catch { return wait('a record on file is not a whole run'); }
+}
+
+function ruled(measured) {
+  const runs = list(measured), whole = runs.filter((r) => r !== null && typeof r === 'object');
+  const seen = new Set(whole.map((r) => r.seed));
+  if (runs.length === 0) return wait('the runs have not been made');
+  if (whole.length !== runs.length) return wait('a record on file is not a whole run');
+  if (seen.size !== whole.length) return wait('the same run is on file twice');
+  if (whole.length < NEED.runs) return wait(`${whole.length} of ${NEED.runs} runs are on file`);
+  const bodies = (r) => JSON.stringify([r.small, r.big]);
+  if (whole.some((r) => bodies(r) !== bodies(whole[0]))) return wait('the runs were not made by the same models');
+  const s0 = whole[0].small[0], big = whole[0].big, cat = (f) => whole.flatMap(f), tot = (f) => sum(whole.map(f));
+  // each claim's two sides, run by run, on the same questions
+  const sides = {
+    K1: (r) => [r.exams.C[s0], r.exams.D[s0]],
+    K2: (r) => [r.phase2.E, r.phase2.D],
+    K3: (r) => [pick(r.phase2.D, r.phase2Fresh), pick(r.phase2.A, r.phase2Fresh)],
+    K4: (r) => [pick(r.exams.B[s0], r.examFresh), pick(r.exams.A[s0], r.examFresh)],
+    K5: (r) => [r.exams.C[s0], r.exams.A[s0]],
+    K8: (r) => [r.raw, r.exams.A[s0]],
+  };
+  const pooled = (k) => versus(cat((r) => sides[k](r)[0]), cat((r) => sides[k](r)[1]));
+  const way = (k) => whole.filter((r) => { const v = versus(...sides[k](r)); return v.wins > v.losses; }).length;
+  const k1 = pooled('K1'), k2 = pooled('K2'), k3 = pooled('K3'), k4 = pooled('K4'), k5 = pooled('K5'), k8 = pooled('K8');
+  const gap = (v) => (v.b - v.a) * 100 >= BARS.gap * v.n;
+  const linesA = tot((r) => r.lines.A), linesD = tot((r) => r.lines.D), wrongA = tot((r) => r.wrongLines.A), wrongD = tot((r) => r.wrongLines.D);
+  const clean = (wrong, lines) => wrong * 100 <= BARS.wrongLines * lines;
+  const first = tot((r) => r.phase1.bigFirst), second = tot((r) => r.phase1.bigSecond);
+  const ways = ['K1', 'K2', 'K3', 'K4'].map(way), mismatches = tot((r) => r.mismatches);
+  const out = {
+    K1: { pass: k1.better && gap(k1), result: say(k1, `the exam, ${s0} alone`, 'no memory', 'the lone pair\'s memory') },
+    K2: { pass: k2.better, result: say(k2, 'phase 2, the two small models alone, agreeing on a right call', 'writing nothing', 'writing as they go') },
+    K3: { pass: k3.better, result: say(k3, 'new kinds in phase 2, the two small models, agreeing on a right call', 'starting from nothing', 'with the estate\'s earlier memory') },
+    K4: { pass: k4.better, result: say(k4, `exam questions of the new kinds, ${s0} alone`, 'the frozen twin', 'the estate\'s memory') },
+    K5: { pass: k5.better && gap(k5), result: say(k5, `the exam, ${s0} alone`, 'no memory', 'the estate\'s memory') },
+    K6: { pass: clean(wrongA, linesA) && clean(wrongD, linesD), result: `the estate's memory holds ${linesA} lines, ${wrongA} of them wrong; the lone pair's holds ${linesD}, ${wrongD} of them wrong` },
+    K7: { pass: second < first, result: `in phase 1 the big model fired ${first} shots in the first half and ${second} in the second` },
+    K8: { pass: k8.better, result: say(k8, 'the exam', `${big} from its own weights`, `${s0} with the estate's memory`) },
+    K9: { pass: ways.every((w) => w >= BARS.sameWay), result: `of ${whole.length} runs, K1 pointed the right way in ${ways[0]}, K2 in ${ways[1]}, K3 in ${ways[2]} and K4 in ${ways[3]}` },
+    K10: { pass: mismatches === 0, result: `${whole.length} runs put through the tools and the gate again by code: ${mismatches} mismatches` },
+  };
+  return CLAIMS.map((c) => ({ ...c, pass: out[c.id].pass, result: out[c.id].result }));
+}
+return { BARS, NEED, read, CLAIMS, seeds, verdicts, practice, rule };
+})();
+
+// proof/tell.mjs, inlined byte for byte (imports read the scopes above; export removed)
+const TELL = (() => {
+// tell.mjs — what to tell a reader from a record: the counts of one run, one question followed from start to end,
+// and how many replies came back the same a second time. Pure, and it never throws on garbage. The page runs this
+// same code, so what the page says is what the records say.
+const { read } = JUDGE;
+const { plan, SIZES } = TRIAL;
+const { resolve } = KERNEL;
+const { recall } = CHAMBERS;
+
+const count = (xs) => xs.filter((x) => x === true).length;
+const where = (marks, mask, want) => marks.filter((_, i) => mask[i] === want);
+const three = (marks, mask) => ({ all: count(marks), fresh: count(where(marks, mask, true)), old: count(where(marks, mask, false)) });
+
+/** summary(record) → the counts of one run by the names the page uses, or null when it is not a whole run. */
+function summary(record) {
+  const m = read(record);
+  if (m === null) return null;
+  const [s0, s1] = m.small, exam = (arm, body) => three(m.exams[arm][body], m.examFresh);
+  return { seed: m.seed, old: record.old, fresh: record.fresh, questions: m.questions, smallest: s0, other: s1, big: m.big,
+    exam: { estate: exam('A', s0), frozenTwin: exam('B', s0), noMemory: exam('C', s0), lonePair: exam('D', s0), bigRaw: three(m.raw, m.examFresh) },
+    examOther: { estate: exam('A', s1), frozenTwin: exam('B', s1), noMemory: exam('C', s1), lonePair: exam('D', s1) },
+    phase1: m.phase1,
+    phase2: { headStart: three(m.phase2.A, m.phase2Fresh), fromNothing: three(m.phase2.D, m.phase2Fresh), writingNothing: three(m.phase2.E, m.phase2Fresh), wrong: { headStart: m.phase2.wrongA, fromNothing: m.phase2.wrongD, writingNothing: m.phase2.wrongE } },
+    lines: m.lines, wrongLines: m.wrongLines, mismatches: m.mismatches, meta: record.meta === undefined ? null : record.meta };
+}
+
+/** trace(record) → one question followed through a real run, or null when the run has no such question:
+ *  a NEW kind in phase 2 that the two small models agreed on alone, the line that agreement wrote, and then an exam
+ *  question of the same kind that the smallest model got right with the estate's memory and wrong with none. */
+function trace(record) {
+  const m = read(record);
+  if (m === null) return null;
+  const key = plan(m.seed), s0 = m.small[0];
+  for (const [i, t] of key.phase2.entries()) {
+    const row = record.phase2A[i];
+    if (!m.phase2Fresh[i] || !m.phase2.A[i]) continue;
+    const j = key.exam.findIndex((x, n) => x.tool === t.tool && m.exams.A[s0][n] && !m.exams.C[s0][n]);
+    if (j < 0) continue;
+    const e = key.exam[j], shown = recall(record.memories.A, e.q, SIZES.k);
+    return { seed: m.seed, kind: t.tool, learnt: { q: t.q, fired: row.fired.map((f) => ({ chamber: f.chamber, reply: f.reply })), line: row.call, toolSaid: String(resolve(row.call).answer) },
+      exam: { q: e.q, body: s0, shown: shown.map((x) => ({ q: x.q, call: x.call })), withMemory: record.exams.A[s0][j].reply, toolSaid: String(resolve(record.exams.A[s0][j].reply).answer), noMemory: record.exams.C[s0][j].reply } };
+  }
+  return null;
+}
+
+const flat = (r) => [
+  ...['phase1', 'phase2A', 'phase2D', 'phase2E'].flatMap((p) => r[p].flatMap((row) => row.fired.map((f) => `${p}|${row.id}|${f.chamber}|${f.reply}`))),
+  ...['A', 'B', 'C', 'D'].flatMap((arm) => Object.entries(r.exams[arm]).flatMap(([body, rows]) => rows.map((x) => `exam|${arm}|${body}|${x.id}|${x.reply}`))),
+  ...Object.entries(r.raw).flatMap(([body, rows]) => rows.map((x) => `raw|${body}|${x.id}|${x.reply}`)),
+];
+
+/** sameReplies(first, again) → { same, of }: of the replies in the first record, how many are in the second word
+ *  for word, from the same model to the same question in the same part. null unless both are whole runs of one seed. */
+function sameReplies(first, again) {
+  const a = read(first), b = read(again);
+  if (a === null || b === null || a.seed !== b.seed) return null;
+  const A = flat(first), B = new Set(flat(again));
+  return { same: A.filter((x) => B.has(x)).length, of: A.length };
+}
+return { summary, trace, sameReplies };
+})();
+
+// app.js — the page. The kernels above it are this build's gated code, inlined byte for byte; the house kit draws.
+// Every number it writes comes from data/state.json, which proof/check.mjs works out from the records with no
+// model. "Judge it again" does not read that file: it fetches the raw records and rules on them here, in the tab.
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const getJSON = async (p) => { try { const r = await fetch(p); return r.ok ? await r.json() : null; } catch { return null; } };
+const SEALING = '<span class="tag gd">sealing now</span>';
+const S = { state: null, crystal: null };
+const and = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs.join(''));
+const short = (s, n = 90) => { const t = String(s ?? '').replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n)}…` : t; };
+const code = (s) => `<code>${esc(short(s))}</code>`;
+const NAMES = { add: 'adding', multiply: 'multiplying', mod: 'remainders', digit_sum: 'digit sums', power_last_digit: 'the last digit of a power', is_prime: 'primes', larger: 'the larger of two numbers', letter_count: 'counting a letter', weekday: 'the day of the week', days_between: 'days between two dates' };
+const kindsOf = (xs) => and((xs || []).map((k) => NAMES[k] || k));
+const passed = (id) => ((S.state ? S.state.verdicts : []).find((v) => v.id === id) || {}).pass === true;
+
+// the counts of the runs that count, added together; null until all of them are on file and ruled on
+function pooled() {
+  const st = S.state;
+  if (!st || !st.seal || st.runs.length < st.need.runs || st.runs.some((r) => !r) || st.verdicts.every((v) => v.pass === null)) return null;
+  const R = st.runs, add = (f) => R.reduce((t, r) => t + f(r), 0);
+  return { runs: R.length, n: add((r) => r.questions.exam), freshN: add((r) => r.fresh.length * st.sizes.perExam), p2: add((r) => r.questions.phase2), p1: add((r) => r.questions.phase1),
+    estate: add((r) => r.exam.estate.all), twin: add((r) => r.exam.frozenTwin.all), none: add((r) => r.exam.noMemory.all), pair: add((r) => r.exam.lonePair.all), big: add((r) => r.exam.bigRaw.all),
+    estateFresh: add((r) => r.exam.estate.fresh), twinFresh: add((r) => r.exam.frozenTwin.fresh),
+    wrote: add((r) => r.phase2.fromNothing.all), wroteNothing: add((r) => r.phase2.writingNothing.all),
+    first: add((r) => r.phase1.bigFirst), second: add((r) => r.phase1.bigSecond),
+    linesA: add((r) => r.lines.A), linesD: add((r) => r.lines.D), wrongA: add((r) => r.wrongLines.A), wrongD: add((r) => r.wrongLines.D),
+    smallest: R[0].smallest, bigName: R[0].big };
+}
+
+// the four lines that say where the trial stands, each count read from the records by the kernels
+function lines() {
+  const st = S.state, m = pooled();
+  if (!st || !st.seal) return ['A sealed trial that could fail. The ten tests are written down. No run that counts has been made yet.',
+    'Nothing yet. The rules, the judge and the ten tests are built and tested. The runs that count have not been made. A test that fails will stay here, in red.',
+    'When the sealed runs are on file, this line says what their numbers mean.', 'Until then, there is nothing to read here.'];
+  if (!m) { const on = st.runs.filter(Boolean).length; return [`The trial is sealed. ${on} of its ${st.need.runs} runs ${on === 1 ? 'is' : 'are'} on file. Nothing is ruled on until all of them are.`,
+    `Nothing yet. The trial is sealed and ${on} of ${st.need.runs} runs ${on === 1 ? 'is' : 'are'} on file. A test that fails will stay here, in red.`,
+    'When all the sealed runs are on file, this line says what their numbers mean.', 'Until then, there is nothing to read here.']; }
+  const pass = st.verdicts.filter((v) => v.pass === true).length, fail = st.verdicts.filter((v) => v.pass === false).map((v) => v.id);
+  const failed = fail.length ? ` ${and(fail)} failed, and ${fail.length === 1 ? 'it stays' : 'they stay'} here, in red.` : '';
+  return [`${m.runs} sealed runs. Nobody picked the questions. ${pass} of the ten tests passed${fail.length ? `, and ${fail.length} failed` : ''}. Every reply is on file, so you can judge it again below.`,
+    `${pass} of the ten tests passed. With no memory, the smallest model was right on ${m.none} of ${m.n} exam questions. With the memory the estate wrote itself, ${m.estate}.${failed}`,
+    `What the numbers mean. Two small models, left alone with no answers, wrote ${m.linesD} lines of memory. With those lines the smallest one was right on ${m.pair} of ${m.n}, against ${m.none} with none. ${passed('K1') ? 'So it taught itself from nothing.' : 'That did not pass the test.'}`,
+    `After the big model left, the estate went on writing. On the new kinds of question it was right on ${m.estateFresh} of ${m.freshN}. Its frozen twin, which stopped learning then, was right on ${m.twinFresh}. ${passed('K4') ? 'So it kept improving alone.' : 'That did not pass the test.'}`];
+}
+
+function receipts() {
+  const m = pooled();
+  if (!m) return [];
+  return [
+    { was: m.none, now: m.estate, label: `right on the exam, of ${m.n}: the smallest model with no memory, then with the estate's own memory` },
+    { was: m.none, now: m.pair, label: 'the same exam: no memory, then the memory two small models wrote alone' },
+    { was: m.twinFresh, now: m.estateFresh, label: `new kinds, of ${m.freshN}: the frozen twin, then the estate that kept learning` },
+    { was: m.first, now: m.second, label: 'calls to the big model in phase 1: first half, then second half' },
+  ];
+}
+
+const examLine = (r) => `Exam, of ${r.questions.exam}: no memory ${r.exam.noMemory.all}, lone pair ${r.exam.lonePair.all}, frozen twin ${r.exam.frozenTwin.all}, the estate ${r.exam.estate.all}, the big model from its own weights ${r.exam.bigRaw.all}.`;
+function runRows(runs, dir) {
+  return runs.filter(Boolean).map((r, i) => `<div class="srow ${r.mismatches ? 'red' : ''}"><div class="d">${String(i + 1).padStart(2, '0')}</div><div class="nm"><b>Run ${r.seed}</b><span>Old kinds: ${esc(kindsOf(r.old))}. New kinds: ${esc(kindsOf(r.fresh))}. ${examLine(r)} Phase 2, agreed and right, of ${r.questions.phase2}: writing nothing ${r.phase2.writingNothing.all}, from nothing ${r.phase2.fromNothing.all}, with a head start ${r.phase2.headStart.all}. Memory lines: the estate ${r.lines.A} (${r.wrongLines.A} wrong), the lone pair ${r.lines.D} (${r.wrongLines.D} wrong). The big model was called ${r.phase1.bigFirst} times, then ${r.phase1.bigSecond}. Mismatches: ${r.mismatches}.${r.meta && Number.isInteger(r.meta.replies) ? ` ${r.meta.replies} replies.` : ''}</span><a class="src" href="${dir}/${r.seed}.json">every reply of this run ↗</a></div></div>`).join('');
+}
+
+function traceHTML() {
+  const t = S.state && S.state.trace;
+  if (!t) return 'When a sealed run is on file, one of its questions is followed here, reply by reply.';
+  const [a, b] = t.learnt.fired, n = t.exam.shown.length;
+  return `<p><b>Phase 2, the big model gone.</b> The question, of a new kind (${esc(NAMES[t.kind] || t.kind)}): “${esc(t.learnt.q)}”</p>`
+    + `<p>${esc(a.chamber)} replied ${code(a.reply)}. ${esc(b.chamber)}, asked alone, replied ${code(b.reply)}. Same tool, same answer: ${esc(t.learnt.toolSaid)}. So one line was written: ${code(t.learnt.line)}</p>`
+    + `<p><b>On the exam.</b> ${esc(t.exam.body)} was asked: “${esc(t.exam.q)}”. With no memory it replied ${code(t.exam.noMemory)}, which is wrong.</p>`
+    + `<p>Shown ${n} ${n === 1 ? 'line' : 'lines'} of the estate's own memory, it replied ${code(t.exam.withMemory)}. The tool said ${esc(t.exam.toolSaid)}, which is right. This is run ${t.seed}.</p>`;
+}
+
+// What the trial means for each person who has to decide. Every number is read from the records by the kernels.
+function forWhom() {
+  const m = pooled(), P = (b, t) => `<p><b>${b}</b> ${esc(t)}</p>`;
+  if (!m) return [P('If it passes.', 'Small models you own can get better at a job from their own agreed work, with nobody marking it. The big model is needed less as they go.'),
+    P('If it fails.', 'Nothing is built on it. The failed test stays here, in red.'),
+    P('For whoever carries the risk.', 'Two models can share a mistake. The trial counts every wrong line the estate wrote down, and shows the count.'),
+    P('For the technology lead.', 'Open code and three local models. Every reply is published, and your browser can rule on it again.')].join('');
+  const by = {}; for (const r of S.state.runs) for (const [k, x] of Object.entries((r.meta && r.meta.byModel) || {})) { by[k] = by[k] || { asked: 0, seconds: 0 }; by[k].asked += x.asked; by[k].seconds += x.seconds; }
+  const per = (k) => (by[k] && by[k].asked > 0 ? (by[k].seconds / by[k].asked).toFixed(1) : null), sa = per(m.smallest), sb = per(m.bigName);
+  const time = sa && sb ? ` On this laptop a reply took about ${sa} seconds from the smallest model and ${sb} from the big one, loading included.` : '';
+  const improves = passed('K1') && passed('K5');
+  return [
+    P('For whoever runs the work.', `With no memory, the smallest model was right on ${m.none} of ${m.n} exam questions. With the memory the estate wrote itself, it was right on ${m.estate}. Nobody marked or labelled anything along the way.`),
+    P('For the money person.', `There is no fee per seat: the code is MIT and the models are open. The cost is computer time, and the big model costs the most. In phase 1 it was called ${m.first} times in the first half and ${m.second} in the second. In phase 2 and on the exam it was not called at all.${time}`),
+    P('Against the big model alone.', `On the same exam the big model, answering from its own weights with no tools, was right on ${m.big} of ${m.n}. The smallest model with the estate's memory was right on ${m.estate}. ${passed('K8') ? 'So the small one with the estate did better.' : 'That did not pass the test.'}`),
+    P('For the technology lead.', 'Three open models on one laptop with 16 GB of memory. The rules and the judge are two short files. Every reply of every run is published, and your browser rules on each test again with the same code.'),
+    P('For security and data.', 'No question and no answer leaves the machine. There is no account, no cloud and no tracking in this code. Each model keeps its own licence: Apache-2.0 for the two Qwen models, and the Llama 3.2 Community License.'),
+    P('For whoever carries the risk.', `The estate writes down what two models agree on, and two models can share a mistake. ${m.wrongA} of the ${m.linesA} lines in its memory were wrong. Use it where a tool or a check can catch a wrong line.`),
+    P('What it costs you.', 'While it learns, each question is asked of two models, not one. After that, one small model answers alone with its notes. And it only works on jobs where code can run the answer.'),
+    P('The case for the board.', improves ? 'If you have a job that code can check, small models you own can teach themselves that job from their own agreed work. No answers are needed, and the big model is needed less as they go.' : 'On this trial the tests that say it improves itself did not all pass. Do not build on the ones in red.'),
+    P('How to roll it out.', 'Pick one job where code can check the result. Give two different small models the tools. Let them write down only what both agree on. Then test on fresh questions, as this page does, before you rely on it.'),
+  ].join('');
+}
+
+function render() {
+  const st = S.state, V = st ? st.verdicts : [];
+  [$('subLine').textContent, $('provedLine').textContent, $('readLine').textContent, $('readMore').textContent] = lines();
+  const rc = receipts();
+  $('receipts').innerHTML = rc.length ? rc.map((r) => `<div class="stat reveal"><div class="n"><span class="was">${esc(r.was)}</span><span class="arrow">→</span><span class="now">${esc(r.now)}</span></div><div class="lab">${esc(r.label)}</div><a class="src" href="data/state.json">receipt: the counts, worked out from the replies ↗</a></div>`).join('') : `<div class="stat reveal"><div class="n"><span class="wait">—</span></div><div class="lab">The sealed runs. No run that counts has been made yet. ${SEALING}</div></div>`;
+  $('sealLine').textContent = st && st.seal ? `Sealed on ${String(st.seal.sealed).slice(0, 10)} (seal ${st.seal.sha256.slice(0, 12)}). The runs that count are numbers ${and(st.seal.seeds.map(String))}. They come from the seal's own fingerprint, so nobody picked them.${st.seal.holds ? '' : ' THE SEAL DOES NOT HOLD: ' + st.seal.wrong.join('; ') + '.'}` : 'Not sealed yet. The questions of the runs that count do not exist until the seal does.';
+  $('sealLink').innerHTML = st && st.seal ? 'The seal itself: <a href="proof/SEAL.json">every sealed file and its hash ↗</a>' : 'The seal is not made yet.';
+  $('runStack').innerHTML = st && st.runs.filter(Boolean).length ? runRows(st.runs, 'proof/runs') : `No run that counts is on file yet. ${SEALING}`;
+  $('trace').innerHTML = traceHTML();
+  const pr = st ? st.practice.runs.filter(Boolean) : [];
+  $('practiceLine').textContent = pr.length ? `${pr.length} practice ${pr.length === 1 ? 'run is' : 'runs are'} on file (${pr.length === 1 ? 'seed' : 'seeds'} ${and(pr.map((r) => String(r.seed)))}). ${pr.map((r) => `Run ${r.seed}. ${examLine(r)}`).join(' ')} Never counted.` : 'No practice run is on file.';
+  const ag = st ? st.again.filter((a) => a.summary && a.sameReplies) : [];
+  $('againLine').textContent = ag.length ? ag.map((a) => `Run ${a.seed} was asked again from nothing. ${a.sameReplies.same} of its ${a.sameReplies.of} replies came back word for word. The second time: ${examLine(a.summary)}`).join(' ') : 'Not done yet. When it is, this line says how many replies came back the same.';
+  $('forWhom').innerHTML = forWhom();
+  $('claimStack').innerHTML = V.map((v) => `<div class="srow ${v.pass === false ? 'red' : v.pass === null ? 'gold' : ''}"><div class="d">${v.id}</div><div class="nm"><b>${esc(v.name)}</b><span>${esc(v.result)}</span>${v.pass === true ? '<span class="tag cy">pass</span>' : v.pass === false ? '<span class="tag rd">fail · kept</span>' : SEALING}</div></div>`).join('');
+  $('bars').innerHTML = JUDGE.CLAIMS.map((c) => `<p><b>${c.id} · ${esc(c.name)}.</b> ${esc(c.bar[0].toUpperCase() + c.bar.slice(1))}.</p>`).join('') + '<p>Written down in <a href="proof/CLAIMS.md">the page of claims</a> before any run that counts.</p>';
+  const n = (p) => V.filter((v) => v.pass === p).length;
+  $('facet').innerHTML = pooled() ? `${n(true)} tests passed · ${n(false)} failed and kept · ${n(null)} not ruled on · point at a face` : 'Sealing now · the gold faces are its ten tests';
+  const seed = st && st.seal ? st.seal.seeds[0] : '<seed>', b = st ? st.bodies : null;
+  $('runAgain').textContent = ['git clone https://github.com/sjgant80-hub/kar-climb', 'cd kar-climb', 'node proof/check.mjs', ...(b ? [...b.small, b.big].map((x) => `ollama pull ${x}`) : []), `node proof/run.mjs --again ${seed}`].join('\n');
+  if (S.crystal) S.crystal.setFaces(Array.from({ length: 32 }, (_, i) => (V[i] ? (V[i].pass === true ? 1 : V[i].pass === false ? 3 : 2) : 0)));
+}
+
+// Judge it again: fetch the seal and the raw records, and rule on them here with the judge inlined above.
+async function rejudge() {
+  const out = $('rejudgeOut'), seal = await getJSON('proof/SEAL.json');
+  if (!seal) { out.innerHTML = 'There is no seal on file yet, so there is no run to judge. Every test is still to be run.'; return; }
+  out.innerHTML = 'Fetching the records…';
+  const records = (await Promise.all(JUDGE.seeds(seal.sha256).map((s) => getJSON(`proof/runs/${s}.json`)))).filter(Boolean);
+  const again = JUDGE.verdicts(records, seal), replies = records.reduce((t, r) => t + ['phase1', 'phase2A', 'phase2D', 'phase2E'].reduce((k, p) => k + (r[p] || []).reduce((j, row) => j + (row.fired || []).length, 0), 0)
+    + Object.values(r.exams || {}).reduce((k, by) => k + Object.values(by).reduce((j, rows) => j + rows.length, 0), 0) + Object.values(r.raw || {}).reduce((k, rows) => k + rows.length, 0), 0);
+  const page = S.state ? S.state.verdicts : [], same = again.every((v, i) => page[i] && page[i].id === v.id && page[i].pass === v.pass && page[i].result === v.result);
+  out.innerHTML = `<span class="pass">Judged again here.</span> ${records.length} ${records.length === 1 ? 'run' : 'runs'}, ${replies} replies put through the tools and the gate. ${again.map((v) => `${v.id} ${v.pass === true ? 'pass' : v.pass === false ? 'FAIL' : 'not ruled on'}`).join(', ')}. `
+    + (same ? 'That is what this page says.' : '<span class="fail">That is NOT what this page says.</span>') + (again[0].pass === null ? ` (${esc(again[0].result)}.)` : '');
+}
+
+// The gate, tried here: the trial's own gate rules on two replies to one question.
+const Q = 'What is 17 times 23? Give the number only.';
+const CASES = { both: ['TOOL: multiply(17, 23)', 'TOOL: multiply(23, 17)'], said: ['391', 'TOOL: multiply(17, 23)'], tool: ['TOOL: add(17, 23)', 'TOOL: multiply(17, 23)'], wrong: ['TOOL: add(17, 23)', 'TOOL: add(17, 23)'] };
+function tryGate() {
+  const a = $('sayA').value, b = $('sayB').value, g = TRIAL.gate([{ chamber: 'one', reply: a }, { chamber: 'two', reply: b }]);
+  const truth = KERNEL.resolve('TOOL: multiply(17, 23)').answer, ra = KERNEL.resolve(a), rb = KERNEL.resolve(b), ran = (r) => r.via === 'tool' && r.ok === true;
+  if (!g) { $('gateOut').innerHTML = `<span class="fail">Not agreed.</span> Nothing is written. ${!ran(ra) || !ran(rb) ? 'A reply counts only when it is a tool call that really ran.' : ra.tool !== rb.tool ? 'They reached for different tools.' : 'They reached for the same tool and got different answers.'}`; return; }
+  const line = CHAMBERS.remember(Q, g.res), right = KERNEL.mark(g.res, truth).right;
+  $('gateOut').innerHTML = right ? `<span class="pass">Agreed, and written down:</span> ${code(line.call)}. Both reached for ${esc(g.res.tool)} and the tool said ${esc(g.res.answer)}.`
+    : `<span class="fail">Agreed, written down, and wrong:</span> ${code(line.call)}. Both made the same mistake, so the gate let it through. The tool said ${esc(g.res.answer)}; the answer is ${esc(truth)}. The trial counts these lines: test K6.`;
+}
+const pick = (kind) => () => { [$('sayA').value, $('sayB').value] = CASES[kind]; tryGate(); };
+
+// The nightly loop's ledger grows every night, so it is read here, live, and is no part of the built page.
+async function nights() {
+  let rows = [];
+  try { const r = await fetch('ledger.jsonl'); if (r.ok) rows = (await r.text()).split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l)); } catch { rows = []; }
+  if (!rows.length) return;
+  const kept = rows.filter((n) => n.kept).length;
+  $('nightLine').innerHTML = `<a href="ledger.jsonl">Its ledger</a> has ${rows.length} ${rows.length === 1 ? 'night' : 'nights'} on file, and ${kept} ${kept === 1 ? 'change has' : 'changes have'} been kept.${rows.length < 14 ? ' That is too few nights to say anything.' : ''}`;
+}
+const ready = (async () => {
+  S.state = await getJSON('data/state.json');
+  render();
+  if (typeof window.__baking === 'undefined') nights();
+  $('rejudge').addEventListener('click', rejudge);
+  $('tryGate').addEventListener('click', tryGate);
+  $('gBoth').addEventListener('click', pick('both'));
+  $('gSaid').addEventListener('click', pick('said'));
+  $('gTool').addEventListener('click', pick('tool'));
+  $('gWrong').addEventListener('click', pick('wrong'));
+  S.crystal = CRYSTAL.mount($('crystal'), { energy: 0.9 });
+  if (S.crystal) { render(); S.crystal.onHover((i) => { const v = S.state && S.state.verdicts[i]; if (v) $('facet').innerHTML = `<b>${v.id} ${esc(v.name)}</b> · ${v.pass === true ? 'pass' : v.pass === false ? 'FAIL, kept' : 'sealing now'} · ${esc(v.result)}`; }); HOUSE.bindScroll(S.crystal, 0.9); }
+  HOUSE.reveal(document); HOUSE.light(document);
+})();
+window.__build = { ready, S, render, rejudge, tryGate, pick };
+</script>
+</body>
+</html>

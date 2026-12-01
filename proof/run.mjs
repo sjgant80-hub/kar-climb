@@ -60,7 +60,9 @@ for (const seed of todo) {
   }
   await a.unload();
   record.meta = { mode, made: new Date().toISOString(), ollama: machine.version, digests: machine.digests, sameFiles, options: bodiesFile.options,
-    replies: a.stats.asked + a.stats.kept, askedThisSitting: a.stats.asked, modelSeconds: Math.round(a.stats.seconds), wallSeconds: Math.round((Date.now() - started) / 1000) };
+    replies: a.stats.asked + a.stats.kept, askedThisSitting: a.stats.asked, modelSeconds: Math.round(a.stats.seconds), wallSeconds: Math.round((Date.now() - started) / 1000),
+    // model by model, the replies asked for in the sitting that finished the run, and the time they took (waiting for a model to load is in it)
+    byModel: Object.fromEntries(Object.entries(a.stats.byModel).map(([m, x]) => [m, { asked: x.asked, seconds: Math.round(x.seconds) }])) };
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, JSON.stringify(record) + '\n');
   const m = read(record), n = (xs) => xs.filter(Boolean).length, s0 = bodies.small[0];

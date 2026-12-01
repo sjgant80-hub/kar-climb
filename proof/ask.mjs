@@ -15,11 +15,11 @@ import { dirname } from 'node:path';
 const OLLAMA = process.env.OLLAMA_HOST_URL || 'http://localhost:11434';
 export const callKey = (model, system, prompt) => createHash('sha256').update(model + '\u0001' + system + '\u0001' + prompt).digest('hex').slice(0, 24);
 
-/** asker({ bodies, options, file, fresh }) → { ask, stats }. file: where replies are kept (one JSON line each).
- *  fresh: keep nothing from before, ask everything again (used to see whether a run comes out the same twice). */
-export function asker({ bodies, options, file, fresh = false }) {
-  const ours = [...bodies.small, bodies.big], kept = new Map(), stats = { asked: 0, kept: 0, seconds: 0 };
-  if (!fresh && existsSync(file)) for (const line of readFileSync(file, 'utf8').split('\n')) { if (!line.trim()) continue; try { const j = JSON.parse(line); kept.set(j.k, j.r); } catch { /* a half-written last line */ } }
+/** asker({ bodies, options, file }) → { ask, stats, unload }. file: where replies are kept (one JSON line each).
+ *  stats.byModel says, model by model, how many replies were asked for in this sitting and how long they took. */
+export function asker({ bodies, options, file }) {
+  const ours = [...bodies.small, bodies.big], kept = new Map(), stats = { asked: 0, kept: 0, seconds: 0, byModel: Object.fromEntries(ours.map((m) => [m, { asked: 0, seconds: 0 }])) };
+  if (existsSync(file)) for (const line of readFileSync(file, 'utf8').split('\n')) { if (!line.trim()) continue; try { const j = JSON.parse(line); kept.set(j.k, j.r); } catch { /* a half-written last line */ } }
   mkdirSync(dirname(file), { recursive: true });
 
   async function makeRoom(model) {
@@ -48,7 +48,8 @@ export function asker({ bodies, options, file, fresh = false }) {
         for (const line of (await r.text()).split('\n')) { if (!line.trim()) continue; const j = JSON.parse(line); if (j.error) throw new Error(j.error); out += j.response || ''; }
         out = out.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
         kept.set(k, out); appendFileSync(file, JSON.stringify({ k, r: out }) + '\n');
-        stats.asked++; stats.seconds += (Date.now() - t0) / 1000;
+        const took = (Date.now() - t0) / 1000;
+        stats.asked++; stats.seconds += took; stats.byModel[model].asked++; stats.byModel[model].seconds += took;
         return out;
       } catch (e) { last = e; }
     }

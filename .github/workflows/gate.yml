@@ -22,6 +22,8 @@ jobs:
         with: { node-version: '20' }
       - name: the RSI trial — its rules, its judge and its papers, tested with no model
         run: node --test proof/proof.test.mjs proof/files.test.mjs
+      - name: the page — exactly its build, the house ship gate, nothing dead, and it says no more than the records
+        run: node --test test/page.test.mjs
       # Exit 1 only when the evidence is at fault (seal broken, a record that does not read or does not replay).
       # A claim that fails is a result: it prints FAIL and the step passes.
       - name: the RSI trial — rule on what is on file, with no model
@@ -32,3 +34,4 @@ jobs:
           node /tmp/witness7/witness.mjs mutate proof/trial.mjs --cap 400 --timeout 180000 --test node --test proof/proof.test.mjs || exit 1
           node /tmp/witness7/witness.mjs mutate proof/judge.mjs --cap 400 --timeout 180000 --test node --test proof/proof.test.mjs || exit 1
           node /tmp/witness7/witness.mjs mutate proof/seal.mjs --cap 400 --timeout 180000 --test node --test proof/files.test.mjs || exit 1
+          node /tmp/witness7/witness.mjs mutate proof/tell.mjs --cap 400 --timeout 180000 --test node --test proof/files.test.mjs || exit 1
