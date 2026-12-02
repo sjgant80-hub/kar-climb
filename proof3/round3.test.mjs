@@ -24,6 +24,12 @@ test('the arms: four phase-2 pairs, five exams, and the clone pair is one model 
   for (const k of ['SIZES', 'kinds', 'ARMS', 'EXAMS', 'ANCHOR', 'CLONE', 'modelOf', 'plan', 'blind', 'system', 'gate', 'exam', 'anchored', 'phase', 'pairs', 'run']) assert.ok(k in T, k);
 });
 
+test('a run needs two different small models and a big one that is neither, each case on its own', async () => {
+  const stub = estate(21, { skill: LEARNS }), ask = (m, s, q) => stub(m, s, q);
+  for (const bodies of [{ small: ['s0'], big: 'big' }, { small: ['s0', 's0'], big: 'big' }, { small: ['s0', 's1'], big: 5 }, { small: ['s0', 's1'], big: '' }, { small: ['s0', 's1'], big: 's1' }, {}, null])
+    await assert.rejects(run(ask, 21, bodies), /a run needs two different small models and a big one/, JSON.stringify(bodies));
+});
+
 test('the anchor: 9 of the 60 phase-2 questions, set by the seed alone', () => {
   const a = anchored(101), ids = new Set(plan(101).phase2.map((t) => t.id));
   assert.equal(a.length, 9); assert.equal(new Set(a).size, 9); assert.ok(a.every((x) => ids.has(x)));
