@@ -907,5 +907,159 @@
    }
   ]
  },
- "again": []
+ "again": [
+  {
+   "seed": 63065582,
+   "summary": {
+    "seed": 63065582,
+    "old": [
+     "days_between",
+     "digit_sum",
+     "larger",
+     "power_last_digit",
+     "weekday"
+    ],
+    "fresh": [
+     "add",
+     "is_prime",
+     "letter_count",
+     "mod",
+     "multiply"
+    ],
+    "questions": {
+     "phase1": 40,
+     "phase2": 60,
+     "exam": 100
+    },
+    "smallest": "qwen2.5:0.5b",
+    "other": "llama3.2:1b",
+    "big": "qwen2.5:7b",
+    "exam": {
+     "estate": {
+      "all": 90,
+      "fresh": 40,
+      "old": 50
+     },
+     "frozenTwin": {
+      "all": 80,
+      "fresh": 30,
+      "old": 50
+     },
+     "noMemory": {
+      "all": 31,
+      "fresh": 31,
+      "old": 0
+     },
+     "lonePair": {
+      "all": 80,
+      "fresh": 50,
+      "old": 30
+     },
+     "bigRaw": {
+      "all": 50,
+      "fresh": 31,
+      "old": 19
+     }
+    },
+    "examOther": {
+     "estate": {
+      "all": 99,
+      "fresh": 49,
+      "old": 50
+     },
+     "frozenTwin": {
+      "all": 99,
+      "fresh": 49,
+      "old": 50
+     },
+     "noMemory": {
+      "all": 66,
+      "fresh": 44,
+      "old": 22
+     },
+     "lonePair": {
+      "all": 98,
+      "fresh": 50,
+      "old": 48
+     }
+    },
+    "phase1": {
+     "right": 40,
+     "wrong": 0,
+     "bigFirst": 3,
+     "bigSecond": 0
+    },
+    "phase2": {
+     "headStart": {
+      "all": 54,
+      "fresh": 24,
+      "old": 30
+     },
+     "fromNothing": {
+      "all": 37,
+      "fresh": 24,
+      "old": 13
+     },
+     "writingNothing": {
+      "all": 17,
+      "fresh": 17,
+      "old": 0
+     },
+     "wrong": {
+      "headStart": 0,
+      "fromNothing": 0,
+      "writingNothing": 0
+     }
+    },
+    "lines": {
+     "A": 94,
+     "B": 40,
+     "D": 37
+    },
+    "wrongLines": {
+     "A": 0,
+     "D": 0
+    },
+    "mismatches": 0,
+    "meta": {
+     "mode": "again",
+     "made": "2026-12-02T17:24:29.202Z",
+     "ollama": "0.40.17",
+     "digests": {
+      "qwen2.5:0.5b": "a8b0c5157701",
+      "llama3.2:1b": "baf6a787fdff",
+      "qwen2.5:7b": "845dbda0ea48"
+     },
+     "sameFiles": true,
+     "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_predict": 60
+     },
+     "replies": 1343,
+     "askedThisSitting": 1137,
+     "modelSeconds": 3404,
+     "wallSeconds": 3414,
+     "byModel": {
+      "qwen2.5:0.5b": {
+       "asked": 517,
+       "seconds": 1200
+      },
+      "llama3.2:1b": {
+       "asked": 517,
+       "seconds": 1748
+      },
+      "qwen2.5:7b": {
+       "asked": 103,
+       "seconds": 456
+      }
+     }
+    }
+   },
+   "sameReplies": {
+    "same": 1343,
+    "of": 1343
+   }
+  }
+ ]
 }
