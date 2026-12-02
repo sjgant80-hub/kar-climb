@@ -91,7 +91,7 @@ test('with made-up runs of an estate that learns, the page says what they show, 
     assert.equal(s.seal.holds, true);
     const none = add((x) => x.exam.noMemory.all), est = add((x) => x.exam.estate.all), pair = add((x) => x.exam.lonePair.all);
     assert.ok(text.includes('3 sealed runs. Nobody picked the questions. 10 of the ten tests passed. Every reply is on file'));
-    assert.ok(text.includes(`With no memory, the smallest model was right on ${none} of 300 exam questions. With the memory the estate wrote itself, ${est}.`));
+    assert.ok(text.includes(`With no memory the smallest model was right on ${none} of 300 exam questions. With the estate's own memory, ${est}.`));
     assert.ok(text.includes(`right on ${pair} of 300, against ${none} with none. So it taught itself from nothing.`));
     assert.ok(text.includes('So it kept improving alone.') && text.includes('So the small one with the estate did better.'));
     assert.ok(text.includes('10 tests passed · 0 failed and kept · 0 not ruled on'));
@@ -119,7 +119,7 @@ test('with made-up runs of an estate that does not learn, the page says so in re
     const text = shown(r.html), s = r.state, failed = s.verdicts.filter((v) => v.pass === false).map((v) => v.id);
     for (const k of ['K1', 'K2', 'K3', 'K4', 'K5']) assert.ok(failed.includes(k), `${k} fails for an estate that does not learn`);
     assert.ok(text.includes(`${10 - failed.length} of the ten tests passed, and ${failed.length} failed.`));
-    assert.ok(text.includes('failed, and they stay here, in red.') && text.includes('fail · kept'));
+    assert.ok(text.includes(`Failed, and kept here in red: ${failed.slice(0, -1).join(', ')} and ${failed[failed.length - 1]}.`) && text.includes('fail · kept'));
     assert.ok(!text.includes('So it taught itself') && !text.includes('So it kept improving') && !text.includes('can teach themselves that job'));
     assert.ok(text.includes('That did not pass the test.') && text.includes('Do not build on the ones in red.'));
     assert.equal((seen(r.html).match(/class="srow red"/g) || []).length, failed.length, 'each failed test is a red row');

@@ -34,7 +34,7 @@ export function trace(record) {
     const row = record.phase2A[i];
     if (!m.phase2Fresh[i] || !m.phase2.A[i]) continue;
     const j = key.exam.findIndex((x, n) => x.tool === t.tool && m.exams.A[s0][n] && !m.exams.C[s0][n]);
-    if (j < 0) continue;
+    if (j === -1) continue;
     const e = key.exam[j], shown = recall(record.memories.A, e.q, SIZES.k);
     return { seed: m.seed, kind: t.tool, learnt: { q: t.q, fired: row.fired.map((f) => ({ chamber: f.chamber, reply: f.reply })), line: row.call, toolSaid: String(resolve(row.call).answer) },
       exam: { q: e.q, body: s0, shown: shown.map((x) => ({ q: x.q, call: x.call })), withMemory: record.exams.A[s0][j].reply, toolSaid: String(resolve(record.exams.A[s0][j].reply).answer), noMemory: record.exams.C[s0][j].reply } };

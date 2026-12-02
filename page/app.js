@@ -37,9 +37,9 @@ function lines() {
     `Nothing yet. The trial is sealed and ${on} of ${st.need.runs} runs ${on === 1 ? 'is' : 'are'} on file. A test that fails will stay here, in red.`,
     'When all the sealed runs are on file, this line says what their numbers mean.', 'Until then, there is nothing to read here.']; }
   const pass = st.verdicts.filter((v) => v.pass === true).length, fail = st.verdicts.filter((v) => v.pass === false).map((v) => v.id);
-  const failed = fail.length ? ` ${and(fail)} failed, and ${fail.length === 1 ? 'it stays' : 'they stay'} here, in red.` : '';
+  const failed = fail.length ? ` Failed, and kept here in red: ${and(fail)}.` : '';
   return [`${m.runs} sealed runs. Nobody picked the questions. ${pass} of the ten tests passed${fail.length ? `, and ${fail.length} failed` : ''}. Every reply is on file, so you can judge it again below.`,
-    `${pass} of the ten tests passed. With no memory, the smallest model was right on ${m.none} of ${m.n} exam questions. With the memory the estate wrote itself, ${m.estate}.${failed}`,
+    `${pass} of the ten tests passed. With no memory the smallest model was right on ${m.none} of ${m.n} exam questions. With the estate's own memory, ${m.estate}.${failed}`,
     `What the numbers mean. Two small models, left alone with no answers, wrote ${m.linesD} lines of memory. With those lines the smallest one was right on ${m.pair} of ${m.n}, against ${m.none} with none. ${passed('K1') ? 'So it taught itself from nothing.' : 'That did not pass the test.'}`,
     `After the big model left, the estate went on writing. On the new kinds of question it was right on ${m.estateFresh} of ${m.freshN}. Its frozen twin, which stopped learning then, was right on ${m.twinFresh}. ${passed('K4') ? 'So it kept improving alone.' : 'That did not pass the test.'}`];
 }

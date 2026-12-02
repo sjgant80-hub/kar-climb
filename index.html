@@ -185,7 +185,7 @@ footer{border-top:1px solid var(--line2);padding-block:46px;position:relative;z-
     <p class="kline reveal">In plain words</p>
     <h2 class="claim reveal">Small AI models. No answers given. <b>Do they get better on their own?</b></h2>
     <div class="acts">
-      <div class="act reveal"><div class="n">WHAT IT IS</div><p>A trial. Small AI models answer questions by picking a tool. When two of them agree, the estate writes that down. Nobody tells it what is right. Then we test whether its own notes made it better.</p></div>
+      <div class="act reveal"><div class="n">WHAT IT IS</div><p>A trial. Small AI models answer questions by picking a tool. When two agree, the estate writes that down. Nobody tells it what is right. Then we test whether its own notes made it better.</p></div>
       <div class="act reveal"><div class="n">WHAT IS PROVED</div><p id="provedLine">Nothing yet. The rules, the judge and the ten tests are built and tested. The runs that count have not been made. A test that fails will stay here, in red.</p></div>
       <div class="act reveal"><div class="n">START HERE</div><p>Read the result. Then press “Judge it again” and your browser works out every verdict. Or run it all on your own machine.</p></div>
     </div>
@@ -264,7 +264,7 @@ footer{border-top:1px solid var(--line2);padding-block:46px;position:relative;z-
   <div class="wrap">
     <h2 class="hl reveal"><span class="a">Don't trust us.</span><br><span class="b">Judge it again.</span></h2>
     <p class="sub2 reveal">The judge runs in your browser, with the same code we use. Nothing you type leaves this page.</p>
-    <div class="glass reveal" style="text-align:left"><h3>Judge the sealed runs in this tab</h3><p class="hint">Your browser fetches every reply of the three runs, makes the answer key again, and rules on each test.</p><div class="row"><button id="rejudge" class="btn primary" type="button">Judge it again</button></div><p class="out" id="rejudgeOut" aria-live="polite">Press the button.</p></div>
+    <div class="glass reveal" style="text-align:left"><h3>Judge the sealed runs in this tab</h3><p class="hint">Your browser fetches every reply, makes the answer key again, and rules on each test.</p><div class="row"><button id="rejudge" class="btn primary" type="button">Judge it again</button></div><p class="out" id="rejudgeOut" aria-live="polite">Press the button.</p></div>
     <div class="glass reveal" style="text-align:left"><h3>Try the gate</h3>
       <p class="hint">The question is “What is 17 times 23?”. Type what each small model replies. The gate is the trial's own.</p>
       <div class="row"><button id="gBoth" class="btn ghost" type="button">Both reach right</button><button id="gSaid" class="btn ghost" type="button">One just says the answer</button><button id="gTool" class="btn ghost" type="button">Different tools</button><button id="gWrong" class="btn ghost" type="button">The same mistake</button></div>
@@ -1275,7 +1275,7 @@ function trace(record) {
     const row = record.phase2A[i];
     if (!m.phase2Fresh[i] || !m.phase2.A[i]) continue;
     const j = key.exam.findIndex((x, n) => x.tool === t.tool && m.exams.A[s0][n] && !m.exams.C[s0][n]);
-    if (j < 0) continue;
+    if (j === -1) continue;
     const e = key.exam[j], shown = recall(record.memories.A, e.q, SIZES.k);
     return { seed: m.seed, kind: t.tool, learnt: { q: t.q, fired: row.fired.map((f) => ({ chamber: f.chamber, reply: f.reply })), line: row.call, toolSaid: String(resolve(row.call).answer) },
       exam: { q: e.q, body: s0, shown: shown.map((x) => ({ q: x.q, call: x.call })), withMemory: record.exams.A[s0][j].reply, toolSaid: String(resolve(record.exams.A[s0][j].reply).answer), noMemory: record.exams.C[s0][j].reply } };
@@ -1339,9 +1339,9 @@ function lines() {
     `Nothing yet. The trial is sealed and ${on} of ${st.need.runs} runs ${on === 1 ? 'is' : 'are'} on file. A test that fails will stay here, in red.`,
     'When all the sealed runs are on file, this line says what their numbers mean.', 'Until then, there is nothing to read here.']; }
   const pass = st.verdicts.filter((v) => v.pass === true).length, fail = st.verdicts.filter((v) => v.pass === false).map((v) => v.id);
-  const failed = fail.length ? ` ${and(fail)} failed, and ${fail.length === 1 ? 'it stays' : 'they stay'} here, in red.` : '';
+  const failed = fail.length ? ` Failed, and kept here in red: ${and(fail)}.` : '';
   return [`${m.runs} sealed runs. Nobody picked the questions. ${pass} of the ten tests passed${fail.length ? `, and ${fail.length} failed` : ''}. Every reply is on file, so you can judge it again below.`,
-    `${pass} of the ten tests passed. With no memory, the smallest model was right on ${m.none} of ${m.n} exam questions. With the memory the estate wrote itself, ${m.estate}.${failed}`,
+    `${pass} of the ten tests passed. With no memory the smallest model was right on ${m.none} of ${m.n} exam questions. With the estate's own memory, ${m.estate}.${failed}`,
     `What the numbers mean. Two small models, left alone with no answers, wrote ${m.linesD} lines of memory. With those lines the smallest one was right on ${m.pair} of ${m.n}, against ${m.none} with none. ${passed('K1') ? 'So it taught itself from nothing.' : 'That did not pass the test.'}`,
     `After the big model left, the estate went on writing. On the new kinds of question it was right on ${m.estateFresh} of ${m.freshN}. Its frozen twin, which stopped learning then, was right on ${m.twinFresh}. ${passed('K4') ? 'So it kept improving alone.' : 'That did not pass the test.'}`];
 }
