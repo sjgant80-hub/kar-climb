@@ -54,7 +54,9 @@ So that each claim has something to be compared with, the same questions are don
 | the lone pair | the two small models from nothing: no phase 1, no big model, ever |
 | the pair that writes nothing | the two small models on phase 2, from nothing, never writing a line |
 
-The big model also sits the exam from its own weights, with no tools and no memory.
+The big model also sits the exam from its own weights, with no tools and no memory. It is marked generously: it
+is right when the key's answer is anywhere in what it said. The estate's own exam is marked exactly: the tool must
+have run and landed on the key's answer.
 
 ## The ten claims
 
@@ -83,8 +85,10 @@ Which claims carry the name:
 
 ## What counts
 
-- **Three runs, and nobody picks them.** Their seeds are read off the seal's own hash, eight letters at a
-  time. The seal is made first; the seeds do not exist until it is.
+- **Three runs, and nobody picks them.** Their seeds are read off one hash of two things: the seal's own hash,
+  and a public random number that does not exist yet when the seal is made. The seal names which number: a round
+  of the drand beacon about half an hour ahead. So the questions cannot be steered, not even by making the seal
+  again and again.
 - **The counts of all three runs are added together** for K1 to K8. K9 then asks whether each run points the
   same way on its own.
 - **A run that is not one the seal named is not counted**, and while one is on file nothing is ruled on. The
@@ -112,6 +116,8 @@ Which claims carry the name:
   agree. K1 and K2 are the claims with no big model in them.
 - **A record cannot prove that a model said what is written in it.** For that, run it again with the models.
 - **One laptop.** Three runs, one machine, one version of each model.
+- **The public random number is trusted.** It is read from drand and a copy is kept in `proof/BEACON.json`.
+  drand's own signature is not checked here. Anyone can compare the copy with drand's.
 
 ## Changes after practice
 

@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SEALED, fileHash, sealHash, now, check } from './seal.mjs';
+import { SEALED, BEACON, AHEAD, roundAt, roundDue, nameRound, beaconFault, fileHash, sealHash, now, random, check } from './seal-rules.mjs';
 import { summary, trace, sameReplies } from './tell.mjs';
 import { state } from './check.mjs';
 import { plan } from './trial.mjs';
@@ -54,21 +54,44 @@ test('the two sums of the seal', () => {
   assert.notEqual(sealHash({ a: '1', b: '2' }), sealHash({ a: '1', b: '3' })); assert.notEqual(sealHash({ a: '1', b: '2' }), sealHash({ a: '1', c: '2' }));
 });
 
+test('the beacon\'s rounds: one every 30 seconds, and the seal names one half an hour ahead', () => {
+  const g = BEACON.genesis * 1000;
+  assert.deepEqual([BEACON.period, AHEAD, BEACON.chain.length], [30, 60, 64]);
+  assert.deepEqual([roundAt(g), roundAt(g + 29999), roundAt(g + 30000), roundAt(g + 59999), roundAt(g + 60000)], [1, 1, 2, 2, 3]);
+  assert.deepEqual([roundDue(1), roundDue(2), roundDue(6691224)], ['2020-07-22T15:17:30.000Z', '2020-07-22T15:18:00.000Z', '2026-12-01T23:29:00.000Z']);
+  for (const t of [g + 1, Date.parse('2026-12-02T08:05:07Z'), Date.parse('2030-01-01T00:00:00Z')]) { const r = roundAt(t); assert.ok(Date.parse(roundDue(r)) <= t && t < Date.parse(roundDue(r + 1)), 'the round current at a time came out at or before it, and the next has not'); }
+  // the later of what the beacon says and what the clock says, and then 60 rounds more
+  const at = Date.parse('2026-12-02T10:00:00Z'), cur = roundAt(at);
+  assert.deepEqual([nameRound(cur, at), nameRound(cur - 5, at), nameRound(cur + 5, at), nameRound(0, at)], [cur + 60, cur + 60, cur + 65, cur + 60]);
+  assert.ok(Date.parse(roundDue(nameRound(cur, at))) - at > 29 * 60 * 1000, 'about half an hour ahead');
+});
+
+test('the number the beacon gives is kept only when it is the named round\'s, and only once that round is out', () => {
+  const round = 7000000, due = roundDue(round), seal = { beacon: { round, due } }, good = { round, randomness: 'a'.repeat(64) }, t = Date.parse(due);
+  assert.equal(beaconFault(seal, good, t), '', 'at the very second it is due'); assert.equal(beaconFault(seal, good, t + 5000), '');
+  assert.equal(beaconFault(seal, good, t - 1), `round ${round} is not out until ${due}`); assert.equal(beaconFault(seal, null, t - 1), `round ${round} is not out until ${due}`);
+  for (const got of [null, undefined, {}, { round: round + 1, randomness: 'a'.repeat(64) }, { round, randomness: 'short' }, { round, randomness: 'A'.repeat(64) }, { round }, { randomness: 'a'.repeat(64) }]) assert.equal(beaconFault(seal, got, t), 'the beacon did not give that round\'s number');
+  for (const s of [null, undefined, {}, { beacon: null }]) assert.equal(beaconFault(s, good, t), 'the beacon did not give that round\'s number', 'a seal that names no round can be given no number');
+});
+
 test('the seal: it holds when nothing moved, and says what moved when something did', () => {
   const root = mkdtempSync(join(tmpdir(), 'rsi-seal-'));
   try {
     for (const f of SEALED) { mkdirSync(dirname(join(root, f)), { recursive: true }); writeFileSync(join(root, f), text(f)); }
-    assert.deepEqual(check(root), ['there is no seal on file']);
-    const made = now(root), file = join(root, 'proof/SEAL.json'), put = (o) => writeFileSync(file, JSON.stringify(o));
-    assert.deepEqual(Object.keys(made.files), SEALED); assert.equal(made.sha256, sealHash(made.files)); assert.deepEqual(made.seeds, seeds(made.sha256));
-    assert.equal(made.seeds.length, 3); assert.deepEqual(made.bodies, { small: JSON.parse(text('proof/bodies.json')).small, big: JSON.parse(text('proof/bodies.json')).big });
+    assert.deepEqual(check(root), ['there is no seal on file']); assert.equal(random(root), null);
+    const made = now(root), file = join(root, 'proof/SEAL.json'), keptFile = join(root, 'proof/BEACON.json'), put = (o) => writeFileSync(file, JSON.stringify(o));
+    const sealed = '2026-01-03T10:00:07.000Z', current = roundAt(Date.parse(sealed)), round = current + AHEAD;
+    const beacon = { name: BEACON.name, chain: BEACON.chain, round, due: roundDue(round), url: 'x' }, good = { ...made, sealed, beacon };
+    assert.deepEqual(Object.keys(made.files), SEALED); assert.equal(made.sha256, sealHash(made.files)); assert.equal(made.seeds, undefined, 'a seal alone names no questions');
+    assert.deepEqual(made.bodies, { small: JSON.parse(text('proof/bodies.json')).small, big: JSON.parse(text('proof/bodies.json')).big });
+    assert.ok(SEALED.includes('proof/seal-rules.mjs') && SEALED.includes('proof/seal.mjs') && SEALED.includes('proof/CLAIMS.md') && !SEALED.includes('proof/SEAL.json'));
     writeFileSync(file, '{ not json'); assert.deepEqual(check(root), ['the seal on file cannot be read']);
-    put({ ...made, sealed: 'a time' }); assert.deepEqual(check(root), []);
+    put(good); assert.deepEqual(check(root), []);
     // the same files with the other kind of line end are the same files
     writeFileSync(join(root, 'proof/trial.mjs'), text('proof/trial.mjs').replace(/\n/g, '\r\n')); assert.deepEqual(check(root), []);
     // one letter of one sealed file
     writeFileSync(join(root, 'proof/trial.mjs'), text('proof/trial.mjs') + ' ');
-    assert.deepEqual(check(root), ['proof/trial.mjs has changed since the seal', 'the seal\'s hash is not the hash of its files', 'the seeds on the seal are not the seeds its hash gives']);
+    assert.deepEqual(check(root), ['proof/trial.mjs has changed since the seal', 'the seal\'s hash is not the hash of its files']);
     writeFileSync(join(root, 'proof/trial.mjs'), text('proof/trial.mjs')); assert.deepEqual(check(root), []);
     for (const f of SEALED) { const was = text(f); writeFileSync(join(root, f), was + '\n\n'); assert.ok(check(root).includes(`${f} has changed since the seal`), f); writeFileSync(join(root, f), was); }
     assert.deepEqual(check(root), []);
@@ -77,13 +100,25 @@ test('the seal: it holds when nothing moved, and says what moved when something 
     writeFileSync(join(root, 'proof/bodies.json'), text('proof/bodies.json')); rmSync(join(root, 'proof/ask.mjs')); assert.deepEqual(check(root), ['a sealed file is missing or cannot be read']);
     writeFileSync(join(root, 'proof/ask.mjs'), text('proof/ask.mjs')); assert.deepEqual(check(root), []);
     // a seal that says something its files do not
-    put({ ...made, sha256: 'f'.repeat(64) }); assert.deepEqual(check(root), ['the seal\'s hash is not the hash of its files']);
-    put({ ...made, seeds: [1, 2, 3] }); assert.deepEqual(check(root), ['the seeds on the seal are not the seeds its hash gives']);
-    put({ ...made, seeds: made.seeds.slice(0, 2) }); assert.deepEqual(check(root), ['the seeds on the seal are not the seeds its hash gives']);
-    put({ ...made, bodies: { small: made.bodies.small, big: 'another' } }); assert.deepEqual(check(root), ['the models on the seal are not the models in bodies.json']);
+    put({ ...good, sha256: 'f'.repeat(64) }); assert.deepEqual(check(root), ['the seal\'s hash is not the hash of its files']);
+    put({ ...good, bodies: { small: made.bodies.small, big: 'another' } }); assert.deepEqual(check(root), ['the models on the seal are not the models in bodies.json']);
     const fewer = { ...made.files }; delete fewer['proof/judge.mjs'];
-    put({ ...made, files: fewer }); assert.deepEqual(check(root), ['proof/judge.mjs has changed since the seal', 'the seal does not cover the files it should']);
-    put({ ...made, files: { ...made.files, 'proof/extra.mjs': 'x' } }); assert.deepEqual(check(root), ['the seal does not cover the files it should']);
+    put({ ...good, files: fewer }); assert.deepEqual(check(root), ['proof/judge.mjs has changed since the seal', 'the seal does not cover the files it should']);
+    put({ ...good, files: { ...made.files, 'proof/extra.mjs': 'x' } }); assert.deepEqual(check(root), ['the seal does not cover the files it should']);
+    // the round it names: one of this beacon's, and one that was still to come when the seal was made
+    for (const b of [undefined, null, { ...beacon, chain: 'another chain' }, { ...beacon, round: 'x' }, { ...beacon, round: round + 0.5 }, { chain: BEACON.chain }]) { put({ ...good, beacon: b }); assert.deepEqual(check(root), ['the seal does not name a round of the beacon']); }
+    put({ ...good, beacon: { ...beacon, round: current } }); assert.deepEqual(check(root), ['the random number the seal names was already out when the seal was made'], 'the round current at the seal: its number was public');
+    put({ ...good, beacon: { ...beacon, round: current - 1000 } }); assert.deepEqual(check(root), ['the random number the seal names was already out when the seal was made']);
+    put({ ...good, sealed: roundDue(current + 1), beacon: { ...beacon, round: current + 1 } }); assert.deepEqual(check(root), ['the random number the seal names was already out when the seal was made'], 'a round that came out the very second of the seal is not one that was still to come');
+    put({ ...good, beacon: { ...beacon, round: current + 1 } }); assert.deepEqual(check(root), [], 'the next round was still to come');
+    put({ ...good, sealed: 'not a time' }); assert.deepEqual(check(root), ['the random number the seal names was already out when the seal was made'], 'a seal with no time cannot show its round was still to come');
+    // the number on file must be that round's
+    put(good); writeFileSync(keptFile, JSON.stringify({ round, randomness: 'e'.repeat(64) })); assert.deepEqual(check(root), []); assert.equal(random(root), 'e'.repeat(64));
+    writeFileSync(keptFile, JSON.stringify({ round: round + 1, randomness: 'e'.repeat(64) })); assert.deepEqual(check(root), ['the random number on file is not the one the seal named']);
+    writeFileSync(keptFile, JSON.stringify({ round, randomness: 'short' })); assert.deepEqual(check(root), ['the random number on file is not the one the seal named']); assert.equal(random(root), null);
+    writeFileSync(keptFile, JSON.stringify({ round, randomness: 'E'.repeat(64) })); assert.equal(random(root), null);
+    writeFileSync(keptFile, '{ not json'); assert.deepEqual(check(root), ['the random number on file is not the one the seal named']); assert.equal(random(root), null);
+    rmSync(keptFile);
     put({ v: 1 }); assert.equal(check(root).length, SEALED.length + 4, 'an empty seal is wrong in every way');
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
@@ -145,6 +180,7 @@ test('the state of the trial, read from what is on file', () => {
   assert.ok(s.runs.every((r) => r !== null && r.mismatches === 0), 'every record on file reads, and says what the tools and the gate say');
   if (s.seal) { assert.equal(s.seal.holds, true, s.seal.wrong.join('; ')); assert.ok(s.runs.every((r) => s.seal.seeds.includes(r.seed))); }
   else assert.ok(s.verdicts.every((v) => v.pass === null && v.result === 'the trial is not sealed'));
+  if (s.seal && !s.seal.random) assert.ok(s.seal.seeds.length === 0 && s.verdicts.every((v) => v.result === 'the public random number that sets the questions is not out yet'), 'sealed, and the questions are not known yet');
   assert.ok(s.practice.runs.every((r) => r !== null));
   assert.equal(s.nights, undefined, 'the nightly ledger grows every night, so nothing built from this state may count it');
 });

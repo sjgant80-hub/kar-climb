@@ -33,5 +33,5 @@ jobs:
           git clone --depth 1 --branch v0.7 https://github.com/sjgant80-hub/witness.git /tmp/witness7
           node /tmp/witness7/witness.mjs mutate proof/trial.mjs --cap 400 --timeout 180000 --test node --test proof/proof.test.mjs || exit 1
           node /tmp/witness7/witness.mjs mutate proof/judge.mjs --cap 400 --timeout 180000 --test node --test proof/proof.test.mjs || exit 1
-          node /tmp/witness7/witness.mjs mutate proof/seal.mjs --cap 400 --timeout 180000 --test node --test proof/files.test.mjs || exit 1
+          node /tmp/witness7/witness.mjs mutate proof/seal-rules.mjs --cap 400 --timeout 180000 --test node --test proof/files.test.mjs || exit 1
           node /tmp/witness7/witness.mjs mutate proof/tell.mjs --cap 400 --timeout 180000 --test node --test proof/files.test.mjs || exit 1

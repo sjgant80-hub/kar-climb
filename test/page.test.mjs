@@ -11,7 +11,8 @@ import { fileURLToPath } from 'node:url';
 import { page, stateNow, KERNELS, BAKED, body } from '../scripts/make-page.mjs';
 import STANDARD from '../vendor/house/standard.mjs';
 import { createHash as browserHash } from '../page/sha256.mjs';
-import { now } from '../proof/seal.mjs';
+import { now, BEACON, AHEAD, roundAt, roundDue } from '../proof/seal-rules.mjs';
+import { seeds } from '../proof/judge.mjs';
 import { run } from '../proof/trial.mjs';
 import { estate, LEARNS, FLAT } from '../proof/made-up.mjs';
 
@@ -60,15 +61,18 @@ test('the page as it stands says no more than the records on file', () => {
   assert.ok(!/\bkar-(ask|mind)\b|si-didy/i.test(text), 'no private name is on the page');
 });
 
-// a scratch copy of the build, sealed, with three made-up runs of the seal's own seeds
-async function rehearse(skill, change = () => {}) {
+// a scratch copy of the build, sealed, with a made-up random number and three made-up runs of the seeds those two give
+const SEALED_AT = '2026-01-03T10:00:00.000Z', RANDOM = 'c0ffee'.repeat(10) + 'beef';
+async function rehearse(skill, change = () => {}, { withRandom = true, withRuns = true } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'rsi-page-'));
   for (const d of ['proof', 'page', 'vendor/house']) cpSync(join(ROOT, d), join(dir, d), { recursive: true, filter: (src) => !/[\\/](\.kept|runs|practice|again)([\\/]|$)/.test(src) && !/SEAL\.json$|earlier-seals\.json$/.test(src) });
   writeFileSync(join(dir, 'ledger.jsonl'), '{"night":"20260101","kept":null,"why":"made up"}\n{"night":"20260102","kept":{"who":"x"},"why":"made up"}\n');
   const seal = now(dir), b = JSON.parse(readFileSync(join(dir, 'proof/bodies.json'), 'utf8')), name = { [b.small[0]]: 's0', [b.small[1]]: 's1', [b.big]: 'big' };
-  writeFileSync(join(dir, 'proof/SEAL.json'), JSON.stringify({ ...seal, sealed: '2026-01-03T10:00:00.000Z' }));
+  const round = roundAt(Date.parse(SEALED_AT)) + AHEAD;
+  writeFileSync(join(dir, 'proof/SEAL.json'), JSON.stringify({ ...seal, sealed: SEALED_AT, beacon: { name: BEACON.name, chain: BEACON.chain, round, due: roundDue(round), url: `${BEACON.api}/${BEACON.chain}/public/${round}` } }));
+  if (withRandom) writeFileSync(join(dir, 'proof/BEACON.json'), JSON.stringify({ round, randomness: RANDOM }));
   mkdirSync(join(dir, 'proof/runs'), { recursive: true });
-  for (const seed of seal.seeds) {
+  for (const seed of withRuns ? seeds(seal.sha256, RANDOM) : []) {
     const stub = estate(seed, { skill }), rec = await run((model, sys, q) => stub(name[model], sys, q), seed, { small: b.small, big: b.big });
     rec.meta = { mode: 'sealed', made: 'made up', replies: 1234, byModel: { [b.small[0]]: { asked: 100, seconds: 150 }, [b.small[1]]: { asked: 100, seconds: 200 }, [b.big]: { asked: 10, seconds: 95 } } };
     change(rec);
@@ -93,7 +97,9 @@ test('with made-up runs of an estate that learns, the page says what they show, 
     assert.ok(text.includes('10 tests passed · 0 failed and kept · 0 not ruled on'));
     assert.ok(!seen(r.html).includes('class="tag gd"') && !text.includes('Sealing now') && !text.includes('did not pass the test') && !text.includes('fail · kept'), 'nothing is still being sealed, and nothing failed');
     assert.ok(seen(r.html).includes('href="proof/SEAL.json"'), 'the seal is linked once it is on file');
-    assert.ok(text.includes(`Sealed on 2026-01-03 (seal ${s.seal.sha256.slice(0, 12)}). The runs that count are numbers ${s.seal.seeds[0]}, ${s.seal.seeds[1]} and ${s.seal.seeds[2]}.`));
+    assert.ok(text.includes(`Sealed on 2026-01-03 at 10:00 UTC (seal ${s.seal.sha256.slice(0, 12)}). The questions were set by the seal and by a public random number that came out after it, on 2026-01-03 at 10:30 UTC. So nobody could pick them.`));
+    assert.ok(seen(r.html).includes('href="proof/BEACON.json"') && seen(r.html).includes(`href="${s.seal.beacon.url}"`) && text.includes(`The runs that count are seeds ${s.seal.seeds[0]}, ${s.seal.seeds[1]} and ${s.seal.seeds[2]}.`), 'our copy of the random number, and where anyone can read the same number');
+    assert.deepEqual(s.seal.seeds, seeds(s.seal.sha256, RANDOM));
     for (const x of s.runs) assert.ok(text.includes(`Run ${x.seed} `) && seen(r.html).includes(`href="proof/runs/${x.seed}.json"`), 'each run is on the page with a link to its replies');
     assert.ok(text.includes('One question, followed through a real run') && text.includes('Phase 2, the big model gone.') && text.includes(s.trace.learnt.q) && text.includes(s.trace.exam.q));
     assert.ok(text.includes('about 1.5 seconds from the smallest model and 9.5 from the big one'));
@@ -130,5 +136,19 @@ test('a record that was changed after the run shows on the page as a broken test
     const k10 = r.state.verdicts.find((v) => v.id === 'K10');
     assert.equal(k10.pass, false); assert.ok(k10.result.endsWith('1 mismatches'));
     assert.ok(shown(r.html).includes('Mismatches: 1.') && (seen(r.html).match(/class="srow red"/g) || []).length >= 2, 'the run with the mismatch and the failed test are both red');
+  } finally { rmSync(r.dir, { recursive: true, force: true }); }
+});
+
+test('sealed, but the public random number is not out yet: the page says nobody knows the questions, and claims nothing', async () => {
+  const r = await rehearse(LEARNS, () => {}, { withRandom: false, withRuns: false });
+  try {
+    const text = shown(r.html), s = r.state;
+    assert.deepEqual([s.seal.holds, s.seal.random, s.seal.seeds], [true, null, []]);
+    assert.ok(s.verdicts.every((v) => v.pass === null && v.result === 'the public random number that sets the questions is not out yet'));
+    assert.ok(text.includes('The questions are set by the seal and by a public random number that is not out yet: it is due on 2026-01-03 at 10:30 UTC. Until then nobody knows them.'));
+    assert.ok(text.includes('The trial is sealed. 0 of its 3 runs are on file.') && !text.includes('tests passed') && seen(r.html).includes('class="tag gd"'));
+    assert.ok(!seen(r.html).includes('href="proof/BEACON.json"') && seen(r.html).includes('href="proof/SEAL.json"') && text.includes('--again &lt;seed&gt;'));
+    const gate = STANDARD.check(r.html);
+    assert.equal(gate.pass, true, gate.rules.filter((x) => !x.pass).map((x) => `${x.id} ${x.name}: ${x.why}`).join(' | '));
   } finally { rmSync(r.dir, { recursive: true, force: true }); }
 });

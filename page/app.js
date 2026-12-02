@@ -66,7 +66,7 @@ function traceHTML() {
   const [a, b] = t.learnt.fired, n = t.exam.shown.length;
   return `<p><b>Phase 2, the big model gone.</b> The question, of a new kind (${esc(NAMES[t.kind] || t.kind)}): “${esc(t.learnt.q)}”</p>`
     + `<p>${esc(a.chamber)} replied ${code(a.reply)}. ${esc(b.chamber)}, asked alone, replied ${code(b.reply)}. Same tool, same answer: ${esc(t.learnt.toolSaid)}. So one line was written: ${code(t.learnt.line)}</p>`
-    + `<p><b>On the exam.</b> ${esc(t.exam.body)} was asked: “${esc(t.exam.q)}”. With no memory it replied ${code(t.exam.noMemory)}, which is wrong.</p>`
+    + `<p><b>On the exam.</b> ${esc(t.exam.body)} was asked: “${esc(t.exam.q)}” With no memory it replied ${code(t.exam.noMemory)}, which is wrong.</p>`
     + `<p>Shown ${n} ${n === 1 ? 'line' : 'lines'} of the estate's own memory, it replied ${code(t.exam.withMemory)}. The tool said ${esc(t.exam.toolSaid)}, which is right. This is run ${t.seed}.</p>`;
 }
 
@@ -99,8 +99,13 @@ function render() {
   [$('subLine').textContent, $('provedLine').textContent, $('readLine').textContent, $('readMore').textContent] = lines();
   const rc = receipts();
   $('receipts').innerHTML = rc.length ? rc.map((r) => `<div class="stat reveal"><div class="n"><span class="was">${esc(r.was)}</span><span class="arrow">→</span><span class="now">${esc(r.now)}</span></div><div class="lab">${esc(r.label)}</div><a class="src" href="data/state.json">receipt: the counts, worked out from the replies ↗</a></div>`).join('') : `<div class="stat reveal"><div class="n"><span class="wait">—</span></div><div class="lab">The sealed runs. No run that counts has been made yet. ${SEALING}</div></div>`;
-  $('sealLine').textContent = st && st.seal ? `Sealed on ${String(st.seal.sealed).slice(0, 10)} (seal ${st.seal.sha256.slice(0, 12)}). The runs that count are numbers ${and(st.seal.seeds.map(String))}. They come from the seal's own fingerprint, so nobody picked them.${st.seal.holds ? '' : ' THE SEAL DOES NOT HOLD: ' + st.seal.wrong.join('; ') + '.'}` : 'Not sealed yet. The questions of the runs that count do not exist until the seal does.';
-  $('sealLink').innerHTML = st && st.seal ? 'The seal itself: <a href="proof/SEAL.json">every sealed file and its hash ↗</a>' : 'The seal is not made yet.';
+  const sl = st && st.seal, when = (iso) => `${String(iso).slice(0, 10)} at ${String(iso).slice(11, 16)} UTC`, broken = sl && !sl.holds ? ' THE SEAL DOES NOT HOLD: ' + sl.wrong.join('; ') + '.' : '';
+  $('sealLine').textContent = !sl ? 'Not sealed yet. The questions of the runs that count do not exist until after the seal.'
+    : !sl.random ? `Sealed on ${when(sl.sealed)} (seal ${sl.sha256.slice(0, 12)}). The questions are set by the seal and by a public random number that is not out yet: it is due on ${when(sl.beacon.due)}. Until then nobody knows them.${broken}`
+      : `Sealed on ${when(sl.sealed)} (seal ${sl.sha256.slice(0, 12)}). The questions were set by the seal and by a public random number that came out after it, on ${when(sl.beacon.due)}. So nobody could pick them.${broken}`;
+  $('sealLink').innerHTML = !sl ? 'The seal is not made yet.'
+    : `The seal itself: <a href="proof/SEAL.json">every sealed file and its hash ↗</a>. The random number is round ${esc(sl.beacon.round)} of drand, a public service run by a group of independent organisations. `
+      + (sl.random ? `Our copy: <a href="proof/BEACON.json">the number as we read it ↗</a>. Theirs: <a href="${esc(sl.beacon.url)}">the same round, from drand ↗</a>. The runs that count are seeds ${esc(and(sl.seeds.map(String)))}.` : `It will be at <a href="${esc(sl.beacon.url)}">this address ↗</a> once it is out.`);
   $('runStack').innerHTML = st && st.runs.filter(Boolean).length ? runRows(st.runs, 'proof/runs') : `No run that counts is on file yet. ${SEALING}`;
   $('trace').innerHTML = traceHTML();
   const pr = st ? st.practice.runs.filter(Boolean) : [];
@@ -112,17 +117,18 @@ function render() {
   $('bars').innerHTML = JUDGE.CLAIMS.map((c) => `<p><b>${c.id} · ${esc(c.name)}.</b> ${esc(c.bar[0].toUpperCase() + c.bar.slice(1))}.</p>`).join('') + '<p>Written down in <a href="proof/CLAIMS.md">the page of claims</a> before any run that counts.</p>';
   const n = (p) => V.filter((v) => v.pass === p).length;
   $('facet').innerHTML = pooled() ? `${n(true)} tests passed · ${n(false)} failed and kept · ${n(null)} not ruled on · point at a face` : 'Sealing now · the gold faces are its ten tests';
-  const seed = st && st.seal ? st.seal.seeds[0] : '<seed>', b = st ? st.bodies : null;
+  const seed = st && st.seal && st.seal.seeds.length ? st.seal.seeds[0] : '<seed>', b = st ? st.bodies : null;
   $('runAgain').textContent = ['git clone https://github.com/sjgant80-hub/kar-climb', 'cd kar-climb', 'node proof/check.mjs', ...(b ? [...b.small, b.big].map((x) => `ollama pull ${x}`) : []), `node proof/run.mjs --again ${seed}`].join('\n');
   if (S.crystal) S.crystal.setFaces(Array.from({ length: 32 }, (_, i) => (V[i] ? (V[i].pass === true ? 1 : V[i].pass === false ? 3 : 2) : 0)));
 }
 
 // Judge it again: fetch the seal and the raw records, and rule on them here with the judge inlined above.
 async function rejudge() {
-  const out = $('rejudgeOut'), seal = await getJSON('proof/SEAL.json');
-  if (!seal) { out.innerHTML = 'There is no seal on file yet, so there is no run to judge. Every test is still to be run.'; return; }
+  const out = $('rejudgeOut'), sealed = await getJSON('proof/SEAL.json');
+  if (!sealed) { out.innerHTML = 'There is no seal on file yet, so there is no run to judge. Every test is still to be run.'; return; }
   out.innerHTML = 'Fetching the records…';
-  const records = (await Promise.all(JUDGE.seeds(seal.sha256).map((s) => getJSON(`proof/runs/${s}.json`)))).filter(Boolean);
+  const kept = await getJSON('proof/BEACON.json'), seal = { sha256: sealed.sha256, random: kept ? kept.randomness : null, bodies: sealed.bodies };
+  const records = (await Promise.all(JUDGE.seeds(seal.sha256, seal.random).map((s) => getJSON(`proof/runs/${s}.json`)))).filter(Boolean);
   const again = JUDGE.verdicts(records, seal), replies = records.reduce((t, r) => t + ['phase1', 'phase2A', 'phase2D', 'phase2E'].reduce((k, p) => k + (r[p] || []).reduce((j, row) => j + (row.fired || []).length, 0), 0)
     + Object.values(r.exams || {}).reduce((k, by) => k + Object.values(by).reduce((j, rows) => j + rows.length, 0), 0) + Object.values(r.raw || {}).reduce((k, rows) => k + rows.length, 0), 0);
   const page = S.state ? S.state.verdicts : [], same = again.every((v, i) => page[i] && page[i].id === v.id && page[i].pass === v.pass && page[i].result === v.result);

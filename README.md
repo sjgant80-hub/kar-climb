@@ -1,5 +1,40 @@
 # Kar's climb
 
+**Live: https://sjgant80-hub.github.io/kar-climb/**
+
+Two things live here: a sealed trial of whether Kar's estate improves itself, and the nightly loop that tries to.
+
+## 1 · The RSI Trial (`proof/`)
+
+One question: does the estate improve itself, and does what it gained make it better at gaining more?
+
+- Ten tests, written down first, with their pass marks: [`proof/CLAIMS.md`](proof/CLAIMS.md).
+- Small local models answer questions by reaching for a tool. A call is written to the estate's memory only when two
+  different models, each asked alone, reach for the same tool and get the same answer. Nobody gives it an answer.
+- Three runs count. Their seeds come from the seal's own hash mixed with a public random number that is published
+  after the seal is made (a named round of the drand beacon). So nobody can pick the questions, the builder included.
+- Every reply a model gave is on file in `proof/runs/`. No answer is. The judge makes the answer key again from the
+  seed, puts every reply through the tools and the gate again, and counts.
+- The result, pass or fail, is on the live page. It is worked out from the records by code, and a failed test stays
+  there in red. This file carries no numbers, so it cannot go stale.
+
+Check it yourself, with no model:
+
+    node proof/check.mjs
+
+Run it again with the models (Ollama, and about 7 GB of free memory; the three models are named in
+[`proof/bodies.json`](proof/bodies.json) with the hash of each model file):
+
+    node proof/run.mjs --again <seed>
+
+The weights of the models never change in this trial. What changes is the memory, and only the estate writes it.
+What the trial does not show is listed in `proof/CLAIMS.md` and on the page.
+
+`proof/proof.test.mjs`, `proof/files.test.mjs` and `test/page.test.mjs` run on every push. So does witness v0.7 on
+the rules, the judge, the seal check and the file the page's numbers come from: no baseline, nothing excused.
+
+## 2 · The nightly loop
+
 Kar's nightly self-improvement loop, run on the owner's laptop by the `rsi-eval` night organ (05:00).
 
 Each night:
@@ -13,6 +48,8 @@ Every night's whole record is in `nights/`, one line per night in `ledger.jsonl`
 
 Why it replaced the old eval: the October eval (`rsi_nightly.py`) ran once per model and then skipped every night from 14 Oct, exiting 0 while measuring nothing, and its judge (qwen2.5:14b) was measured reversing the sign of results.
 
-`loop.test.mjs`: 97 checks. witness v0.2 on all three kernels: 56/56, nothing excused.
+`loop.test.mjs` and witness v0.2 on its three kernels run on every push, nothing excused.
 
-MIT · Simon Gant
+Built by Kar · MIT · Simon Gant · supplied by [AI Native Solutions](https://www.ai-nativesolutions.com)
+
+Powered by the Konomi architecture, created by Thomas Frumkin.

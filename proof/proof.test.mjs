@@ -3,6 +3,7 @@
 // code, so every count below can be worked out by hand.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import T, { SIZES, LEFT_OUT, RAW_SYSTEM, kinds, split, draw, plan, blind, system, gate, phase, exam, raw, run } from './trial.mjs';
 import J, { BARS, NEED, CLAIMS, read, rule, practice, verdicts, seeds } from './judge.mjs';
 import { recall } from './vendor/reach/chambers.mjs';
@@ -349,45 +350,75 @@ test('the pass marks in words are the pass marks in numbers, and the results say
   assert.equal(mixed[8].result, 'of 3 runs, K1 pointed the right way in 2, K2 in 1, K3 in 2 and K4 in 2'); assert.equal(mixed[9].result, '3 runs put through the tools and the gate again by code: 2 mismatches');
 });
 
-// a seal hash whose first three eight-letter pieces name seeds 1001, 1002 and 1003
-const HASH = '000003e8000003e9000003ea' + '0'.repeat(40), SEAL = { sha256: HASH, bodies: BODIES };
+// a seal's hash and a public random number, as the tests' own; the seeds they give; and three made-up runs of them
+const HASH = '000003e8000003e9000003ea' + '0'.repeat(40), RAND = 'e19eeeccf28becefbe14266e7e42ae4e7687b0389eca1c1d7ebfa7607a9ab881';
+const SEAL = { sha256: HASH, random: RAND, bodies: BODIES };
+const SEALED = []; for (const s of seeds(HASH, RAND)) SEALED.push(await run(estate(s), s, BODIES));
 
-test('the seeds that count are read off the seal\'s own hash', () => {
-  assert.deepEqual(seeds(HASH), [1001, 1002, 1003]);
-  assert.deepEqual(seeds('00000000' + 'ffffffff' + '05f5e0ff' + '0'.repeat(40)), [1, 94967338], 'two pieces gave the same seed, and one seed is one run: there are not three');
-  assert.deepEqual(seeds('00000000' + '05f5e0ff' + '05f5e100' + 'ffffffff' + '0'.repeat(32)), [1, 2, 94967338], 'a piece that repeats a seed is passed over');
-  assert.deepEqual(seeds('a'.repeat(64)), [(0xaaaaaaaa % 99999999) + 1]);
-  assert.deepEqual(seeds('0123456789abcdef'.repeat(4)).length, 2);
-  for (const x of [null, undefined, 7, '', 'x', HASH.slice(1), HASH + '0', HASH.toUpperCase().replace(/0/g, 'A'), 'g'.repeat(64), [HASH], {}]) assert.deepEqual(seeds(x), []);
-  assert.ok(seeds('9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08').every((s) => Number.isInteger(s) && s >= 1 && s <= 99999999));
+test('the seeds that count come from the seal and from a public random number, mixed', () => {
+  assert.deepEqual(seeds(HASH, RAND), [52489675, 20371291, 2971521]);
+  assert.deepEqual(seeds(HASH, 'f'.repeat(64)), [57395142, 91387319, 83559764], 'another random number, other seeds');
+  assert.notDeepEqual(seeds('1' + HASH.slice(1), RAND), seeds(HASH, RAND), 'another seal, other seeds');
+  assert.notDeepEqual(seeds(RAND, HASH), seeds(HASH, RAND), 'which is the seal and which the random number matters');
+  // it is one hash of the two, read eight letters at a time: each seed is a whole number from 1 to 99,999,999
+  const mixed = createHash('sha256').update(`${HASH}:${RAND}`).digest('hex');
+  assert.deepEqual(seeds(HASH, RAND), [0, 8, 16].map((i) => (parseInt(mixed.slice(i, i + 8), 16) % 99999999) + 1));
+  for (let i = 0; i < 40; i++) { const r = createHash('sha256').update('r' + i).digest('hex'), s = seeds(HASH, r); assert.equal(s.length, 3); assert.equal(new Set(s).size, 3); assert.ok(s.every((x) => Number.isInteger(x) && x >= 1 && x <= 99999999)); }
+  // with either part missing or malformed there are no seeds: a seal alone names no questions
+  for (const x of [null, undefined, 7, '', 'x', HASH.slice(1), HASH + '0', 'A'.repeat(64), 'g'.repeat(64), [HASH], {}]) { assert.deepEqual(seeds(HASH, x), []); assert.deepEqual(seeds(x, RAND), []); assert.deepEqual(seeds(x, x), []); }
+  assert.deepEqual(seeds(HASH), []);
 });
 
 test('the verdicts that count: only the runs the seal named, made by the sealed models', async () => {
   const v = (records, seal) => verdicts(records, seal), all = (x, why) => { assert.ok(x.every((c) => c.pass === null && c.result === why), `${why} / ${x[0].result}`); assert.equal(x.length, 10); };
-  assert.deepEqual(Object.fromEntries(v(RECS, SEAL).map((x) => [x.id, x.pass])), ALL, JSON.stringify(v(RECS, SEAL).filter((x) => x.pass !== true).map((x) => [x.id, x.result])));
-  assert.deepEqual(v(RECS, SEAL), practice(RECS), 'the sealed runs are judged as any runs are');
-  assert.deepEqual(v([RECS[2], RECS[0], RECS[1]], SEAL).map((x) => x.pass), v(RECS, SEAL).map((x) => x.pass), 'in any order');
-  for (const seal of [null, undefined, {}, { sha256: 'x', bodies: BODIES }, { sha256: 'a'.repeat(64), bodies: BODIES }, { bodies: BODIES }, 7]) all(v(RECS, seal), 'the trial is not sealed');
-  all(v([], SEAL), 'the runs have not been made'); all(v([RECS[0], RECS[1]], SEAL), '2 of 3 runs are on file');
-  all(v([RECS[0], RECS[1], { seed: 5 }], SEAL), 'a record on file is not a whole run'); all(v([RECS[0], RECS[0], RECS[1]], SEAL), 'the same run is on file twice');
-  // a whole run of a seed the seal did not name: not counted, and nothing else is ruled on while it is on file
-  const extra = await run(estate(1), 1, BODIES);
-  all(v([...RECS, extra], SEAL), 'a run on file is not one the seal named'); all(v([RECS[0], RECS[1], extra], SEAL), 'a run on file is not one the seal named'); all(v([extra], SEAL), 'a run on file is not one the seal named');
-  assert.deepEqual(Object.fromEntries(practice([...RECS, extra]).map((x) => [x.id, x.pass])), ALL, 'as practice, any whole runs are judged');
-  // the sealed runs made by other models than the seal names
-  all(v(RECS, { sha256: HASH, bodies: { small: ['s0', 's1'], big: 'other' } }), 'a run on file was not made by the sealed models');
-  all(v(RECS, { sha256: HASH, bodies: { small: ['s1', 's0'], big: 'big' } }), 'a run on file was not made by the sealed models');
-  all(v(RECS, { sha256: HASH, bodies: { small: ['s0', 'sX'], big: 'big' } }), 'a run on file was not made by the sealed models');
-  all(v(RECS, { sha256: HASH }), 'a run on file was not made by the sealed models'); all(v([RECS[0]], { sha256: HASH, bodies: null }), 'a run on file was not made by the sealed models');
+  assert.deepEqual(Object.fromEntries(v(SEALED, SEAL).map((x) => [x.id, x.pass])), ALL, JSON.stringify(v(SEALED, SEAL).filter((x) => x.pass !== true).map((x) => [x.id, x.result])));
+  assert.deepEqual(v(SEALED, SEAL), practice(SEALED), 'the sealed runs are judged as any runs are');
+  assert.deepEqual(v([SEALED[2], SEALED[0], SEALED[1]], SEAL).map((x) => x.pass), v(SEALED, SEAL).map((x) => x.pass), 'in any order');
+  for (const seal of [null, undefined, {}, 7, { sha256: 'x', random: RAND, bodies: BODIES }, { random: RAND, bodies: BODIES }]) all(v(SEALED, seal), 'the trial is not sealed');
+  for (const seal of [{ sha256: HASH, bodies: BODIES }, { sha256: HASH, random: 'x', bodies: BODIES }, { sha256: HASH, random: null, bodies: BODIES }]) all(v(SEALED, seal), 'the public random number that sets the questions is not out yet');
+  all(v([], SEAL), 'the runs have not been made'); all(v([SEALED[0], SEALED[1]], SEAL), '2 of 3 runs are on file');
+  all(v([SEALED[0], SEALED[1], { seed: 5 }], SEAL), 'a record on file is not a whole run'); all(v([SEALED[0], SEALED[0], SEALED[1]], SEAL), 'the same run is on file twice');
+  // whole runs of seeds the seal did not name: not counted, and nothing else is ruled on while one is on file
+  all(v([...SEALED, RECS[0]], SEAL), 'a run on file is not one the seal named'); all(v([SEALED[0], SEALED[1], RECS[0]], SEAL), 'a run on file is not one the seal named'); all(v(RECS, SEAL), 'a run on file is not one the seal named');
+  all(v(SEALED, { ...SEAL, random: 'f'.repeat(64) }), 'a run on file is not one the seal named', 'the same runs under another random number are not the runs that count');
+  assert.deepEqual(Object.fromEntries(practice([...SEALED, RECS[0]]).map((x) => [x.id, x.pass])), ALL, 'as practice, any whole runs are judged');
+  // the sealed runs, made by other models than the seal names
+  all(v(SEALED, { ...SEAL, bodies: { small: ['s0', 's1'], big: 'other' } }), 'a run on file was not made by the sealed models');
+  all(v(SEALED, { ...SEAL, bodies: { small: ['s1', 's0'], big: 'big' } }), 'a run on file was not made by the sealed models');
+  all(v(SEALED, { ...SEAL, bodies: { small: ['s0', 'sX'], big: 'big' } }), 'a run on file was not made by the sealed models');
+  all(v(SEALED, { sha256: HASH, random: RAND }), 'a run on file was not made by the sealed models'); all(v([SEALED[0]], { ...SEAL, bodies: null }), 'a run on file was not made by the sealed models');
 });
 
 test('three runs of the made-up estate: the judge rules on the records, start to finish', async () => {
+  assert.deepEqual(Object.fromEntries(practice(RECS).map((x) => [x.id, x.pass])), ALL);
   // an estate that does not learn from what it wrote: every claim that says it improves fails, and the record still checks
-  const flat = []; for (const s of [SEED, SEED + 1, SEED + 2]) flat.push(await run(estate(s, { skill: FLAT }), s, BODIES));
+  const flat = []; for (const s of seeds(HASH, RAND)) flat.push(await run(estate(s, { skill: FLAT }), s, BODIES));
   const f = Object.fromEntries(verdicts(flat, SEAL).map((x) => [x.id, x.pass]));
   assert.deepEqual([f.K1, f.K2, f.K3, f.K4, f.K5, f.K7, f.K9, f.K10], [false, false, false, false, false, false, false, true]);
   assert.ok(practice([RECS[0], RECS[1]]).every((x) => x.pass === null)); assert.ok(practice([RECS[0], RECS[1], { seed: 5 }]).every((x) => x.result === 'a record on file is not a whole run'));
   assert.ok(practice(null).every((x) => x.result === 'the runs have not been made'));
+});
+
+test('a model answering from its own weights is marked generously: right when the answer is anywhere in what it said', () => {
+  const p = plan(SEED), marks = (say) => { const r = copy(); r.raw.big = p.exam.map((t) => ({ id: t.id, reply: say(t) })); return read(r).raw; };
+  const all = (say, want, why) => assert.ok(marks(say).every((x) => x === want), why);
+  all((t) => t.answer, true, 'the answer and nothing else');
+  all((t) => `The answer is ${t.answer}.`, true, 'in a sentence, with a full stop'); all((t) => `**${t.answer.toUpperCase()}**`, true, 'in capitals, with marks of emphasis');
+  all((t) => `I think it is ${t.answer}, but I am not sure.\nIt could be something else.`, true, 'on any line');
+  all(() => 'I cannot say', false, 'no answer');
+  // generous cuts both ways for a yes-or-no question: any “no” in the reply counts as the answer no
+  const primes = p.exam.map((x, i) => [x, i]).filter(([x]) => x.tool === 'is_prime' && x.answer === 'no'); assert.ok(primes.length > 0 && primes.every(([, i]) => marks(() => 'I have no idea')[i] === true)); all(() => '', false, 'nothing said'); all(() => '???', false, 'no word or number at all');
+  all((t) => (/^-?\d+$/.test(t.answer) ? String(Number(t.answer) + 1) : 'banana'), false, 'another number, or another word');
+  // a number is matched whole and by its value: 391 is not in 3912 or 1391, 1,377 is 1377, 3.50 is 3.5
+  const whole = p.exam.filter((t) => /^\d+$/.test(t.answer)), by = (say) => { const r = copy(); r.raw.big = p.exam.map((t) => ({ id: t.id, reply: say(t) })); const m = read(r).raw; return p.exam.map((t, i) => (/^\d+$/.test(t.answer) ? m[i] : null)).filter((x) => x !== null); };
+  assert.ok(whole.length >= 30);
+  assert.ok(by((t) => t.answer + '7').every((x) => x === false), 'the answer with a digit after it is another number'); assert.ok(by((t) => '7' + t.answer).every((x) => x === false));
+  assert.ok(by((t) => Number(t.answer).toLocaleString('en-US')).every((x) => x === true), 'commas inside a number'); assert.ok(by((t) => t.answer + '.0').every((x) => x === true), 'the same value written another way');
+  assert.ok(by((t) => `${t.answer}, 5`).every((x) => x === true), 'a comma after the number is not part of it'); assert.ok(by((t) => `-${t.answer}`).every((x, i) => x === (whole[i].answer === '0')), 'minus the answer is another number');
+  const days = p.exam.filter((t) => t.tool === 'weekday'); assert.ok(days.length === 10 && marks((t) => (t.tool === 'weekday' ? `It was a ${t.answer[0].toUpperCase()}${t.answer.slice(1)}.` : '')).filter(Boolean).length === 10, 'a day of the week, in a sentence');
+  // the estate's own exam is NOT marked this way: the right answer said without a tool is not a reach
+  const said = copy(); said.exams.A.s0 = p.exam.map((t) => ({ id: t.id, reply: `The answer is ${t.answer}.` }));
+  assert.ok(read(said).exams.A.s0.every((x) => x === false));
 });
 
 test('every seed gives a whole plan: the right number of questions of every kind, none twice', () => {
@@ -399,8 +430,8 @@ test('every seed gives a whole plan: the right number of questions of every kind
 });
 
 test('nothing throws on garbage', () => {
-  const junk = [null, undefined, 7, 'x', [], {}, () => {}, [null], NaN, { seed: 1 }, { seed: SEED, bodies: { small: ['a', 'b'], big: 'c' }, old: 7 }, { sha256: HASH }, { get seed() { throw new Error('trap'); } }];
-  for (const x of junk) assert.doesNotThrow(() => { read(x); rule(x); rule([x, x, x]); rule([x, { seed: 2 }, { seed: 3 }]); practice(x); practice([x]); verdicts(x, x); verdicts([x], x); verdicts([x], SEAL); verdicts(RECS, x); seeds(x); gate(x); gate([x, x]); blind(x); blind([x]); draw(x, x, x); split(x); plan(x); system(x, x, x); system([x], x, x); kinds(x); });
+  const junk = [null, undefined, 7, 'x', [], {}, () => {}, [null], NaN, { seed: 1 }, { seed: SEED, bodies: { small: ['a', 'b'], big: 'c' }, old: 7 }, { sha256: HASH }, { sha256: HASH, random: RAND }, { get seed() { throw new Error('trap'); } }];
+  for (const x of junk) assert.doesNotThrow(() => { read(x); rule(x); rule([x, x, x]); rule([x, { seed: 2 }, { seed: 3 }]); practice(x); practice([x]); verdicts(x, x); verdicts([x], x); verdicts([x], SEAL); verdicts(SEALED, x); seeds(x); seeds(x, x); seeds(HASH, x); gate(x); gate([x, x]); blind(x); blind([x]); draw(x, x, x); split(x); plan(x); system(x, x, x); system([x], x, x); kinds(x); });
   assert.deepEqual(Object.keys(T).sort(), ['LEFT_OUT', 'RAW_SYSTEM', 'SIZES', 'blind', 'draw', 'exam', 'gate', 'kinds', 'phase', 'plan', 'raw', 'run', 'split', 'system']);
   assert.deepEqual(Object.keys(J).sort(), ['BARS', 'CLAIMS', 'NEED', 'practice', 'read', 'rule', 'seeds', 'verdicts']);
 });

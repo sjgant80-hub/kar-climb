@@ -8,8 +8,10 @@
 //   rule(measured)          → the verdicts on what the runs measured (each one a read() result)
 //   practice(records)       → rule() on any records: for practice runs, which are never counted
 //   verdicts(records, seal) → the verdicts that count: only the runs the seal named, made by the sealed models
-//   seeds(sealHash)         → the seeds of the runs that count, read off the seal's own hash, so nobody picks them
+//   seeds(sealHash, random) → the seeds of the runs that count: from the seal's own hash and a public random number
+//                             that did not exist when the seal was made, so nobody could pick them
 //   BARS, NEED              the pass marks, fixed before the sealed runs
+import { createHash } from 'node:crypto';
 import { resolve, mark } from './vendor/reach/kernel.mjs';
 import { remember } from './vendor/reach/chambers.mjs';
 import { plan, gate } from './trial.mjs';
@@ -32,8 +34,12 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // one reply on the exam: right only when the tool really ran and landed on the key's answer
 const examRight = (reply, answer) => { const r = resolve(reply); return r.via === 'tool' && r.ok === true && mark(r, answer).right; };
-// a model answering from its own weights: whatever it said is its answer
-const rawRight = (reply, answer) => mark(resolve('ANSWER: ' + reply, { allowDirect: true }), answer).right;
+// A model answering from its own weights is marked GENEROUSLY, so that it is never called wrong for how it put it:
+// it is right when the key's answer is anywhere in what it said, as a whole word or number. Capital letters, commas
+// inside a number and marks of emphasis do not count against it, and 3.50 is 3.5.
+const tokens = (s) => String(s).toLowerCase().replace(/(\d),(?=\d{3}(?!\d))/g, '$1').match(/-?\d+(?:\.\d+)?|[a-z]+/g) || [];
+const val = (t) => (/^-?\d+(?:\.\d+)?$/.test(t) ? Number(t) : t);
+const rawRight = (reply, answer) => { const want = tokens(answer).map(val), said = tokens(reply).map(val); return said.some((_, i) => want.every((w, j) => said[i + j] === w)); };
 
 // one phase, put through the gate again: per question, was a call agreed, was it right, how many big shots;
 // the lines it would have written; and whether the record says what the gate says
@@ -100,18 +106,23 @@ export const CLAIMS = [
 
 const wait = (result) => CLAIMS.map((c) => ({ ...c, pass: null, result }));
 
-/** seeds(sealHash) → the seeds of the runs that count: read off the seal's own hash, eight letters at a time. The
- *  seal is made before any of them is run, so nobody picks the questions. Not a seal hash → no seeds. */
-export function seeds(sealHash) {
-  const chunks = (/^[0-9a-f]{64}$/.test(str(sealHash)) ? sealHash : '').match(/[0-9a-f]{8}/g) || [];
-  return [...new Set(chunks.map((c) => (parseInt(c, 16) % 99999999) + 1))].slice(0, NEED.runs);
+const isHash = (x) => /^[0-9a-f]{64}$/.test(str(x));
+
+/** seeds(sealHash, random) → the seeds of the runs that count. They are read, eight letters at a time, off one hash
+ *  made from two things: the seal's own hash, and a public random number that did not exist when the seal was made
+ *  (the seal names which one). So nobody could pick the questions, not even by making the seal again and again.
+ *  Either part missing or not a 64-letter hash → no seeds. */
+export function seeds(sealHash, random) {
+  const mixed = isHash(sealHash) && isHash(random) ? createHash('sha256').update(`${sealHash}:${random}`).digest('hex') : '';
+  return [...new Set((mixed.match(/[0-9a-f]{8}/g) || []).map((c) => (parseInt(c, 16) % 99999999) + 1))].slice(0, NEED.runs);
 }
 
-/** verdicts(records, seal) → the verdicts that count. seal: { sha256, bodies: { small, big } }. A run of a seed the
- *  seal did not name, or made by other models than the sealed ones, and nothing is ruled on. */
+/** verdicts(records, seal) → the verdicts that count. seal: { sha256, random, bodies: { small, big } }. A run of a
+ *  seed the seal did not name, or made by other models than the sealed ones, and nothing is ruled on. */
 export function verdicts(records, seal) {
-  const wanted = seeds(get(seal, 'sha256')), bodies = [get(get(seal, 'bodies'), 'small'), get(get(seal, 'bodies'), 'big')];
-  if (wanted.length < NEED.runs) return wait('the trial is not sealed');
+  const wanted = seeds(get(seal, 'sha256'), get(seal, 'random')), bodies = [get(get(seal, 'bodies'), 'small'), get(get(seal, 'bodies'), 'big')];
+  if (!isHash(get(seal, 'sha256'))) return wait('the trial is not sealed');
+  if (wanted.length < NEED.runs) return wait('the public random number that sets the questions is not out yet');
   const runs = list(records).map(read), whole = runs.filter((r) => r !== null);
   if (whole.some((r) => !wanted.includes(r.seed))) return wait('a run on file is not one the seal named');
   if (whole.some((r) => !same([r.small, r.big], bodies))) return wait('a run on file was not made by the sealed models');

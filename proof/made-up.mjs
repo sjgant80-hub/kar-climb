@@ -18,7 +18,7 @@ export const estate = (seed, { skill = LEARNS, miss = (m) => (m === 's0' ? 'TOOL
   return async (model, sys, q) => {
     if (log) log.push({ model, sys, q });
     const t = key.get(q);
-    if (sys === RAW_SYSTEM) return u('raw' + q) < 0.5 ? t.answer : 'no idea';
+    if (sys === RAW_SYSTEM) return u('raw' + q) < 0.5 ? t.answer : 'cannot say';
     if (model === 'big') return call(t);
     const shown = sys.includes('agreed on:') ? sys.slice(sys.indexOf('agreed on:')) : '';
     const level = shown.includes('TOOL: ' + t.tool + '(') ? 2 : p.phase1.some((x) => shown.includes('"' + x.q + '"')) ? 1 : 0;

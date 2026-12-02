@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { run, plan, SIZES, kinds } from './trial.mjs';
 import { read, seeds } from './judge.mjs';
 import { asker, onMachine } from './ask.mjs';
-import { check } from './seal.mjs';
+import { check, random } from './seal-rules.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const has = (k) => process.argv.includes(k), val = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; };
@@ -26,12 +26,15 @@ const until = val('--until') ? Date.parse(val('--until')) : Infinity;
 if (Number.isNaN(until)) stop('--until is not a time');
 
 let todo, dir, mode;
-if (has('--sealed')) {
+// the seeds of the runs that count: from the seal, and the public random number the seal named
+const sealedSeeds = () => {
   const wrong = check(); if (wrong.length) stop('the seal does not hold:\n  ' + wrong.join('\n  '));
-  todo = seeds(JSON.parse(readFileSync(join(HERE, 'SEAL.json'), 'utf8')).sha256); dir = 'runs'; mode = 'sealed';
-} else if (val('--again')) {
-  const wrong = check(); if (wrong.length) stop('the seal does not hold:\n  ' + wrong.join('\n  '));
-  const s = Number(val('--again')); if (!seeds(JSON.parse(readFileSync(join(HERE, 'SEAL.json'), 'utf8')).sha256).includes(s)) stop('--again takes one of the sealed seeds');
+  const r = random(); if (r === null) stop('the public random number the seal names is not on file yet. When its round is out:  node proof/seal.mjs --beacon');
+  return seeds(JSON.parse(readFileSync(join(HERE, 'SEAL.json'), 'utf8')).sha256, r);
+};
+if (has('--sealed')) { todo = sealedSeeds(); dir = 'runs'; mode = 'sealed'; }
+else if (val('--again')) {
+  const s = Number(val('--again')); if (!sealedSeeds().includes(s)) stop('--again takes one of the sealed seeds');
   todo = [s]; dir = 'again'; mode = 'again';
 } else if (val('--practice')) {
   todo = val('--practice').split(',').map(Number); dir = 'practice'; mode = 'practice';
@@ -49,7 +52,13 @@ for (const seed of todo) {
   if (p.phase1.length !== p.old.length * SIZES.perOld || p.phase2.length !== kinds().length * SIZES.perPhase2 || p.exam.length !== kinds().length * SIZES.perExam) stop(`seed ${seed} does not give a whole set of questions`);
   if (mode === 'again' && existsSync(keptFile) && has('--from-nothing')) rmSync(keptFile);
   const a = asker({ bodies, options: bodiesFile.options, file: keptFile }), started = Date.now();
-  const ask = async (model, system, prompt) => { if (Date.now() > until) throw new Error('OUT OF TIME'); return a.ask(model, system, prompt); };
+  let told = 0;
+  const ask = async (model, system, prompt) => {
+    if (Date.now() > until) throw new Error('OUT OF TIME');
+    const reply = await a.ask(model, system, prompt), all = a.stats.asked + a.stats.kept;
+    if (all - told >= 200) { told = all; say('   ' + new Date().toISOString().slice(11, 19) + ' · ' + all + ' replies so far (' + a.stats.asked + ' asked now)'); }
+    return reply;
+  };
   say(`== seed ${seed} (${mode}) · old kinds: ${p.old.join(', ')} · new kinds: ${p.fresh.join(', ')}`);
   let record;
   try { record = await run(ask, seed, bodies); }
