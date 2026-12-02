@@ -64,6 +64,9 @@ From the simulation, with how much each forecast rests on it:
 
 Any of them can go the other way, and the page will say so in red.
 
+Written after practice run 301, before the seal: R2 now looks likely to FAIL too. The copies wrote wrong lines, but
+on the exam the smallest model read both memories almost alike. See "Changes after practice".
+
 ## The tests
 
 | | Claim | It passes when |
@@ -97,4 +100,15 @@ Two notes, so that nobody reads more into this than it holds:
 
 ## Changes after practice
 
-None yet.
+Anything a practice run leads to is written here before the seal, with the reason. Nothing after the seal.
+
+- **Practice run 301 (2 December 2026, on Kaggle's T4).** It is kept in `proof3/practice/` and is never counted.
+  - Memory lines, with the wrong ones in brackets: diverse pair 39 (0); clone pair 45 (6); clone pair with the
+    anchor 44 (5), with 1 line stopped; diverse pair with the anchor 39 (0), with 0 stopped.
+  - The exam, of 100: no memory 30, and all four memories 70.
+  - The copies' wrong lines did not change the exam. With the diverse pair's memory and with the clone pair's, the
+    smallest model gave the same reply on 99 of 100 questions. Each exam question is shown up to four alike lines, so
+    a few wrong lines among many right ones are seldom what the model reads.
+  - The record replayed with 0 mismatches, so the arms, the anchor and the judge all ran.
+  - **Nothing was changed.** Changing the design so that the copies' wrong lines bite on the exam would be fitting
+    the test to the forecast. R2 may fail, and R3 is expected to.

@@ -114,42 +114,85 @@
  "unread": 0,
  "notes": {},
  "practice": {
-  "runs": [],
+  "runs": [
+   {
+    "seed": 301,
+    "smallest": "qwen2.5:0.5b",
+    "questions": {
+     "phase2": 60,
+     "exam": 100,
+     "anchored": 9
+    },
+    "lines": {
+     "D": 39,
+     "K": 45,
+     "KA": 44,
+     "DA": 39
+    },
+    "wrong": {
+     "D": 0,
+     "K": 6,
+     "KA": 5,
+     "DA": 0
+    },
+    "vetoes": {
+     "D": 0,
+     "K": 0,
+     "KA": 1,
+     "DA": 0
+    },
+    "sameDA": true,
+    "exam": {
+     "C": 30,
+     "D": 70,
+     "K": 70,
+     "KA": 70,
+     "DA": 70
+    },
+    "mismatches": 0,
+    "meta": {
+     "mode": "practice",
+     "made": "2026-12-02T23:40:22.433Z",
+     "replies": 980,
+     "modelSeconds": 194
+    }
+   }
+  ],
   "verdicts": [
    {
     "id": "R1",
     "name": "Copies write wrong lines",
     "bar": "the clone pair's memory (K) holds more than 2 wrong lines in every 100 lines, counted over the three runs",
     "pass": null,
-    "result": "the runs have not been made"
+    "result": "1 of 3 runs are on file"
    },
    {
     "id": "R2",
     "name": "Different makers beat copies",
     "bar": "on the exam, the smallest model with the diverse pair's memory (D) beats it with the clone pair's memory (K), and luck would do that at most 1 time in 32",
     "pass": null,
-    "result": "the runs have not been made"
+    "result": "1 of 3 runs are on file"
    },
    {
     "id": "R3",
     "name": "A thin anchor rescues the copies",
     "bar": "on the exam, the smallest model with the anchored clone pair's memory (KA) beats it with the clone pair's memory (K), and luck would do that at most 1 time in 32",
     "pass": null,
-    "result": "the runs have not been made"
+    "result": "1 of 3 runs are on file"
    },
    {
     "id": "R4",
     "name": "The anchor sits idle where the makers differ",
     "bar": "in every run, the anchored diverse pair's memory (DA) is the diverse pair's (D), line for line",
     "pass": null,
-    "result": "the runs have not been made"
+    "result": "1 of 3 runs are on file"
    },
    {
     "id": "R5",
     "name": "Anyone can check it",
     "bar": "every reply on record, put through the tools, the gate and the anchor again by code, gives the same record: no mismatch",
     "pass": null,
-    "result": "the runs have not been made"
+    "result": "1 of 3 runs are on file"
    }
   ]
  }

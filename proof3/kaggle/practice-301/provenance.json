@@ -1,0 +1,8 @@
+{
+ "mode": "--practice 301",
+ "hardware": "Tesla T4, 15360 MiB\nTesla T4, 15360 MiB",
+ "ollama": "0.40.17",
+ "node": "v20.18.1",
+ "repo_commit": "ec8423939fcc927ecefb067930b4f569a336476f",
+ "seconds": 287
+}
