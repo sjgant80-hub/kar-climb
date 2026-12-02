@@ -75,6 +75,8 @@ function sealWords(st, dir) {
       + (sl.random ? `Our copy: <a href="${dir}/BEACON.json">the number as we read it ↗</a>. Theirs: <a href="${esc(sl.beacon.url)}">the same round, from drand ↗</a>. The runs that count are seeds ${esc(and(sl.seeds.map(String)))}.` : `It will be at <a href="${esc(sl.beacon.url)}">this address ↗</a> once it is out.`);
   return { line, link };
 }
+// a run asked again from nothing, never counted: how many replies came back word for word, and where it was asked
+const againWords = (st) => { const ag = st ? st.again.filter((a) => a.summary && a.sameReplies) : []; return ag.length ? ag.map((a) => `Run ${a.seed} was asked again from nothing.${st.againNotes && st.againNotes[a.seed] ? ` ${st.againNotes[a.seed]}` : ''} ${a.sameReplies.same} of its ${a.sameReplies.of} replies came back word for word. The second time: ${examLine(a.summary)}`).join(' ') : 'Not done yet. When it is, this line says how many replies came back the same.'; };
 const practiceWords = (st) => { const pr = st ? st.practice.runs.filter(Boolean) : []; return pr.length ? `${pr.length} practice ${pr.length === 1 ? 'run is' : 'runs are'} on file (${pr.length === 1 ? 'seed' : 'seeds'} ${and(pr.map((r) => String(r.seed)))}). ${pr.map((r) => `Run ${r.seed}. ${examLine(r)}`).join(' ')} Never counted.` : 'No practice run is on file.'; };
 const claimRows = (V, pending) => V.map((v) => `<div class="srow ${v.pass === false ? 'red' : v.pass === null ? 'gold' : ''}"><div class="d">${v.id}</div><div class="nm"><b>${esc(v.name)}</b><span>${esc(v.result)}</span>${v.pass === true ? '<span class="tag cy">pass</span>' : v.pass === false ? '<span class="tag rd">fail · kept</span>' : pending}</div></div>`).join('');
 
@@ -95,9 +97,25 @@ function lines2() {
     `Round 2: ${pass} of 11 passed. K3 ${said('K3', 'passed', 'failed again')}; K11 ${said('K11', 'passed', 'failed')}.`];
 }
 
+// What leans on one run, from the reader's check in data/state2.json (proof2/without.mjs), never a verdict: the tests
+// that pass with all three runs but would not meet their bar with one run taken out. [the line shown, the detail]
+function narrow2() {
+  const st = S.state2, L = (st && st.leans) || {}, seeds = st && st.seal ? st.seal.seeds.filter((s) => Array.isArray(L[s])) : [];
+  if (!seeds.length) return ['', ''];
+  const hit = new Set(seeds.flatMap((s) => L[s])), U = st.verdicts.map((v) => v.id).filter((id) => hit.has(id));
+  const every = seeds.every((s) => L[s].length > 0), fall = (xs) => `${and(xs)} ${xs.length === 1 ? 'falls' : 'fall'}`;
+  const shown = !U.length ? 'No pass leans on one run: take out any one, and every pass still meets its bar.'
+    : every ? `Narrow: without any one run, ${U.length === 1 ? U[0] : `at least one of ${and(U)}`} falls below its bar.`
+      : `Narrow: ${fall(U)} below ${U.length === 1 ? 'its bar' : 'their bars'} when one run is taken out.`;
+  const per = seeds.map((s) => `Without run ${s}${st.notes && st.notes[s] ? ' (see its note)' : ''}: ${L[s].length ? fall(L[s]) : 'nothing falls'}.`).join(' ');
+  return [shown, `A reader's check, not a verdict: only the three runs together count. Each test is counted again with one run taken out, by the judge's own rules and bars. ${per}`];
+}
+
 function render2() {
-  const st = S.state2, w = sealWords(st, 'proof2'), [line, read, proved] = lines2();
+  const st = S.state2, w = sealWords(st, 'proof2'), [line, read, proved] = lines2(), [narrow, leaned] = narrow2();
   $('r2Line').innerHTML = line; $('r2Read').textContent = read || 'Round 2 is not ruled on in this copy.'; $('provedLine2').textContent = proved;
+  $('r2Narrow').textContent = narrow; $('r2Leans').textContent = leaned || 'When all three runs are ruled on, this line says whether any pass leans on one run.';
+  $('againLine2').textContent = againWords(st);
   $('claimStack2').innerHTML = st && st.seal ? claimRows(st.verdicts, RUNNING) : 'Round 2 is not sealed in this copy.';
   $('runStack2').innerHTML = st && st.runs.filter(Boolean).length ? runRows(st.runs, 'proof2/runs', st.notes) : `No round-2 run that counts is on file yet.${st && st.seal ? ' ' + RUNNING : ''}`;
   $('sealLine2').textContent = st && st.seal ? `Round 2: ${w.line}` : 'Round 2 is not sealed in this copy.';
@@ -151,8 +169,7 @@ function render() {
   $('runStack').innerHTML = st && st.runs.filter(Boolean).length ? runRows(st.runs, 'proof/runs', st.notes) : `No run that counts is on file yet. ${SEALING}`;
   $('trace').innerHTML = traceHTML();
   $('practiceLine').textContent = practiceWords(st);
-  const ag = st ? st.again.filter((a) => a.summary && a.sameReplies) : [];
-  $('againLine').textContent = ag.length ? ag.map((a) => `Run ${a.seed} was asked again from nothing. ${a.sameReplies.same} of its ${a.sameReplies.of} replies came back word for word. The second time: ${examLine(a.summary)}`).join(' ') : 'Not done yet. When it is, this line says how many replies came back the same.';
+  $('againLine').textContent = againWords(st);
   $('forWhom').innerHTML = forWhom();
   $('claimStack').innerHTML = claimRows(V, SEALING);
   $('bars').innerHTML = JUDGE.CLAIMS.map((c) => `<p><b>${c.id} · ${esc(c.name)}.</b> ${esc(c.bar[0].toUpperCase() + c.bar.slice(1))}.</p>`).join('') + '<p>Written down in <a href="proof/CLAIMS.md">the page of claims</a> before any run that counts.</p>';

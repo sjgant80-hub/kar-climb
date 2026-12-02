@@ -63,6 +63,7 @@
     <p class="kline reveal">Round 2</p>
     <h2 class="claim reveal">One change, sealed first. <b>Did the reds turn?</b></h2>
     <p class="reveal" id="r2Line">Round 2 is not on file in this copy.</p>
+    <p class="reveal" id="r2Narrow"></p>
     <details class="honest reveal"><summary>Why a round 2, and the one change</summary><div class="in">
       <p><b>Why.</b> In round 1, K3 and K9 failed. On new kinds of question, the pair with the estate's earlier memory did worse than the pair starting from nothing: 53 against 63 of 90.</p>
       <p><b>What the records showed.</b> A model is shown calls from the memory, picked by shared words, and every question shares words like “what is the”. So a new kind pulled up calls of other kinds. In 11 of the 14 questions lost, a small model copied a wrong tool.</p>
@@ -72,12 +73,14 @@
     </div></details>
     <details class="honest reveal"><summary>Round 2's eleven tests, each with its result</summary><div class="in">
       <p id="r2Read">Round 2 is not ruled on in this copy.</p>
+      <p id="r2Leans">Round 2 is not ruled on in this copy.</p>
       <div class="stack" id="claimStack2">Round 2 is not sealed in this copy.</div>
       <p id="sealLine2">Round 2 is not sealed in this copy.</p>
     </div></details>
     <details class="honest reveal"><summary>Round 2's runs, side by side</summary><div class="in">
       <p>Each run has its own questions, set by its seed. The counts are worked out from the replies by round 2's judge, which is round 1's judge with K11 added. Where a run was made in a way the sealed page did not say, its note says so, beside it.</p>
       <div class="stack" id="runStack2">No round-2 run that counts is on file yet.</div>
+      <p id="againLine2">Not done yet. When it is, this line says how many replies came back the same.</p>
       <p id="sealLink2">The seal is not made yet.</p>
     </div></details>
     <details class="honest reveal"><summary>Practice, and the one amendment made before the seal</summary><div class="in">
@@ -112,14 +115,14 @@
       <path class="go" d="M655 50 C655 8, 265 8, 265 50"/><text class="sm" x="460" y="42" text-anchor="middle">shown with the next question</text>
       <rect class="bx" x="190" y="262" width="150" height="32" rx="8"/><text class="sm" x="265" y="283" text-anchor="middle">Big model: phase 1 only</text><path class="no" d="M340 278 C400 278, 440 230, 462 176"/>
     </svg></div>
-    <div class="stack reveal">
+    <details class="honest reveal"><summary>The six steps, in words</summary><div class="in"><div class="stack">
       <div class="srow"><div class="d">01</div><div class="nm"><b>The job</b><span>Ten kinds of question. A model must pick the right tool and hand it the right numbers. Code runs the tool.</span></div></div>
       <div class="srow"><div class="d">02</div><div class="nm"><b>The gate</b><span>Each model is asked alone. A call is written to the memory only when two different models reach for the same tool and get the same answer.</span></div></div>
       <div class="srow"><div class="d">03</div><div class="nm"><b>Phase 1: the big model is in the room</b><span>40 questions of five old kinds. Smallest model first, the big one last, until two agree. The memory starts empty.</span></div></div>
       <div class="srow"><div class="d">04</div><div class="nm"><b>Phase 2: the big model has left</b><span>60 questions: the old kinds, and five new kinds nobody has met. Only the two small models are asked.</span></div></div>
       <div class="srow"><div class="d">05</div><div class="nm"><b>The exam</b><span>100 fresh questions. The smallest model sits it alone. It may read a memory, not write. Code marks it.</span></div></div>
       <div class="srow"><div class="d">06</div><div class="nm"><b>The same exam, four ways</b><span>With the estate's memory. With its frozen twin, which stopped learning when the big model left. With none. With what two small models wrote alone.</span></div></div>
-    </div>
+    </div></div></details>
     <details class="honest reveal"><summary>One question, followed through a real run</summary><div class="in" id="trace">When a sealed run is on file, one of its questions is followed here, reply by reply.</div></details>
     <details class="honest reveal"><summary>How it is built, piece by piece</summary><div class="in">
       <p><b>The rules.</b> One file holds the trial: which questions, in what order, who is asked, and what the gate lets through. It is the same code this page runs.</p>
@@ -174,7 +177,7 @@
 
 <footer>
   <div class="wrap frow">
-    <div><div class="brand">The RSI Trial</div><div class="fnote">Built by Kar · MIT licence (holder Simon Gant) · supplied by <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a><br>Powered by the Konomi architecture, created by Thomas Frumkin.</div></div>
+    <div><div class="brand">The RSI Trial</div><div class="fnote">Built by Kar · MIT licence (holder Simon Gant) · supplied by <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a><br>Powered by the Konomi architecture, created by Thomas Frumkin.<br>Draws on Distributed Synthetic Intelligence (DSI): Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC — “NEXUS — Distributed Synthetic Intelligence: Architecture, Ethics, and the GEP-Native Mind,” 2026.</div></div>
     <div class="taglist"><span>›</span> AI you own. Proof you can run again.<br><span>›</span> Checked, or thrown away. Shown either way.</div>
   </div>
 </footer>

@@ -1,0 +1,9 @@
+{
+ "seed": 59911538,
+ "mode": "again, from nothing, never counted",
+ "hardware": "Tesla T4, 15360 MiB\nTesla T4, 15360 MiB",
+ "ollama": "0.40.17",
+ "node": "v20.18.1",
+ "repo_commit": "2d13ebf8d3fe8740df4e260829596a856d8afa4a",
+ "seconds": 439
+}

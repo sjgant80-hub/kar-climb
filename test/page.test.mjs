@@ -79,6 +79,12 @@ test('the page as it stands says no more than the records on file', () => {
   if (s2.seal) for (const v of s2.verdicts) assert.ok(text.includes(v.name) && text.includes(v.result), `round 2's ${v.id} is on the page with its result`);
   for (const [seed, note] of Object.entries(s2.notes)) assert.ok(text.includes(`Run ${seed} `) && text.includes(note), `round 2's note on run ${seed} is beside it`);
   if (s2.verdicts.every((v) => v.pass === null)) assert.ok(!text.includes('of the eleven tests passed'), 'round 2 claims nothing until it is ruled on');
+  // what leans on one run (the reader's check), the run asked again, and the credits
+  for (const [seed, ids] of Object.entries(s2.leans)) { assert.ok(text.includes(`Without run ${seed}`), `what falls without run ${seed}`); for (const id of ids) assert.ok(text.includes(id)); }
+  if (Object.values(s2.leans).some((ids) => ids.length)) assert.ok(text.includes('Narrow: '), 'a pass that leans on one run is said to, before any click');
+  for (const a of s2.again.filter((x) => x.sameReplies)) assert.ok(text.includes(`${a.sameReplies.same} of its ${a.sameReplies.of} replies came back word for word`) && (!s2.againNotes[a.seed] || text.includes(s2.againNotes[a.seed])), `round 2's run ${a.seed} asked again`);
+  assert.ok(text.includes('Powered by the Konomi architecture, created by Thomas Frumkin.'));
+  assert.ok(text.includes('Draws on Distributed Synthetic Intelligence (DSI): Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC — “NEXUS — Distributed Synthetic Intelligence: Architecture, Ethics, and the GEP-Native Mind,” 2026.'), 'Gary W. Floyd is credited in full: name, company, paper and date');
 });
 
 // a scratch copy of the build, sealed, with a made-up random number and three made-up runs of the seeds those two give
@@ -170,7 +176,7 @@ test('a record that was changed after the run shows on the page as a broken test
 });
 
 // a scratch copy with ROUND 2 sealed (round 1 left unsealed in it), a made-up random number, and made-up round-2 runs
-async function rehearse2(skill, { runs = 3, noteOn = null } = {}) {
+async function rehearse2(skill, { runs = 3, noteOn = null, again = false } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'rsi-page2-'));
   for (const d of ['proof', 'proof2', 'page', 'vendor/house']) cpSync(join(ROOT, d), join(dir, d), { recursive: true, filter: (src) => !/[\\/](\.kept|runs|practice|again)([\\/]|$)/.test(src) && !/SEAL\.json$|BEACON\.json$|seal-pushed\.json$|earlier-seals\.json$|run-notes\.json$/.test(src) });
   const seal = now2(dir), b = JSON.parse(readFileSync(join(dir, 'proof/bodies.json'), 'utf8')), name = { [b.small[0]]: 's0', [b.small[1]]: 's1', [b.big]: 'big' };
@@ -184,6 +190,12 @@ async function rehearse2(skill, { runs = 3, noteOn = null } = {}) {
     writeFileSync(join(dir, 'proof2/runs', seed + '.json'), JSON.stringify(rec));
   }
   if (noteOn !== null) writeFileSync(join(dir, 'proof2/run-notes.json'), JSON.stringify({ note: 'made up', [all[noteOn]]: { said: 'This made-up run was made on another machine.', evidence: 'made up' } }));
+  rmSync(join(dir, 'proof2/again-notes.json'), { force: true });
+  if (again) {   // the second run, asked again: the same replies, word for word, with a made-up note on where
+    mkdirSync(join(dir, 'proof2/again'), { recursive: true });
+    cpSync(join(dir, 'proof2/runs', `${all[1]}.json`), join(dir, 'proof2/again', `${all[1]}.json`));
+    writeFileSync(join(dir, 'proof2/again-notes.json'), JSON.stringify({ note: 'made up', [all[1]]: { said: 'This made-up run was asked again on another machine.', evidence: 'made up' } }));
+  }
   mkdirSync(join(dir, 'data'), { recursive: true });
   writeFileSync(join(dir, 'data/state.json'), stateNow(dir));
   writeFileSync(join(dir, 'data/state2.json'), stateNow2(dir));
@@ -191,7 +203,7 @@ async function rehearse2(skill, { runs = 3, noteOn = null } = {}) {
 }
 
 test('round 2, with made-up runs: the page says what its eleven tests found, shows its reds, and notes a run made elsewhere', async () => {
-  const r = await rehearse2(FLAT, { noteOn: 2 });
+  const r = await rehearse2(FLAT, { noteOn: 2, again: true });
   try {
     const text = shown(r.html), s = r.state2, V = s.verdicts, of = (id) => V.find((v) => v.id === id);
     assert.equal(s.seal.holds, true, s.seal.wrong.join('; '));
@@ -210,6 +222,15 @@ test('round 2, with made-up runs: the page says what its eleven tests found, sho
     assert.ok(text.includes('Round 2: Sealed on 2026-01-03 at 10:00 UTC'));
     assert.deepEqual(Object.keys(s.notes), [String(s.seal.seeds[2])]);
     assert.ok(text.includes('A note on this run. This made-up run was made on another machine.'), 'the note is beside its run');
+    // the reader's check: what falls with each run taken out, and the line before any click when any pass leans
+    for (const seed of s.seal.seeds) assert.ok(text.includes(`Without run ${seed}${seed === s.seal.seeds[2] ? ' (see its note)' : ''}: `), `what falls without run ${seed}`);
+    const leaning = Object.values(s.leans).some((ids) => ids.length);
+    assert.ok(leaning ? text.includes('Narrow: ') : text.includes('No pass leans on one run'), 'the page says whether a pass leans on one run');
+    assert.ok(text.includes("A reader's check, not a verdict: only the three runs together count."));
+    // the run asked again: every reply the same, and the note on where it was asked
+    const n = s.again[0].sameReplies.of;
+    assert.ok(n > 0 && s.again[0].sameReplies.same === n);
+    assert.ok(text.includes(`Run ${s.seal.seeds[1]} was asked again from nothing. This made-up run was asked again on another machine. ${n} of its ${n} replies came back word for word.`));
     const gate = STANDARD.check(r.html);
     assert.equal(gate.pass, true, gate.rules.filter((x) => !x.pass).map((x) => `${x.id} ${x.name}: ${x.why}`).join(' | '));
   } finally { rmSync(r.dir, { recursive: true, force: true }); }
@@ -222,6 +243,7 @@ test('round 2 with one of its three runs on file: it says so, and rules on nothi
     assert.ok(s.verdicts.every((v) => v.pass === null));
     assert.ok(text.includes('Round 2 is sealed and running. 1 of its 3 runs is on file. Nothing is ruled on until all of them are.'));
     assert.ok(text.includes('Round 2 is running: 1 of 3 runs on file.'));
+    assert.ok(!text.includes('Narrow:') && text.includes('When all three runs are ruled on, this line says whether any pass leans on one run.'), 'nothing is said to lean before all three runs are ruled on');
     assert.ok(!text.includes('of the eleven tests passed') && !text.includes('failed again') && seen(r.html).includes('running now'));
     assert.ok(seen(r.html).includes(`href="proof2/runs/${s.seal.seeds[0]}.json"`));
   } finally { rmSync(r.dir, { recursive: true, force: true }); }

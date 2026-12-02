@@ -34,9 +34,12 @@ The weights of the models never change in this trial. What changes is the memory
 Round 1 stays exactly as it is. Round 2 tries its two failed tests (K3 and K9) again with one change to what a model
 is shown, written down and sealed before any round-2 run: [`proof2/CLAIMS.md`](proof2/CLAIMS.md). It keeps the ten
 tests and adds one, K11. The change is [`proof2/recall.mjs`](proof2/recall.mjs). Where a run was made in a way the
-sealed page did not say, [`proof2/run-notes.json`](proof2/run-notes.json) says so, with its evidence.
+sealed page did not say, [`proof2/run-notes.json`](proof2/run-notes.json) says so, with its evidence. Whether a pass
+leans on one run is a reader's check, never a verdict: [`proof2/without.mjs`](proof2/without.mjs) counts each test again
+with one run taken out, by the judge's own rules.
 
     node proof2/check.mjs
+
 What the trial does not show is listed in `proof/CLAIMS.md` and on the page.
 
 `proof/proof.test.mjs`, `proof/files.test.mjs` and `test/page.test.mjs` run on every push. So does witness v0.7 on
@@ -62,3 +65,5 @@ Why it replaced the old eval: the October eval (`rsi_nightly.py`) ran once per m
 Built by Kar · MIT · Simon Gant · supplied by [AI Native Solutions](https://www.ai-nativesolutions.com)
 
 Powered by the Konomi architecture, created by Thomas Frumkin.
+
+Draws on Distributed Synthetic Intelligence (DSI): Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC — "NEXUS — Distributed Synthetic Intelligence: Architecture, Ethics, and the GEP-Native Mind," 2026.

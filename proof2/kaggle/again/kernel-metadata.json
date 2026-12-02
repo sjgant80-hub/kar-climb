@@ -1,0 +1,15 @@
+{
+  "id": "simongant/rsi-round2-again",
+  "title": "rsi-round2-again",
+  "code_file": "rsi_round2_again.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}

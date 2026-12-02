@@ -12,6 +12,7 @@ import { read, verdicts, practice, seeds, CLAIMS, BARS, NEED } from './judge.mjs
 import { summary, trace, sameReplies } from '../proof/tell.mjs';
 import { SIZES, kinds } from './trial.mjs';
 import { check, random } from './seal-rules.mjs';
+import { leans } from './without.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const json = (p) => JSON.parse(readFileSync(p, 'utf8'));
@@ -29,13 +30,20 @@ export function state(root = join(HERE, '..')) {
   // what happened on the laptop while a run was being made, when something did (written by hand, with its evidence)
   const noted = existsSync(join(P, 'run-notes.json')) ? json(join(P, 'run-notes.json')) : {};
   const notes = Object.fromEntries(runs.filter((r) => noted[r.seed] && typeof noted[r.seed].said === 'string').map((r) => [r.seed, noted[r.seed].said]));
+  // the same, for a run asked again (never counted): where and how it was asked, when that needs saying
+  const againNoted = existsSync(join(P, 'again-notes.json')) ? json(join(P, 'again-notes.json')) : {};
+  const againNotes = Object.fromEntries(again.filter((a) => againNoted[a.seed] && typeof againNoted[a.seed].said === 'string').map((a) => [a.seed, againNoted[a.seed].said]));
+  const ruled = verdicts(runs, seal ? { sha256: seal.sha256, random: rnd, bodies: seal.bodies } : null), sealSeeds = seal ? seeds(seal.sha256, rnd) : [];
   return { v: 'kar-climb-rsi-state/round2', round: 2, bars: BARS, need: NEED, claims: CLAIMS, sizes: SIZES, kinds: kinds(),
     bodies: { small: bodies.small, big: bodies.big, digests: bodies.digests },
     seal: seal ? { sha256: seal.sha256, sealed: seal.sealed, beacon: seal.beacon, random: rnd, seeds: seeds(seal.sha256, rnd), bodies: seal.bodies, holds: sealWrong.length === 0, wrong: sealWrong,
       pushed: pushed ? { commit: pushed.commit, created: pushed.created, url: pushed.url } : null } : null,
     earlierSeals: earlier.map((s) => ({ sha256: s.sha256, sealed: s.sealed, replaced: s.replaced, why: s.why })),
-    verdicts: verdicts(runs, seal ? { sha256: seal.sha256, random: rnd, bodies: seal.bodies } : null), runs: runs.map(summary), unread: runs.filter((r) => read(r) === null).length, trace: traced === undefined ? null : traced,
-    notes,
+    verdicts: ruled, runs: runs.map(summary), unread: runs.filter((r) => read(r) === null).length, trace: traced === undefined ? null : traced,
+    notes, againNotes,
+    // a reader's check, never a verdict (without.mjs): once all three runs are ruled on, the tests that pass but would
+    // not meet their bar with one run taken out, run by run
+    leans: ruled.every((v) => v.pass !== null) ? leans(runs.map(read), sealSeeds) : {},
     practice: { runs: prac.map(summary), verdicts: practice(prac) },
     again: again.map((a) => ({ seed: a.seed, summary: summary(a), sameReplies: runs.some((r) => r.seed === a.seed) ? sameReplies(runs.find((r) => r.seed === a.seed), a) : null })) };
 }
