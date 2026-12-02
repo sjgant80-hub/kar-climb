@@ -28,6 +28,15 @@ Run it again with the models (Ollama, and about 7 GB of free memory; the three m
     node proof/run.mjs --again <seed>
 
 The weights of the models never change in this trial. What changes is the memory, and only the estate writes it.
+
+### Round 2 (`proof2/`)
+
+Round 1 stays exactly as it is. Round 2 tries its two failed tests (K3 and K9) again with one change to what a model
+is shown, written down and sealed before any round-2 run: [`proof2/CLAIMS.md`](proof2/CLAIMS.md). It keeps the ten
+tests and adds one, K11. The change is [`proof2/recall.mjs`](proof2/recall.mjs). Where a run was made in a way the
+sealed page did not say, [`proof2/run-notes.json`](proof2/run-notes.json) says so, with its evidence.
+
+    node proof2/check.mjs
 What the trial does not show is listed in `proof/CLAIMS.md` and on the page.
 
 `proof/proof.test.mjs`, `proof/files.test.mjs` and `test/page.test.mjs` run on every push. So does witness v0.7 on

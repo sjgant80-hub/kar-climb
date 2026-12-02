@@ -8,12 +8,14 @@ import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { page, stateNow, KERNELS, BAKED, body } from '../scripts/make-page.mjs';
+import { page, stateNow, stateNow2, KERNELS, BAKED, body, rewrite } from '../scripts/make-page.mjs';
 import STANDARD from '../vendor/house/standard.mjs';
 import { createHash as browserHash } from '../page/sha256.mjs';
 import { now, BEACON, AHEAD, roundAt, roundDue } from '../proof/seal-rules.mjs';
+import { now as now2 } from '../proof2/seal-rules.mjs';
 import { seeds } from '../proof/judge.mjs';
 import { run } from '../proof/trial.mjs';
+import { run as run2 } from '../proof2/trial.mjs';
 import { estate, LEARNS, FLAT } from '../proof/made-up.mjs';
 
 const root = new URL('..', import.meta.url), ROOT = fileURLToPath(root).replace(/[\\/]$/, '');
@@ -25,12 +27,24 @@ const shown = (h) => h.slice(h.indexOf('<body>'), h.indexOf('<script type="modul
 
 test('index.html is exactly the build of page/ and the kernels, baked from the records on file', async () => {
   assert.equal(read('data/state.json'), stateNow(ROOT), 'run node scripts/make-page.mjs');
+  assert.equal(read('data/state2.json'), stateNow2(ROOT), 'run node scripts/make-page.mjs');
   assert.equal(html, await page(ROOT), 'run node scripts/make-page.mjs');
 });
 
 test('every kernel is inlined byte for byte', () => {
   for (const [ns, file] of KERNELS) assert.ok(html.includes(`const ${ns} = (() => {\n${body(read(file), file).code}\n`), `${file} is not inlined as built`);
   assert.ok(!/from 'node:/.test(html.slice(html.indexOf('<script type="module">'))), 'nothing in the page asks for a part of Node');
+});
+
+test('an import reads the kernel at its own path, even when two kernels share a file name', () => {
+  assert.equal(rewrite("import J, { read, seeds } from '../proof/judge.mjs';", 'proof2/judge.mjs'), 'const J = JUDGE; const { read, seeds } = JUDGE;');
+  assert.equal(rewrite("import { verdicts } from '../proof2/judge.mjs';", 'page/x.mjs'), 'const { verdicts } = JUDGE2;');
+  assert.equal(rewrite("import { verdicts } from './judge.mjs';", 'proof/check.mjs'), 'const { verdicts } = JUDGE;');
+  assert.equal(rewrite("import { a as b } from './trial.mjs';", 'proof/x.mjs'), 'const { a: b } = TRIAL;');
+  assert.equal(rewrite('const x = 1;', 'proof/x.mjs'), null);
+  const j2 = body(read('proof2/judge.mjs'), 'proof2/judge.mjs');
+  assert.deepEqual(j2.names, ['K11', 'CLAIMS', 'rule', 'verdicts', 'practice']);
+  assert.ok(!/^export\b|^\{ read/m.test(j2.code), 'a line that only passes names on is dropped, and nothing is left exported');
 });
 
 test('the browser\'s SHA-256 is the real one', () => {
@@ -59,13 +73,20 @@ test('the page as it stands says no more than the records on file', () => {
   for (const v of s.verdicts) assert.ok(text.includes(v.name) && text.includes(v.result), `${v.id} is on the page with its result`);
   if (s.verdicts.some((v) => v.pass === false)) assert.ok(text.includes('fail · kept'), 'a failed test is shown as failed');
   assert.ok(!/\bkar-(ask|mind)\b|si-didy/i.test(text), 'no private name is on the page');
+  // round 2: every test with its result, each run with its note, and nothing ruled on before all three runs are in
+  const s2 = JSON.parse(read('data/state2.json'));
+  assert.equal(s2.verdicts.length, 11);
+  if (s2.seal) for (const v of s2.verdicts) assert.ok(text.includes(v.name) && text.includes(v.result), `round 2's ${v.id} is on the page with its result`);
+  for (const [seed, note] of Object.entries(s2.notes)) assert.ok(text.includes(`Run ${seed} `) && text.includes(note), `round 2's note on run ${seed} is beside it`);
+  if (s2.verdicts.every((v) => v.pass === null)) assert.ok(!text.includes('of the eleven tests passed'), 'round 2 claims nothing until it is ruled on');
 });
 
 // a scratch copy of the build, sealed, with a made-up random number and three made-up runs of the seeds those two give
 const SEALED_AT = '2026-01-03T10:00:00.000Z', RANDOM = 'c0ffee'.repeat(10) + 'beef';
 async function rehearse(skill, change = () => {}, { withRandom = true, withRuns = true, pushedAt = '2026-01-03T10:04:30Z', noteOn = null } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'rsi-page-'));
-  for (const d of ['proof', 'page', 'vendor/house']) cpSync(join(ROOT, d), join(dir, d), { recursive: true, filter: (src) => !/[\\/](\.kept|runs|practice|again)([\\/]|$)/.test(src) && !/SEAL\.json$|BEACON\.json$|seal-pushed\.json$|earlier-seals\.json$/.test(src) });
+  // round 2's files come too (the page inlines its judge), without its seal or runs: in this copy round 2 is not sealed
+  for (const d of ['proof', 'proof2', 'page', 'vendor/house']) cpSync(join(ROOT, d), join(dir, d), { recursive: true, filter: (src) => !/[\\/](\.kept|runs|practice|again)([\\/]|$)/.test(src) && !/SEAL\.json$|BEACON\.json$|seal-pushed\.json$|earlier-seals\.json$/.test(src) });
   writeFileSync(join(dir, 'ledger.jsonl'), '{"night":"20260101","kept":null,"why":"made up"}\n{"night":"20260102","kept":{"who":"x"},"why":"made up"}\n');
   const seal = now(dir), b = JSON.parse(readFileSync(join(dir, 'proof/bodies.json'), 'utf8')), name = { [b.small[0]]: 's0', [b.small[1]]: 's1', [b.big]: 'big' };
   const round = roundAt(Date.parse(SEALED_AT)) + AHEAD;
@@ -145,6 +166,64 @@ test('a record that was changed after the run shows on the page as a broken test
     const text = shown(r.html);
     assert.deepEqual(Object.keys(r.state.notes), [String(r.state.seal.seeds[1])]);
     assert.ok(text.includes('A note on this run. Something made up happened on the laptop during this run.') && text.includes('One run was disturbed while being made, so read the times as rough.') && !text.includes('A note on a run that is not on file.'));
+  } finally { rmSync(r.dir, { recursive: true, force: true }); }
+});
+
+// a scratch copy with ROUND 2 sealed (round 1 left unsealed in it), a made-up random number, and made-up round-2 runs
+async function rehearse2(skill, { runs = 3, noteOn = null } = {}) {
+  const dir = mkdtempSync(join(tmpdir(), 'rsi-page2-'));
+  for (const d of ['proof', 'proof2', 'page', 'vendor/house']) cpSync(join(ROOT, d), join(dir, d), { recursive: true, filter: (src) => !/[\\/](\.kept|runs|practice|again)([\\/]|$)/.test(src) && !/SEAL\.json$|BEACON\.json$|seal-pushed\.json$|earlier-seals\.json$|run-notes\.json$/.test(src) });
+  const seal = now2(dir), b = JSON.parse(readFileSync(join(dir, 'proof/bodies.json'), 'utf8')), name = { [b.small[0]]: 's0', [b.small[1]]: 's1', [b.big]: 'big' };
+  const round = roundAt(Date.parse(SEALED_AT)) + AHEAD;
+  writeFileSync(join(dir, 'proof2/SEAL.json'), JSON.stringify({ ...seal, sealed: SEALED_AT, beacon: { name: BEACON.name, chain: BEACON.chain, round, due: roundDue(round), url: `${BEACON.api}/${BEACON.chain}/public/${round}` } }));
+  writeFileSync(join(dir, 'proof2/BEACON.json'), JSON.stringify({ round, randomness: RANDOM }));
+  mkdirSync(join(dir, 'proof2/runs'), { recursive: true });
+  const all = seeds(seal.sha256, RANDOM);
+  for (const seed of all.slice(0, runs)) {
+    const stub = estate(seed, { skill }), rec = await run2((model, sys, q) => stub(name[model], sys, q), seed, { small: b.small, big: b.big });
+    writeFileSync(join(dir, 'proof2/runs', seed + '.json'), JSON.stringify(rec));
+  }
+  if (noteOn !== null) writeFileSync(join(dir, 'proof2/run-notes.json'), JSON.stringify({ note: 'made up', [all[noteOn]]: { said: 'This made-up run was made on another machine.', evidence: 'made up' } }));
+  mkdirSync(join(dir, 'data'), { recursive: true });
+  writeFileSync(join(dir, 'data/state.json'), stateNow(dir));
+  writeFileSync(join(dir, 'data/state2.json'), stateNow2(dir));
+  return { dir, html: await page(dir), state2: JSON.parse(stateNow2(dir)) };
+}
+
+test('round 2, with made-up runs: the page says what its eleven tests found, shows its reds, and notes a run made elsewhere', async () => {
+  const r = await rehearse2(FLAT, { noteOn: 2 });
+  try {
+    const text = shown(r.html), s = r.state2, V = s.verdicts, of = (id) => V.find((v) => v.id === id);
+    assert.equal(s.seal.holds, true, s.seal.wrong.join('; '));
+    assert.equal(V.length, 11); assert.ok(V.every((v) => v.pass !== null), 'all eleven are ruled on');
+    const pass = V.filter((v) => v.pass).length, fail = V.filter((v) => v.pass === false).map((v) => v.id);
+    assert.ok(fail.length > 0, 'an estate that does not learn fails some of round 2\'s tests');
+    assert.ok(text.includes(`3 sealed runs. Nobody picked the questions. ${pass} of the eleven tests passed, and ${fail.length} failed. Failed, and kept here in red: `));
+    for (const v of V) assert.ok(text.includes(v.name) && text.includes(v.result), `${v.id} is on the page with its result`);
+    assert.ok(text.includes(`K3, red in round 1, ${of('K3').pass ? 'passed' : 'failed again'}: ${of('K3').result}.`));
+    assert.ok(text.includes(`K11, the test the change is aimed at, ${of('K11').pass ? 'passed' : 'failed'}: ${of('K11').result}.`));
+    assert.ok(text.includes(`Round 2: ${pass} of 11 passed. K3 ${of('K3').pass ? 'passed' : 'failed again'}; K11 ${of('K11').pass ? 'passed' : 'failed'}.`), 'the top of the page says it too');
+    assert.ok(seen(r.html).includes(`<span class="fail">Failed, and kept here in red: `), 'the reds are named in red before any click');
+    assert.equal((seen(r.html).match(/class="srow red"/g) || []).length, fail.length, 'each failed round-2 test is a red row (round 1 is not sealed in this copy)');
+    for (const seed of s.seal.seeds) assert.ok(seen(r.html).includes(`href="proof2/runs/${seed}.json"`), 'each round-2 run links its replies');
+    assert.ok(seen(r.html).includes('href="proof2/SEAL.json"') && seen(r.html).includes('href="proof2/BEACON.json"'), 'round 2\'s own seal and random number are linked');
+    assert.ok(text.includes('Round 2: Sealed on 2026-01-03 at 10:00 UTC'));
+    assert.deepEqual(Object.keys(s.notes), [String(s.seal.seeds[2])]);
+    assert.ok(text.includes('A note on this run. This made-up run was made on another machine.'), 'the note is beside its run');
+    const gate = STANDARD.check(r.html);
+    assert.equal(gate.pass, true, gate.rules.filter((x) => !x.pass).map((x) => `${x.id} ${x.name}: ${x.why}`).join(' | '));
+  } finally { rmSync(r.dir, { recursive: true, force: true }); }
+});
+
+test('round 2 with one of its three runs on file: it says so, and rules on nothing', async () => {
+  const r = await rehearse2(LEARNS, { runs: 1 });
+  try {
+    const text = shown(r.html), s = r.state2;
+    assert.ok(s.verdicts.every((v) => v.pass === null));
+    assert.ok(text.includes('Round 2 is sealed and running. 1 of its 3 runs is on file. Nothing is ruled on until all of them are.'));
+    assert.ok(text.includes('Round 2 is running: 1 of 3 runs on file.'));
+    assert.ok(!text.includes('of the eleven tests passed') && !text.includes('failed again') && seen(r.html).includes('running now'));
+    assert.ok(seen(r.html).includes(`href="proof2/runs/${s.seal.seeds[0]}.json"`));
   } finally { rmSync(r.dir, { recursive: true, force: true }); }
 });
 

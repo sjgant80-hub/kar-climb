@@ -4,12 +4,15 @@
 //   2 bake()    run that same page script here, over a stand-in for the page, and write what it renders (every number,
 //               receipt and row from the records) into the HTML. So the page reads the same with scripts off,
 //               and nothing ships as a bare placeholder: a value no run has measured says so.
-// Before either, it writes data/state.json: what proof/check.mjs works out from the records on file, with no model.
+// Before either, it writes data/state.json and data/state2.json: what proof/check.mjs (round 1) and proof2/check.mjs
+// (round 2) work out from the records on file, with no model.
 // In the browser the script renders again from the same data. test/page.test.mjs checks index.html is this build exactly.
 //   node scripts/make-page.mjs
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { state } from '../proof/check.mjs';
+import { state as state2 } from '../proof2/check.mjs';
 
 // [namespace, file] in dependency order; each module may import only from the ones above it
 export const KERNELS = [
@@ -19,16 +22,20 @@ export const KERNELS = [
   ['SHA', 'page/sha256.mjs'], ['KERNEL', 'proof/vendor/reach/kernel.mjs'], ['TASKS', 'proof/vendor/reach/tasks.mjs'], ['CHAMBERS', 'proof/vendor/reach/chambers.mjs'], ['KEEP', 'proof/vendor/climb/keep.mjs'],
   // the trial's own rules, its judge, and what it tells a reader
   ['TRIAL', 'proof/trial.mjs'], ['JUDGE', 'proof/judge.mjs'], ['TELL', 'proof/tell.mjs'],
+  // round 2's judge: round 1's ten claims, and K11
+  ['JUDGE2', 'proof2/judge.mjs'],
 ];
 // in the browser there is no node:crypto: the tool rail's one import of it reads the SHA scope instead
 const ALIAS = { 'node:crypto': 'SHA' };
 // what bake() writes into the page: these ids, and every data-bind
-export const BAKED = ['facet', 'receipts', 'claimStack', 'bars', 'subLine', 'provedLine', 'readLine', 'readMore', 'sealLine', 'sealLink', 'runStack', 'trace', 'practiceLine', 'againLine', 'forWhom', 'runAgain'];
+export const BAKED = ['facet', 'receipts', 'claimStack', 'bars', 'subLine', 'provedLine', 'provedLine2', 'readLine', 'readMore', 'sealLine', 'sealLink', 'runStack', 'trace', 'practiceLine', 'againLine', 'forWhom', 'runAgain',
+  'r2Line', 'r2Read', 'claimStack2', 'runStack2', 'sealLine2', 'sealLink2', 'practiceLine2'];
 const LF = (s) => s.split('\r\n').join('\n');
+// nsOf(spec, from) → the scope an import reads: the kernel at that exact path, else the one file of that name
 const nsOf = (spec, from) => {
   if (ALIAS[spec]) return ALIAS[spec];
-  const name = spec.split('/').pop();
-  const hit = KERNELS.find(([, f]) => f.split('/').pop() === name);
+  const path = posix.normalize(posix.join(posix.dirname(from), spec)), name = spec.split('/').pop();
+  const hit = KERNELS.find(([, f]) => f === path) || KERNELS.find(([, f]) => f.split('/').pop() === name);
   if (!hit) throw new Error(`${from}: cannot inline the import of ${spec}`);
   return hit[0];
 };
@@ -39,12 +46,16 @@ export function rewrite(line, from) {
   m = line.match(/^import\s+(\w+)\s+from\s+'([^']+)';\s*$/);
   // a kernel imported under its own scope name needs no line: the scope above is already in reach under that name
   if (m) return m[1] === nsOf(m[2], from) ? `// ${m[1]}: the scope above, under the same name` : `const ${m[1]} = ${nsOf(m[2], from)};`;
+  // a default and named imports on one line: both read the same scope
+  m = line.match(/^import\s+(\w+)\s*,\s*\{([^}]*)\}\s+from\s+'([^']+)';\s*$/);
+  if (m) return `const ${m[1]} = ${nsOf(m[3], from)}; ${rewrite(`import {${m[2]}} from '${m[3]}';`, from)}`;
   return null;
 }
-// body(src, file) → the module as page code, and the names it exports
+// body(src, file) → the module as page code, and the names it exports. A line that only passes on another module's
+// names (export { a, b };) is dropped: those names are read from that module's own scope.
 export function body(src, file) {
   const names = [...LF(src).matchAll(/^export (?:async )?(?:function|const|let|class) (\w+)/gm)].map((m) => m[1]);
-  const code = LF(src).split('\n').filter((l) => !l.startsWith('export default ')).map((l) => rewrite(l, file) ?? l).join('\n').replace(/^export /gm, '').trim();
+  const code = LF(src).split('\n').filter((l) => !l.startsWith('export default ') && !/^export\s*\{[^}]*\}\s*;?\s*$/.test(l)).map((l) => rewrite(l, file) ?? l).join('\n').replace(/^export /gm, '').trim();
   return { code, names };
 }
 export function build(root = '.') {
@@ -102,13 +113,15 @@ export async function bake(html, root = '.') {
   for (const [key, e] of binds) if (e._html !== null) put('data-bind', key, e._html);
   return out;
 }
-/** stateNow(root) → data/state.json as it should read now. */
+/** stateNow(root) → data/state.json as it should read now. stateNow2(root) → data/state2.json, round 2's. */
 export const stateNow = (root = '.') => JSON.stringify(state(root), null, 1) + '\n';
+export const stateNow2 = (root = '.') => JSON.stringify(state2(root), null, 1) + '\n';
 export async function page(root = '.') { return bake(build(root), root); }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   mkdirSync('data', { recursive: true });
   writeFileSync('data/state.json', stateNow());
+  writeFileSync('data/state2.json', stateNow2());
   writeFileSync('index.html', await page());
-  console.log('data/state.json written · index.html built and baked');
+  console.log('data/state.json and data/state2.json written · index.html built and baked');
 }

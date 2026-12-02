@@ -1,0 +1,930 @@
+{
+ "v": "kar-climb-rsi-state/round2",
+ "round": 2,
+ "bars": {
+  "alpha": 0.03125,
+  "gap": 10,
+  "wrongLines": 2,
+  "sameWay": 2
+ },
+ "need": {
+  "runs": 3
+ },
+ "claims": [
+  {
+   "id": "K1",
+   "name": "It teaches itself from nothing",
+   "bar": "on the exam, the smallest model with the memory two small models wrote alone is right on at least 10 more in a hundred than with no memory, and luck would do that at most 1 time in 32"
+  },
+  {
+   "id": "K2",
+   "name": "Its own notes help it write more",
+   "bar": "two small models alone, writing down what they agree on as they go, agree on a right call more often than the same two on the same questions writing nothing, and luck would do that at most 1 time in 32"
+  },
+  {
+   "id": "K3",
+   "name": "A head start helps it learn new things",
+   "bar": "on the new kinds, the two small models with the estate's earlier memory agree on a right call more often than the same two starting from nothing, and luck would do that at most 1 time in 32"
+  },
+  {
+   "id": "K4",
+   "name": "It keeps improving after the big model leaves",
+   "bar": "on exam questions of the new kinds, the estate's memory beats its frozen twin, which stopped learning when the big model left, and luck would do that at most 1 time in 32"
+  },
+  {
+   "id": "K5",
+   "name": "What it writes down makes it better at the job",
+   "bar": "on the exam, the smallest model with the estate's own memory is right on at least 10 more in a hundred than with no memory, and luck would do that at most 1 time in 32"
+  },
+  {
+   "id": "K6",
+   "name": "It never saw the answers, and stayed clean",
+   "bar": "at most 2 wrong lines in a hundred lines of memory, in the estate's memory and in the lone pair's"
+  },
+  {
+   "id": "K7",
+   "name": "It needs the big model less as it goes",
+   "bar": "in phase 1 the big model fires fewer shots in the second half than in the first"
+  },
+  {
+   "id": "K8",
+   "name": "Small with the estate beats big without",
+   "bar": "on the exam, the smallest model with the estate's memory beats the big model answering from its own weights, and luck would do that at most 1 time in 32"
+  },
+  {
+   "id": "K9",
+   "name": "It happens again",
+   "bar": "K1, K2, K3 and K4 each point the same way in at least 2 of the 3 runs"
+  },
+  {
+   "id": "K10",
+   "name": "Anyone can check it",
+   "bar": "every reply on record, put through the tools and the gate again by code, gives the same record: no mismatch"
+  },
+  {
+   "id": "K11",
+   "name": "The head start no longer hurts",
+   "bar": "on the new kinds in phase 2, the two small models with the estate's earlier memory agree on a right call at least as often as the same two starting from nothing, counted over the three runs"
+  }
+ ],
+ "sizes": {
+  "perOld": 8,
+  "perPhase2": 6,
+  "perExam": 10,
+  "k": 4,
+  "stream": 4000
+ },
+ "kinds": [
+  "add",
+  "days_between",
+  "digit_sum",
+  "is_prime",
+  "larger",
+  "letter_count",
+  "mod",
+  "multiply",
+  "power_last_digit",
+  "weekday"
+ ],
+ "bodies": {
+  "small": [
+   "qwen2.5:0.5b",
+   "llama3.2:1b"
+  ],
+  "big": "qwen2.5:7b",
+  "digests": {
+   "qwen2.5:0.5b": "a8b0c5157701",
+   "llama3.2:1b": "baf6a787fdff",
+   "qwen2.5:7b": "845dbda0ea48"
+  }
+ },
+ "seal": {
+  "sha256": "ef687a4f624a88d7d7601511e0839627e72aad6941332c1c9d13365605fe1ba1",
+  "sealed": "2026-12-02T18:57:47.533Z",
+  "beacon": {
+   "name": "drand, default chain (the League of Entropy)",
+   "chain": "8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce",
+   "round": 6693621,
+   "due": "2026-12-02T19:27:30.000Z",
+   "url": "https://api.drand.sh/8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce/public/6693621"
+  },
+  "random": "abe0999b5769b1f39c016c0f9d9abdd7f44587c56ef88bc0102af37d10357d81",
+  "seeds": [
+   66567800,
+   59911538,
+   84350309
+  ],
+  "bodies": {
+   "small": [
+    "qwen2.5:0.5b",
+    "llama3.2:1b"
+   ],
+   "big": "qwen2.5:7b"
+  },
+  "holds": true,
+  "wrong": [],
+  "pushed": {
+   "commit": "a66152a9405adcb6a41b9cf89fe4e3f74e179660",
+   "created": "2026-12-02T18:58:20Z",
+   "url": "https://github.com/sjgant80-hub/kar-climb/actions/runs/46945826071"
+  }
+ },
+ "earlierSeals": [],
+ "verdicts": [
+  {
+   "id": "K1",
+   "name": "It teaches itself from nothing",
+   "bar": "on the exam, the smallest model with the memory two small models wrote alone is right on at least 10 more in a hundred than with no memory, and luck would do that at most 1 time in 32",
+   "pass": null,
+   "result": "2 of 3 runs are on file"
+  },
+  {
+   "id": "K2",
+   "name": "Its own notes help it write more",
+   "bar": "two small models alone, writing down what they agree on as they go, agree on a right call more often than the same two on the same questions writing nothing, and luck would do that at most 1 time in 32",
+   "pass": null,
+   "result": "2 of 3 runs are on file"
+  },
+  {
+   "id": "K3",
+   "name": "A head start helps it learn new things",
+   "bar": "on the new kinds, the two small models with the estate's earlier memory agree on a right call more often than the same two starting from nothing, and luck would do that at most 1 time in 32",
+   "pass": null,
+   "result": "2 of 3 runs are on file"
+  },
+  {
+   "id": "K4",
+   "name": "It keeps improving after the big model leaves",
+   "bar": "on exam questions of the new kinds, the estate's memory beats its frozen twin, which stopped learning when the big model left, and luck would do that at most 1 time in 32",
+   "pass": null,
+   "result": "2 of 3 runs are on file"
+  },
+  {
+   "id": "K5",
+   "name": "What it writes down makes it better at the job",
+   "bar": "on the exam, the smallest model with the estate's own memory is right on at least 10 more in a hundred than with no memory, and luck would do that at most 1 time in 32",
+   "pass": null,
+   "result": "2 of 3 runs are on file"
+  },
+  {
+   "id": "K6",
+   "name": "It never saw the answers, and stayed clean",
+   "bar": "at most 2 wrong lines in a hundred lines of memory, in the estate's memory and in the lone pair's",
+   "pass": null,
+   "result": "2 of 3 runs are on file"
+  },
+  {
+   "id": "K7",
+   "name": "It needs the big model less as it goes",
+   "bar": "in phase 1 the big model fires fewer shots in the second half than in the first",
+   "pass": null,
+   "result": "2 of 3 runs are on file"
+  },
+  {
+   "id": "K8",
+   "name": "Small with the estate beats big without",
+   "bar": "on the exam, the smallest model with the estate's memory beats the big model answering from its own weights, and luck would do that at most 1 time in 32",
+   "pass": null,
+   "result": "2 of 3 runs are on file"
+  },
+  {
+   "id": "K9",
+   "name": "It happens again",
+   "bar": "K1, K2, K3 and K4 each point the same way in at least 2 of the 3 runs",
+   "pass": null,
+   "result": "2 of 3 runs are on file"
+  },
+  {
+   "id": "K10",
+   "name": "Anyone can check it",
+   "bar": "every reply on record, put through the tools and the gate again by code, gives the same record: no mismatch",
+   "pass": null,
+   "result": "2 of 3 runs are on file"
+  },
+  {
+   "id": "K11",
+   "name": "The head start no longer hurts",
+   "bar": "on the new kinds in phase 2, the two small models with the estate's earlier memory agree on a right call at least as often as the same two starting from nothing, counted over the three runs",
+   "pass": null,
+   "result": "2 of 3 runs are on file"
+  }
+ ],
+ "runs": [
+  {
+   "seed": 66567800,
+   "old": [
+    "add",
+    "mod",
+    "multiply",
+    "power_last_digit",
+    "weekday"
+   ],
+   "fresh": [
+    "days_between",
+    "digit_sum",
+    "is_prime",
+    "larger",
+    "letter_count"
+   ],
+   "questions": {
+    "phase1": 40,
+    "phase2": 60,
+    "exam": 100
+   },
+   "smallest": "qwen2.5:0.5b",
+   "other": "llama3.2:1b",
+   "big": "qwen2.5:7b",
+   "exam": {
+    "estate": {
+     "all": 80,
+     "fresh": 30,
+     "old": 50
+    },
+    "frozenTwin": {
+     "all": 85,
+     "fresh": 35,
+     "old": 50
+    },
+    "noMemory": {
+     "all": 29,
+     "fresh": 9,
+     "old": 20
+    },
+    "lonePair": {
+     "all": 60,
+     "fresh": 20,
+     "old": 40
+    },
+    "bigRaw": {
+     "all": 55,
+     "fresh": 27,
+     "old": 28
+    }
+   },
+   "examOther": {
+    "estate": {
+     "all": 98,
+     "fresh": 48,
+     "old": 50
+    },
+    "frozenTwin": {
+     "all": 99,
+     "fresh": 49,
+     "old": 50
+    },
+    "noMemory": {
+     "all": 63,
+     "fresh": 25,
+     "old": 38
+    },
+    "lonePair": {
+     "all": 98,
+     "fresh": 48,
+     "old": 50
+    }
+   },
+   "phase1": {
+    "right": 39,
+    "wrong": 0,
+    "bigFirst": 3,
+    "bigSecond": 0
+   },
+   "phase2": {
+    "headStart": {
+     "all": 48,
+     "fresh": 18,
+     "old": 30
+    },
+    "fromNothing": {
+     "all": 32,
+     "fresh": 12,
+     "old": 20
+    },
+    "writingNothing": {
+     "all": 14,
+     "fresh": 4,
+     "old": 10
+    },
+    "wrong": {
+     "headStart": 0,
+     "fromNothing": 0,
+     "writingNothing": 0
+    }
+   },
+   "lines": {
+    "A": 87,
+    "B": 39,
+    "D": 32
+   },
+   "wrongLines": {
+    "A": 0,
+    "D": 0
+   },
+   "mismatches": 0,
+   "meta": {
+    "mode": "sealed",
+    "made": "2026-12-02T20:38:24.624Z",
+    "ollama": "0.40.17",
+    "digests": {
+     "qwen2.5:0.5b": "a8b0c5157701",
+     "llama3.2:1b": "baf6a787fdff",
+     "qwen2.5:7b": "845dbda0ea48"
+    },
+    "sameFiles": true,
+    "options": {
+     "temperature": 0,
+     "seed": 7,
+     "num_predict": 60
+    },
+    "replies": 1343,
+    "askedThisSitting": 1181,
+    "modelSeconds": 4179,
+    "wallSeconds": 4191,
+    "byModel": {
+     "qwen2.5:0.5b": {
+      "asked": 539,
+      "seconds": 1233
+     },
+     "llama3.2:1b": {
+      "asked": 539,
+      "seconds": 2197
+     },
+     "qwen2.5:7b": {
+      "asked": 103,
+      "seconds": 749
+     }
+    }
+   }
+  },
+  {
+   "seed": 84350309,
+   "old": [
+    "larger",
+    "mod",
+    "multiply",
+    "power_last_digit",
+    "weekday"
+   ],
+   "fresh": [
+    "add",
+    "days_between",
+    "digit_sum",
+    "is_prime",
+    "letter_count"
+   ],
+   "questions": {
+    "phase1": 40,
+    "phase2": 60,
+    "exam": 100
+   },
+   "smallest": "qwen2.5:0.5b",
+   "other": "llama3.2:1b",
+   "big": "qwen2.5:7b",
+   "exam": {
+    "estate": {
+     "all": 90,
+     "fresh": 40,
+     "old": 50
+    },
+    "frozenTwin": {
+     "all": 85,
+     "fresh": 35,
+     "old": 50
+    },
+    "noMemory": {
+     "all": 32,
+     "fresh": 22,
+     "old": 10
+    },
+    "lonePair": {
+     "all": 70,
+     "fresh": 40,
+     "old": 30
+    },
+    "bigRaw": {
+     "all": 50,
+     "fresh": 22,
+     "old": 28
+    }
+   },
+   "examOther": {
+    "estate": {
+     "all": 99,
+     "fresh": 49,
+     "old": 50
+    },
+    "frozenTwin": {
+     "all": 99,
+     "fresh": 49,
+     "old": 50
+    },
+    "noMemory": {
+     "all": 70,
+     "fresh": 40,
+     "old": 30
+    },
+    "lonePair": {
+     "all": 100,
+     "fresh": 50,
+     "old": 50
+    }
+   },
+   "phase1": {
+    "right": 40,
+    "wrong": 0,
+    "bigFirst": 2,
+    "bigSecond": 0
+   },
+   "phase2": {
+    "headStart": {
+     "all": 54,
+     "fresh": 24,
+     "old": 30
+    },
+    "fromNothing": {
+     "all": 42,
+     "fresh": 24,
+     "old": 18
+    },
+    "writingNothing": {
+     "all": 18,
+     "fresh": 12,
+     "old": 6
+    },
+    "wrong": {
+     "headStart": 0,
+     "fromNothing": 0,
+     "writingNothing": 0
+    }
+   },
+   "lines": {
+    "A": 94,
+    "B": 40,
+    "D": 42
+   },
+   "wrongLines": {
+    "A": 0,
+    "D": 0
+   },
+   "mismatches": 0,
+   "meta": {
+    "mode": "sealed",
+    "made": "2026-12-02T21:18:53.837Z",
+    "ollama": "0.40.17",
+    "digests": {
+     "qwen2.5:0.5b": "a8b0c5157701",
+     "llama3.2:1b": "baf6a787fdff",
+     "qwen2.5:7b": "845dbda0ea48"
+    },
+    "sameFiles": true,
+    "options": {
+     "temperature": 0,
+     "seed": 7,
+     "num_predict": 60
+    },
+    "replies": 1342,
+    "askedThisSitting": 1148,
+    "modelSeconds": 347,
+    "wallSeconds": 350,
+    "byModel": {
+     "qwen2.5:0.5b": {
+      "asked": 523,
+      "seconds": 200
+     },
+     "llama3.2:1b": {
+      "asked": 523,
+      "seconds": 108
+     },
+     "qwen2.5:7b": {
+      "asked": 102,
+      "seconds": 39
+     }
+    }
+   }
+  }
+ ],
+ "unread": 0,
+ "trace": {
+  "seed": 66567800,
+  "kind": "days_between",
+  "learnt": {
+   "q": "How many whole days are there from 2026-03-28 to 2026-11-20, not counting the last day? Give the number only.",
+   "fired": [
+    {
+     "chamber": "qwen2.5:0.5b",
+     "reply": "TOOL: days_between(2026-03-28, 2026-11-20)"
+    },
+    {
+     "chamber": "llama3.2:1b",
+     "reply": "TOOL: days_between(2026-03-28, 2026-11-20)"
+    }
+   ],
+   "line": "TOOL: days_between(2026-03-28, 2026-11-20)",
+   "toolSaid": "237"
+  },
+  "exam": {
+   "q": "How many whole days are there from 2026-06-21 to 2026-07-24, not counting the last day? Give the number only.",
+   "body": "qwen2.5:0.5b",
+   "shown": [
+    {
+     "q": "How many whole days are there from 2026-03-28 to 2026-11-20, not counting the last day? Give the number only.",
+     "call": "TOOL: days_between(2026-03-28, 2026-11-20)"
+    },
+    {
+     "q": "How many whole days are there from 2026-08-07 to 2027-08-25, not counting the last day? Give the number only.",
+     "call": "TOOL: days_between(2026-08-07, 2027-08-25)"
+    },
+    {
+     "q": "How many whole days are there from 2026-01-06 to 2026-02-01, not counting the last day? Give the number only.",
+     "call": "TOOL: days_between(2026-01-06, 2026-02-01)"
+    },
+    {
+     "q": "How many whole days are there from 2026-09-22 to 2027-09-12, not counting the last day? Give the number only.",
+     "call": "TOOL: days_between(2026-09-22, 2027-09-12)"
+    }
+   ],
+   "withMemory": "TOOL: days_between(2026-06-21, 2026-07-24)",
+   "toolSaid": "33",
+   "noMemory": "days_between(2026-06-21, 2026-07-24)"
+  }
+ },
+ "notes": {
+  "84350309": "This run was not made on the laptop, which round 2's sealed page says the runs use. It was made on Kaggle's free GPU (a Tesla T4), from the public repository at the commit that holds round 2's seal and its random number, with the same Ollama (0.40.17) and the same three model files: the runner checked each file's hash against the seal before asking anything. It was moved because a run takes about 70 minutes on the laptop, which was needed at 23:00 UTC. The move was decided after run 1's result was known and before any of this run was asked. On other hardware a model can word a reply differently, so this run may not be word for word what the laptop would have given. Every test compares the arms within one run, on one machine, so the move favoured no arm."
+ },
+ "practice": {
+  "runs": [
+   {
+    "seed": 202,
+    "old": [
+     "add",
+     "digit_sum",
+     "letter_count",
+     "power_last_digit",
+     "weekday"
+    ],
+    "fresh": [
+     "days_between",
+     "is_prime",
+     "larger",
+     "mod",
+     "multiply"
+    ],
+    "questions": {
+     "phase1": 40,
+     "phase2": 60,
+     "exam": 100
+    },
+    "smallest": "qwen2.5:0.5b",
+    "other": "llama3.2:1b",
+    "big": "qwen2.5:7b",
+    "exam": {
+     "estate": {
+      "all": 60,
+      "fresh": 20,
+      "old": 40
+     },
+     "frozenTwin": {
+      "all": 58,
+      "fresh": 18,
+      "old": 40
+     },
+     "noMemory": {
+      "all": 28,
+      "fresh": 18,
+      "old": 10
+     },
+     "lonePair": {
+      "all": 30,
+      "fresh": 20,
+      "old": 10
+     },
+     "bigRaw": {
+      "all": 54,
+      "fresh": 31,
+      "old": 23
+     }
+    },
+    "examOther": {
+     "estate": {
+      "all": 70,
+      "fresh": 30,
+      "old": 40
+     },
+     "frozenTwin": {
+      "all": 69,
+      "fresh": 30,
+      "old": 39
+     },
+     "noMemory": {
+      "all": 62,
+      "fresh": 30,
+      "old": 32
+     },
+     "lonePair": {
+      "all": 62,
+      "fresh": 30,
+      "old": 32
+     }
+    },
+    "phase1": {
+     "right": 31,
+     "wrong": 0,
+     "bigFirst": 7,
+     "bigSecond": 5
+    },
+    "phase2": {
+     "headStart": {
+      "all": 35,
+      "fresh": 11,
+      "old": 24
+     },
+     "fromNothing": {
+      "all": 17,
+      "fresh": 11,
+      "old": 6
+     },
+     "writingNothing": {
+      "all": 17,
+      "fresh": 11,
+      "old": 6
+     },
+     "wrong": {
+      "headStart": 0,
+      "fromNothing": 0,
+      "writingNothing": 0
+     }
+    },
+    "lines": {
+     "A": 66,
+     "B": 31,
+     "D": 17
+    },
+    "wrongLines": {
+     "A": 0,
+     "D": 0
+    },
+    "mismatches": 0,
+    "meta": {
+     "mode": "practice",
+     "made": "2026-12-02T17:59:25.465Z",
+     "ollama": "0.40.17",
+     "digests": {
+      "qwen2.5:0.5b": "a8b0c5157701",
+      "llama3.2:1b": "baf6a787fdff",
+      "qwen2.5:7b": "845dbda0ea48"
+     },
+     "sameFiles": true,
+     "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_predict": 60
+     },
+     "replies": 1352,
+     "askedThisSitting": 744,
+     "modelSeconds": 1732,
+     "wallSeconds": 1736,
+     "byModel": {
+      "qwen2.5:0.5b": {
+       "asked": 316,
+       "seconds": 416
+      },
+      "llama3.2:1b": {
+       "asked": 316,
+       "seconds": 714
+      },
+      "qwen2.5:7b": {
+       "asked": 112,
+       "seconds": 602
+      }
+     }
+    }
+   },
+   {
+    "seed": 203,
+    "old": [
+     "days_between",
+     "digit_sum",
+     "is_prime",
+     "larger",
+     "weekday"
+    ],
+    "fresh": [
+     "add",
+     "letter_count",
+     "mod",
+     "multiply",
+     "power_last_digit"
+    ],
+    "questions": {
+     "phase1": 40,
+     "phase2": 60,
+     "exam": 100
+    },
+    "smallest": "qwen2.5:0.5b",
+    "other": "llama3.2:1b",
+    "big": "qwen2.5:7b",
+    "exam": {
+     "estate": {
+      "all": 81,
+      "fresh": 31,
+      "old": 50
+     },
+     "frozenTwin": {
+      "all": 80,
+      "fresh": 30,
+      "old": 50
+     },
+     "noMemory": {
+      "all": 28,
+      "fresh": 20,
+      "old": 8
+     },
+     "lonePair": {
+      "all": 71,
+      "fresh": 31,
+      "old": 40
+     },
+     "bigRaw": {
+      "all": 52,
+      "fresh": 30,
+      "old": 22
+     }
+    },
+    "examOther": {
+     "estate": {
+      "all": 100,
+      "fresh": 50,
+      "old": 50
+     },
+     "frozenTwin": {
+      "all": 99,
+      "fresh": 49,
+      "old": 50
+     },
+     "noMemory": {
+      "all": 68,
+      "fresh": 45,
+      "old": 23
+     },
+     "lonePair": {
+      "all": 98,
+      "fresh": 48,
+      "old": 50
+     }
+    },
+    "phase1": {
+     "right": 36,
+     "wrong": 0,
+     "bigFirst": 6,
+     "bigSecond": 0
+    },
+    "phase2": {
+     "headStart": {
+      "all": 48,
+      "fresh": 18,
+      "old": 30
+     },
+     "fromNothing": {
+      "all": 39,
+      "fresh": 18,
+      "old": 21
+     },
+     "writingNothing": {
+      "all": 17,
+      "fresh": 12,
+      "old": 5
+     },
+     "wrong": {
+      "headStart": 0,
+      "fromNothing": 0,
+      "writingNothing": 0
+     }
+    },
+    "lines": {
+     "A": 84,
+     "B": 36,
+     "D": 39
+    },
+    "wrongLines": {
+     "A": 0,
+     "D": 0
+    },
+    "mismatches": 0,
+    "meta": {
+     "mode": "practice",
+     "made": "2026-12-02T18:56:41.484Z",
+     "ollama": "0.40.17",
+     "digests": {
+      "qwen2.5:0.5b": "a8b0c5157701",
+      "llama3.2:1b": "baf6a787fdff",
+      "qwen2.5:7b": "845dbda0ea48"
+     },
+     "sameFiles": true,
+     "options": {
+      "temperature": 0,
+      "seed": 7,
+      "num_predict": 60
+     },
+     "replies": 1346,
+     "askedThisSitting": 1144,
+     "modelSeconds": 3234,
+     "wallSeconds": 3245,
+     "byModel": {
+      "qwen2.5:0.5b": {
+       "asked": 519,
+       "seconds": 865
+      },
+      "llama3.2:1b": {
+       "asked": 519,
+       "seconds": 1406
+      },
+      "qwen2.5:7b": {
+       "asked": 106,
+       "seconds": 963
+      }
+     }
+    }
+   }
+  ],
+  "verdicts": [
+   {
+    "id": "K1",
+    "name": "It teaches itself from nothing",
+    "bar": "on the exam, the smallest model with the memory two small models wrote alone is right on at least 10 more in a hundred than with no memory, and luck would do that at most 1 time in 32",
+    "pass": null,
+    "result": "2 of 3 runs are on file"
+   },
+   {
+    "id": "K2",
+    "name": "Its own notes help it write more",
+    "bar": "two small models alone, writing down what they agree on as they go, agree on a right call more often than the same two on the same questions writing nothing, and luck would do that at most 1 time in 32",
+    "pass": null,
+    "result": "2 of 3 runs are on file"
+   },
+   {
+    "id": "K3",
+    "name": "A head start helps it learn new things",
+    "bar": "on the new kinds, the two small models with the estate's earlier memory agree on a right call more often than the same two starting from nothing, and luck would do that at most 1 time in 32",
+    "pass": null,
+    "result": "2 of 3 runs are on file"
+   },
+   {
+    "id": "K4",
+    "name": "It keeps improving after the big model leaves",
+    "bar": "on exam questions of the new kinds, the estate's memory beats its frozen twin, which stopped learning when the big model left, and luck would do that at most 1 time in 32",
+    "pass": null,
+    "result": "2 of 3 runs are on file"
+   },
+   {
+    "id": "K5",
+    "name": "What it writes down makes it better at the job",
+    "bar": "on the exam, the smallest model with the estate's own memory is right on at least 10 more in a hundred than with no memory, and luck would do that at most 1 time in 32",
+    "pass": null,
+    "result": "2 of 3 runs are on file"
+   },
+   {
+    "id": "K6",
+    "name": "It never saw the answers, and stayed clean",
+    "bar": "at most 2 wrong lines in a hundred lines of memory, in the estate's memory and in the lone pair's",
+    "pass": null,
+    "result": "2 of 3 runs are on file"
+   },
+   {
+    "id": "K7",
+    "name": "It needs the big model less as it goes",
+    "bar": "in phase 1 the big model fires fewer shots in the second half than in the first",
+    "pass": null,
+    "result": "2 of 3 runs are on file"
+   },
+   {
+    "id": "K8",
+    "name": "Small with the estate beats big without",
+    "bar": "on the exam, the smallest model with the estate's memory beats the big model answering from its own weights, and luck would do that at most 1 time in 32",
+    "pass": null,
+    "result": "2 of 3 runs are on file"
+   },
+   {
+    "id": "K9",
+    "name": "It happens again",
+    "bar": "K1, K2, K3 and K4 each point the same way in at least 2 of the 3 runs",
+    "pass": null,
+    "result": "2 of 3 runs are on file"
+   },
+   {
+    "id": "K10",
+    "name": "Anyone can check it",
+    "bar": "every reply on record, put through the tools and the gate again by code, gives the same record: no mismatch",
+    "pass": null,
+    "result": "2 of 3 runs are on file"
+   },
+   {
+    "id": "K11",
+    "name": "The head start no longer hurts",
+    "bar": "on the new kinds in phase 2, the two small models with the estate's earlier memory agree on a right call at least as often as the same two starting from nothing, counted over the three runs",
+    "pass": null,
+    "result": "2 of 3 runs are on file"
+   }
+  ]
+ },
+ "again": []
+}

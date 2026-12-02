@@ -20,7 +20,7 @@
     <p class="eyebrow">AI Native Solutions · Kar's climb · The RSI Trial</p>
     <h1>Does it improve itself? <em>Run it again and see.</em></h1>
     <p class="sub" id="subLine">A sealed trial that could fail. The ten tests are written down. No run that counts has been made yet.</p>
-    <div class="cta"><a class="btn primary" href="#glass">Judge it yourself →</a><a class="btn ghost" href="#claims">See the ten tests</a></div>
+    <div class="cta"><a class="btn primary" href="#glass">Judge it yourself →</a><a class="btn ghost" href="#claims">See the ten tests</a><a class="btn ghost" href="#round2">Round 2</a></div>
   </div>
   <p class="facet" id="facet" aria-live="polite">Sealing now.</p>
 </header>
@@ -31,7 +31,7 @@
     <h2 class="claim reveal">Small AI models. No answers given. <b>Do they get better on their own?</b></h2>
     <div class="acts">
       <div class="act reveal"><div class="n">WHAT IT IS</div><p>RSI means recursive self-improvement: getting better by your own work. This is a trial of it. Small AI models pick tools to answer questions. When two agree, the call goes in a shared memory. Nobody tells them what is right.</p></div>
-      <div class="act reveal"><div class="n">WHAT IS PROVED</div><p id="provedLine">Nothing yet. The rules, the judge and the ten tests are built and tested. The runs that count have not been made. A test that fails will stay here, in red.</p></div>
+      <div class="act reveal"><div class="n">WHAT IS PROVED</div><p id="provedLine">Nothing yet. The rules, the judge and the ten tests are built and tested. The runs that count have not been made. A test that fails will stay here, in red.</p><p id="provedLine2">Round 2 is not on file in this copy.</p></div>
       <div class="act reveal"><div class="n">START HERE</div><p>“The estate” means the models, their tools and that memory, all on one laptop. Read the result. Then press “Judge it again” and your browser works out every verdict.</p></div>
     </div>
   </div>
@@ -58,7 +58,37 @@
   </div>
 </section>
 
-<section class="pad" id="claims">
+<section class="pad" id="round2">
+  <div class="wrap">
+    <p class="kline reveal">Round 2</p>
+    <h2 class="claim reveal">One change, sealed first. <b>Did the reds turn?</b></h2>
+    <p class="reveal" id="r2Line">Round 2 is not on file in this copy.</p>
+    <details class="honest reveal"><summary>Why a round 2, and the one change</summary><div class="in">
+      <p><b>Why.</b> In round 1, K3 and K9 failed. On new kinds of question, the pair with the estate's earlier memory did worse than the pair starting from nothing: 53 against 63 of 90.</p>
+      <p><b>What the records showed.</b> A model is shown calls from the memory, picked by shared words, and every question shares words like “what is the”. So a new kind pulled up calls of other kinds. In 11 of the 14 questions lost, a small model copied a wrong tool.</p>
+      <p><b>The one change.</b> A remembered call is shown only when its question is truly alike: at least 70% of the two questions' words shared. When none is, the model is shown calls of other kinds, labelled as such, one per tool.</p>
+      <p><b>Set before any model was asked.</b> The 70% came from the question maker alone. The questions, the models, the gate, the memory, the exam and the marking are round 1's.</p>
+      <p><b>One more test.</b> K11 asks what the change is aimed at: does the head start at least stop hurting? In round 1 it would have failed. Round 1 stays exactly as it is, red tests and all.</p>
+    </div></details>
+    <details class="honest reveal"><summary>Round 2's eleven tests, each with its result</summary><div class="in">
+      <p id="r2Read">Round 2 is not ruled on in this copy.</p>
+      <div class="stack" id="claimStack2">Round 2 is not sealed in this copy.</div>
+      <p id="sealLine2">Round 2 is not sealed in this copy.</p>
+    </div></details>
+    <details class="honest reveal"><summary>Round 2's runs, side by side</summary><div class="in">
+      <p>Each run has its own questions, set by its seed. The counts are worked out from the replies by round 2's judge, which is round 1's judge with K11 added. Where a run was made in a way the sealed page did not say, its note says so, beside it.</p>
+      <div class="stack" id="runStack2">No round-2 run that counts is on file yet.</div>
+      <p id="sealLink2">The seal is not made yet.</p>
+    </div></details>
+    <details class="honest reveal"><summary>Practice, and the one amendment made before the seal</summary><div class="in">
+      <p><b>The first design failed in practice.</b> It showed nothing when no remembered question was alike. In practice run 202 that stopped the harm on new kinds, but it took away round 1's main gain: the pair that wrote notes did no better than the pair that wrote nothing, 17 against 17 of 60. The calls of other kinds were also how the smallest model learned to write a tool call at all. So, before the seal, the change was amended to show them, labelled, one per tool. Practice run 203 checked the amended design. Nothing was changed after it.</p>
+      <p id="practiceLine2">No practice run is on file.</p>
+      <p>All of this is in <a href="proof2/CLAIMS.md">round 2's page of claims</a>, written before the seal. The change itself is <a href="proof2/recall.mjs">one short file</a>.</p>
+    </div></details>
+  </div>
+</section>
+
+<section class="pad alt" id="claims">
   <div class="wrap">
     <p class="kline reveal">The ten tests, written down first</p>
     <h2 class="claim reveal">The pass marks were fixed <b>before any run that counts.</b></h2>
@@ -67,7 +97,7 @@
   </div>
 </section>
 
-<section class="pad alt" id="how">
+<section class="pad" id="how">
   <div class="wrap">
     <p class="kline reveal">How it works</p>
     <h2 class="claim reveal">Two must agree. <b>Then it is written down.</b></h2>
@@ -109,14 +139,14 @@
   <div class="wrap">
     <h2 class="hl reveal"><span class="a">Don't trust us.</span><br><span class="b">Judge it again.</span></h2>
     <p class="sub2 reveal">The judge runs in your browser, with the same code we use. Nothing you type leaves this page.</p>
-    <div class="glass reveal" style="text-align:left"><h3>Judge the sealed runs in this tab</h3><p class="hint">Your browser fetches every reply, makes the answer key again, and rules on each test.</p><div class="row"><button id="rejudge" class="btn primary" type="button">Judge it again</button></div><p class="out" id="rejudgeOut" aria-live="polite">Press the button.</p></div>
+    <div class="glass reveal" style="text-align:left"><h3>Judge the sealed runs in this tab</h3><p class="hint">Your browser fetches every reply, makes the answer key again, and rules on each test.</p><div class="row"><button id="rejudge" class="btn primary" type="button">Judge it again</button><button id="rejudge2" class="btn ghost" type="button">Judge round 2</button></div><p class="out" id="rejudgeOut" aria-live="polite">Press the button.</p><p class="out" id="rejudgeOut2" aria-live="polite"></p></div>
     <div class="glass reveal" style="text-align:left"><h3>Try the gate</h3>
       <p class="hint">The question is “What is 17 times 23?”. Type what each small model replies. The gate is the trial's own.</p>
       <div class="row"><button id="gBoth" class="btn ghost" type="button">Both reach right</button><button id="gSaid" class="btn ghost" type="button">One just says the answer</button><button id="gTool" class="btn ghost" type="button">Different tools</button><button id="gWrong" class="btn ghost" type="button">The same mistake</button></div>
       <div class="row"><label for="sayA">Small model one<input id="sayA" value="TOOL: multiply(17, 23)" autocomplete="off"></label><label for="sayB">Small model two<input id="sayB" value="TOOL: multiply(23, 17)" autocomplete="off"></label></div>
       <div class="row" style="margin-top:14px"><button id="tryGate" class="btn primary" type="button">Put them through the gate</button></div>
       <p class="out" id="gateOut" aria-live="polite">Press the button.</p></div>
-    <div class="glass reveal" style="text-align:left"><h3>Run the whole trial again, with the models</h3><p class="hint">You need Node, Ollama and about 7 GB of free memory. Line three judges the records with no model. The last line asks everything again.</p>
+    <div class="glass reveal" style="text-align:left"><h3>Run the whole trial again, with the models</h3><p class="hint">You need Node, Ollama and about 7 GB of free memory. Lines three and four judge the records with no model. The last line asks everything again.</p>
       <pre id="runAgain">git clone https://github.com/sjgant80-hub/kar-climb</pre></div>
     <details class="honest reveal"><summary>What this does and does not claim</summary><div class="in">
       <p><b>No model's weights change.</b> The improvement is in what the estate writes for itself to read. Take the memory away and the models are as they were.</p>
@@ -125,7 +155,7 @@
       <p><b>In phase 1 the big model is part of the estate.</b> Some tests use a memory it helped to agree. Tests K1 and K2 have no big model in them at all.</p>
       <p><b>Agreement can still be wrong.</b> Two models can share a mistake, and then a wrong line is written. Those lines are counted and shown: test K6.</p>
       <p><b>A record cannot prove a model said it.</b> The records show what was written down. To see the models say it, run the trial again.</p>
-      <p><b>One laptop.</b> Three runs, one machine, one version of each model. A close result could go the other way elsewhere.</p>
+      <p><b>One laptop, for round 1.</b> Three runs, one machine, one version of each model. A close result could go the other way elsewhere. Where a round-2 run was made on another machine, its note says so, beside that run.</p>
       <p><b>The big model is marked kindly.</b> When it answers from its own weights, it is right if the answer is anywhere in what it said. The estate's own exam is marked exactly: the tool must have run.</p>
       <p><b>We trust the public random number.</b> We read it from drand and keep a copy. We do not check drand's own signature here. Anyone can compare our copy with theirs.</p>
       <p><b>Nothing is claimed early.</b> A test with no run behind it says “sealing now”. A failed test stays on this page, in red.</p></div></details>

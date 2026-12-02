@@ -1,11 +1,12 @@
 // app.js — the page. The kernels above it are this build's gated code, inlined byte for byte; the house kit draws.
-// Every number it writes comes from data/state.json, which proof/check.mjs works out from the records with no
-// model. "Judge it again" does not read that file: it fetches the raw records and rules on them here, in the tab.
+// Every number it writes comes from data/state.json (round 1) and data/state2.json (round 2), which proof/check.mjs
+// and proof2/check.mjs work out from the records with no model. "Judge it again" does not read those files: it
+// fetches the raw records and rules on them here, in the tab.
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const getJSON = async (p) => { try { const r = await fetch(p); return r.ok ? await r.json() : null; } catch { return null; } };
-const SEALING = '<span class="tag gd">sealing now</span>';
-const S = { state: null, crystal: null };
+const SEALING = '<span class="tag gd">sealing now</span>', RUNNING = '<span class="tag gd">running now</span>';
+const S = { state: null, state2: null, crystal: null };
 const and = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs.join(''));
 const short = (s, n = 90) => { const t = String(s ?? '').replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n)}…` : t; };
 const code = (s) => `<code>${esc(short(s))}</code>`;
@@ -56,8 +57,52 @@ function receipts() {
 }
 
 const examLine = (r) => `Exam, of ${r.questions.exam}: no memory ${r.exam.noMemory.all}, lone pair ${r.exam.lonePair.all}, frozen twin ${r.exam.frozenTwin.all}, the estate ${r.exam.estate.all}, the big model from its own weights ${r.exam.bigRaw.all}.`;
-function runRows(runs, dir) {
-  return runs.filter(Boolean).map((r, i) => `<div class="srow ${r.mismatches ? 'red' : ''}"><div class="d">${String(i + 1).padStart(2, '0')}</div><div class="nm"><b>Run ${r.seed}</b><span>Old kinds: ${esc(kindsOf(r.old))}. New kinds: ${esc(kindsOf(r.fresh))}. ${examLine(r)} Phase 2, agreed and right, of ${r.questions.phase2}: writing nothing ${r.phase2.writingNothing.all}, from nothing ${r.phase2.fromNothing.all}, with a head start ${r.phase2.headStart.all}. Memory lines: the estate ${r.lines.A} (${r.wrongLines.A} wrong), the lone pair ${r.lines.D} (${r.wrongLines.D} wrong). The big model was called ${r.phase1.bigFirst} times, then ${r.phase1.bigSecond}. Mismatches: ${r.mismatches}.${r.meta && Number.isInteger(r.meta.replies) ? ` ${r.meta.replies} replies.` : ''}${S.state && S.state.notes && S.state.notes[r.seed] ? ` <b>A note on this run.</b> ${esc(S.state.notes[r.seed])}` : ''}</span><a class="src" href="${dir}/${r.seed}.json">every reply of this run ↗</a></div></div>`).join('');
+function runRows(runs, dir, notes) {
+  return runs.filter(Boolean).map((r, i) => `<div class="srow ${r.mismatches ? 'red' : ''}"><div class="d">${String(i + 1).padStart(2, '0')}</div><div class="nm"><b>Run ${r.seed}</b><span>Old kinds: ${esc(kindsOf(r.old))}. New kinds: ${esc(kindsOf(r.fresh))}. ${examLine(r)} Phase 2, agreed and right, of ${r.questions.phase2}: writing nothing ${r.phase2.writingNothing.all}, from nothing ${r.phase2.fromNothing.all}, with a head start ${r.phase2.headStart.all}. Memory lines: the estate ${r.lines.A} (${r.wrongLines.A} wrong), the lone pair ${r.lines.D} (${r.wrongLines.D} wrong). The big model was called ${r.phase1.bigFirst} times, then ${r.phase1.bigSecond}. Mismatches: ${r.mismatches}.${r.meta && Number.isInteger(r.meta.replies) ? ` ${r.meta.replies} replies.` : ''}${notes && notes[r.seed] ? ` <b>A note on this run.</b> ${esc(notes[r.seed])}` : ''}</span><a class="src" href="${dir}/${r.seed}.json">every reply of this run ↗</a></div></div>`).join('');
+}
+
+// the seal of a round, in words and links: st is that round's state, dir its folder (proof, or proof2)
+function sealWords(st, dir) {
+  const sl = st && st.seal, when = (iso) => `${String(iso).slice(0, 10)} at ${String(iso).slice(11, 16)} UTC`, broken = sl && !sl.holds ? ' THE SEAL DOES NOT HOLD: ' + sl.wrong.join('; ') + '.' : '';
+  const line = !sl ? 'Not sealed yet. The questions of the runs that count do not exist until after the seal.'
+    : !sl.random ? `Sealed on ${when(sl.sealed)} (seal ${sl.sha256.slice(0, 12)}). The questions are set by the seal and by a public random number that is not out yet: it is due on ${when(sl.beacon.due)}. Until then nobody knows them.${broken}`
+      : `Sealed on ${when(sl.sealed)} (seal ${sl.sha256.slice(0, 12)}). The questions were set by the seal and by a public random number that came out after it, on ${when(sl.beacon.due)}. So nobody could pick them.${broken}`;
+  const link = !sl ? 'The seal is not made yet.'
+    : `The seal itself: <a href="${dir}/SEAL.json">every sealed file and its hash ↗</a>. The random number is round ${esc(sl.beacon.round)} of drand, a public service run by a group of independent organisations. `
+      + (sl.pushed ? (Date.parse(sl.pushed.created) < Date.parse(sl.beacon.due)
+        ? `By GitHub's own clock the seal reached GitHub on ${esc(when(sl.pushed.created))}, ${Math.floor((Date.parse(sl.beacon.due) - Date.parse(sl.pushed.created)) / 60000)} minutes before that number ${sl.random ? 'came out' : 'is due'}: <a href="${esc(sl.pushed.url)}">the gate run GitHub started for the seal ↗</a>. `
+        : `<span class="fail">By GitHub's own clock the seal did NOT reach GitHub before that number ${sl.random ? 'came out' : 'was due'}</span> (<a href="${esc(sl.pushed.url)}">the gate run ↗</a>). `) : '')
+      + (sl.random ? `Our copy: <a href="${dir}/BEACON.json">the number as we read it ↗</a>. Theirs: <a href="${esc(sl.beacon.url)}">the same round, from drand ↗</a>. The runs that count are seeds ${esc(and(sl.seeds.map(String)))}.` : `It will be at <a href="${esc(sl.beacon.url)}">this address ↗</a> once it is out.`);
+  return { line, link };
+}
+const practiceWords = (st) => { const pr = st ? st.practice.runs.filter(Boolean) : []; return pr.length ? `${pr.length} practice ${pr.length === 1 ? 'run is' : 'runs are'} on file (${pr.length === 1 ? 'seed' : 'seeds'} ${and(pr.map((r) => String(r.seed)))}). ${pr.map((r) => `Run ${r.seed}. ${examLine(r)}`).join(' ')} Never counted.` : 'No practice run is on file.'; };
+const claimRows = (V, pending) => V.map((v) => `<div class="srow ${v.pass === false ? 'red' : v.pass === null ? 'gold' : ''}"><div class="d">${v.id}</div><div class="nm"><b>${esc(v.name)}</b><span>${esc(v.result)}</span>${v.pass === true ? '<span class="tag cy">pass</span>' : v.pass === false ? '<span class="tag rd">fail · kept</span>' : pending}</div></div>`).join('');
+
+// Round 2: one change aimed at round 1's two reds (K3 and K9), the same ten tests, and K11. Read from data/state2.json.
+function lines2() {
+  const st = S.state2;
+  if (!st) return ['Round 2 is not on file in this copy.', '', 'Round 2 is not on file in this copy.'];
+  if (!st.seal) return ['Round 2 is not sealed in this copy.', '', 'Round 2 is not sealed in this copy.'];
+  const V = st.verdicts, on = st.runs.filter(Boolean).length, of = (id) => V.find((v) => v.id === id) || { pass: null, result: '' };
+  if (V.every((v) => v.pass === null)) {
+    const now = `Round 2 is sealed and running. ${on} of its ${st.need.runs} runs ${on === 1 ? 'is' : 'are'} on file. Nothing is ruled on until all of them are.`;
+    return [esc(now), 'When all three runs are on file, this line says whether the two reds turned.', `Round 2 is running: ${on} of ${st.need.runs} runs on file.`];
+  }
+  const pass = V.filter((v) => v.pass === true).length, fail = V.filter((v) => v.pass === false).map((v) => v.id);
+  const said = (id, yes, no) => (of(id).pass === true ? yes : of(id).pass === false ? no : 'was not ruled on');
+  return [`${on} sealed runs. Nobody picked the questions. ${pass} of the eleven tests passed${fail.length ? `, and ${fail.length} failed` : ''}.${fail.length ? ` <span class="fail">Failed, and kept here in red: ${esc(and(fail))}.</span>` : ''}`,
+    `K3, red in round 1, ${said('K3', 'passed', 'failed again')}: ${of('K3').result}. K11, the test the change is aimed at, ${said('K11', 'passed', 'failed')}: ${of('K11').result}. K9, which needs K3, ${said('K9', 'passed', 'failed again')}.`,
+    `Round 2: ${pass} of 11 passed. K3 ${said('K3', 'passed', 'failed again')}; K11 ${said('K11', 'passed', 'failed')}.`];
+}
+
+function render2() {
+  const st = S.state2, w = sealWords(st, 'proof2'), [line, read, proved] = lines2();
+  $('r2Line').innerHTML = line; $('r2Read').textContent = read || 'Round 2 is not ruled on in this copy.'; $('provedLine2').textContent = proved;
+  $('claimStack2').innerHTML = st && st.seal ? claimRows(st.verdicts, RUNNING) : 'Round 2 is not sealed in this copy.';
+  $('runStack2').innerHTML = st && st.runs.filter(Boolean).length ? runRows(st.runs, 'proof2/runs', st.notes) : `No round-2 run that counts is on file yet.${st && st.seal ? ' ' + RUNNING : ''}`;
+  $('sealLine2').textContent = st && st.seal ? `Round 2: ${w.line}` : 'Round 2 is not sealed in this copy.';
+  $('sealLink2').innerHTML = w.link;
+  $('practiceLine2').textContent = practiceWords(st);
 }
 
 function traceHTML() {
@@ -100,45 +145,40 @@ function render() {
   [$('subLine').textContent, $('provedLine').textContent, $('readLine').textContent, $('readMore').textContent] = lines();
   const rc = receipts();
   $('receipts').innerHTML = rc.length ? rc.map((r) => `<div class="stat reveal"><div class="n"><span class="was">${esc(r.was)}</span><span class="arrow">→</span><span class="now">${esc(r.now)}</span></div><div class="lab">${esc(r.label)}</div><a class="src" href="data/state.json">receipt: the counts, worked out from the replies ↗</a></div>`).join('') : `<div class="stat reveal"><div class="n"><span class="wait">—</span></div><div class="lab">The sealed runs. No run that counts has been made yet. ${SEALING}</div></div>`;
-  const sl = st && st.seal, when = (iso) => `${String(iso).slice(0, 10)} at ${String(iso).slice(11, 16)} UTC`, broken = sl && !sl.holds ? ' THE SEAL DOES NOT HOLD: ' + sl.wrong.join('; ') + '.' : '';
-  $('sealLine').textContent = !sl ? 'Not sealed yet. The questions of the runs that count do not exist until after the seal.'
-    : !sl.random ? `Sealed on ${when(sl.sealed)} (seal ${sl.sha256.slice(0, 12)}). The questions are set by the seal and by a public random number that is not out yet: it is due on ${when(sl.beacon.due)}. Until then nobody knows them.${broken}`
-      : `Sealed on ${when(sl.sealed)} (seal ${sl.sha256.slice(0, 12)}). The questions were set by the seal and by a public random number that came out after it, on ${when(sl.beacon.due)}. So nobody could pick them.${broken}`;
-  $('sealLink').innerHTML = !sl ? 'The seal is not made yet.'
-    : `The seal itself: <a href="proof/SEAL.json">every sealed file and its hash ↗</a>. The random number is round ${esc(sl.beacon.round)} of drand, a public service run by a group of independent organisations. `
-      + (sl.pushed ? (Date.parse(sl.pushed.created) < Date.parse(sl.beacon.due)
-        ? `By GitHub's own clock the seal reached GitHub on ${esc(when(sl.pushed.created))}, ${Math.floor((Date.parse(sl.beacon.due) - Date.parse(sl.pushed.created)) / 60000)} minutes before that number ${sl.random ? 'came out' : 'is due'}: <a href="${esc(sl.pushed.url)}">the gate run GitHub started for the seal ↗</a>. `
-        : `<span class="fail">By GitHub's own clock the seal did NOT reach GitHub before that number ${sl.random ? 'came out' : 'was due'}</span> (<a href="${esc(sl.pushed.url)}">the gate run ↗</a>). `) : '')
-      + (sl.random ? `Our copy: <a href="proof/BEACON.json">the number as we read it ↗</a>. Theirs: <a href="${esc(sl.beacon.url)}">the same round, from drand ↗</a>. The runs that count are seeds ${esc(and(sl.seeds.map(String)))}.` : `It will be at <a href="${esc(sl.beacon.url)}">this address ↗</a> once it is out.`);
-  $('runStack').innerHTML = st && st.runs.filter(Boolean).length ? runRows(st.runs, 'proof/runs') : `No run that counts is on file yet. ${SEALING}`;
+  const w = sealWords(st, 'proof');
+  $('sealLine').textContent = w.line;
+  $('sealLink').innerHTML = w.link;
+  $('runStack').innerHTML = st && st.runs.filter(Boolean).length ? runRows(st.runs, 'proof/runs', st.notes) : `No run that counts is on file yet. ${SEALING}`;
   $('trace').innerHTML = traceHTML();
-  const pr = st ? st.practice.runs.filter(Boolean) : [];
-  $('practiceLine').textContent = pr.length ? `${pr.length} practice ${pr.length === 1 ? 'run is' : 'runs are'} on file (${pr.length === 1 ? 'seed' : 'seeds'} ${and(pr.map((r) => String(r.seed)))}). ${pr.map((r) => `Run ${r.seed}. ${examLine(r)}`).join(' ')} Never counted.` : 'No practice run is on file.';
+  $('practiceLine').textContent = practiceWords(st);
   const ag = st ? st.again.filter((a) => a.summary && a.sameReplies) : [];
   $('againLine').textContent = ag.length ? ag.map((a) => `Run ${a.seed} was asked again from nothing. ${a.sameReplies.same} of its ${a.sameReplies.of} replies came back word for word. The second time: ${examLine(a.summary)}`).join(' ') : 'Not done yet. When it is, this line says how many replies came back the same.';
   $('forWhom').innerHTML = forWhom();
-  $('claimStack').innerHTML = V.map((v) => `<div class="srow ${v.pass === false ? 'red' : v.pass === null ? 'gold' : ''}"><div class="d">${v.id}</div><div class="nm"><b>${esc(v.name)}</b><span>${esc(v.result)}</span>${v.pass === true ? '<span class="tag cy">pass</span>' : v.pass === false ? '<span class="tag rd">fail · kept</span>' : SEALING}</div></div>`).join('');
+  $('claimStack').innerHTML = claimRows(V, SEALING);
   $('bars').innerHTML = JUDGE.CLAIMS.map((c) => `<p><b>${c.id} · ${esc(c.name)}.</b> ${esc(c.bar[0].toUpperCase() + c.bar.slice(1))}.</p>`).join('') + '<p>Written down in <a href="proof/CLAIMS.md">the page of claims</a> before any run that counts.</p>';
   const n = (p) => V.filter((v) => v.pass === p).length;
   $('facet').innerHTML = pooled() ? `${n(true)} tests passed · ${n(false)} failed and kept · ${n(null)} not ruled on · point at a face` : 'Sealing now · the gold faces are its ten tests';
   const seed = st && st.seal && st.seal.seeds.length ? st.seal.seeds[0] : '<seed>', b = st ? st.bodies : null;
-  $('runAgain').textContent = ['git clone https://github.com/sjgant80-hub/kar-climb', 'cd kar-climb', 'node proof/check.mjs', ...(b ? [...b.small, b.big].map((x) => `ollama pull ${x}`) : []), `node proof/run.mjs --again ${seed}`].join('\n');
+  $('runAgain').textContent = ['git clone https://github.com/sjgant80-hub/kar-climb', 'cd kar-climb', 'node proof/check.mjs', 'node proof2/check.mjs', ...(b ? [...b.small, b.big].map((x) => `ollama pull ${x}`) : []), `node proof/run.mjs --again ${seed}`].join('\n');
   if (S.crystal) S.crystal.setFaces(Array.from({ length: 32 }, (_, i) => (V[i] ? (V[i].pass === true ? 1 : V[i].pass === false ? 3 : 2) : 0)));
+  render2();
 }
 
-// Judge it again: fetch the seal and the raw records, and rule on them here with the judge inlined above.
-async function rejudge() {
-  const out = $('rejudgeOut'), sealed = await getJSON('proof/SEAL.json');
+// Judge it again: fetch a round's seal and raw records, and rule on them here with that round's judge, inlined above.
+async function rejudgeIn(dir, judge, st, out) {
+  const sealed = await getJSON(`${dir}/SEAL.json`);
   if (!sealed) { out.innerHTML = 'There is no seal on file yet, so there is no run to judge. Every test is still to be run.'; return; }
   out.innerHTML = 'Fetching the records…';
-  const kept = await getJSON('proof/BEACON.json'), seal = { sha256: sealed.sha256, random: kept ? kept.randomness : null, bodies: sealed.bodies };
-  const records = (await Promise.all(JUDGE.seeds(seal.sha256, seal.random).map((s) => getJSON(`proof/runs/${s}.json`)))).filter(Boolean);
-  const again = JUDGE.verdicts(records, seal), replies = records.reduce((t, r) => t + ['phase1', 'phase2A', 'phase2D', 'phase2E'].reduce((k, p) => k + (r[p] || []).reduce((j, row) => j + (row.fired || []).length, 0), 0)
+  const kept = await getJSON(`${dir}/BEACON.json`), seal = { sha256: sealed.sha256, random: kept ? kept.randomness : null, bodies: sealed.bodies };
+  const records = (await Promise.all(JUDGE.seeds(seal.sha256, seal.random).map((s) => getJSON(`${dir}/runs/${s}.json`)))).filter(Boolean);
+  const again = judge.verdicts(records, seal), replies = records.reduce((t, r) => t + ['phase1', 'phase2A', 'phase2D', 'phase2E'].reduce((k, p) => k + (r[p] || []).reduce((j, row) => j + (row.fired || []).length, 0), 0)
     + Object.values(r.exams || {}).reduce((k, by) => k + Object.values(by).reduce((j, rows) => j + rows.length, 0), 0) + Object.values(r.raw || {}).reduce((k, rows) => k + rows.length, 0), 0);
-  const page = S.state ? S.state.verdicts : [], same = again.every((v, i) => page[i] && page[i].id === v.id && page[i].pass === v.pass && page[i].result === v.result);
+  const page = st ? st.verdicts : [], same = again.every((v, i) => page[i] && page[i].id === v.id && page[i].pass === v.pass && page[i].result === v.result);
   out.innerHTML = `<span class="pass">Judged again here.</span> ${records.length} ${records.length === 1 ? 'run' : 'runs'}, ${replies} replies put through the tools and the gate. ${again.map((v) => `${v.id} ${v.pass === true ? 'pass' : v.pass === false ? 'FAIL' : 'not ruled on'}`).join(', ')}. `
     + (same ? 'That is what this page says.' : '<span class="fail">That is NOT what this page says.</span>') + (again[0].pass === null ? ` (${esc(again[0].result)}.)` : '');
 }
+const rejudge = () => rejudgeIn('proof', JUDGE, S.state, $('rejudgeOut'));
+const rejudge2 = () => rejudgeIn('proof2', JUDGE2, S.state2, $('rejudgeOut2'));
 
 // The gate, tried here: the trial's own gate rules on two replies to one question.
 const Q = 'What is 17 times 23? Give the number only.';
@@ -162,10 +202,11 @@ async function nights() {
   $('nightLine').innerHTML = `<a href="ledger.jsonl">Its ledger</a> has ${rows.length} ${rows.length === 1 ? 'night' : 'nights'} on file, and ${kept} ${kept === 1 ? 'change has' : 'changes have'} been kept.${rows.length < 14 ? ' That is too few nights to say anything.' : ''}`;
 }
 const ready = (async () => {
-  S.state = await getJSON('data/state.json');
+  [S.state, S.state2] = await Promise.all([getJSON('data/state.json'), getJSON('data/state2.json')]);
   render();
   if (typeof window.__baking === 'undefined') nights();
   $('rejudge').addEventListener('click', rejudge);
+  $('rejudge2').addEventListener('click', rejudge2);
   $('tryGate').addEventListener('click', tryGate);
   $('gBoth').addEventListener('click', pick('both'));
   $('gSaid').addEventListener('click', pick('said'));
@@ -175,4 +216,4 @@ const ready = (async () => {
   if (S.crystal) { render(); S.crystal.onHover((i) => { const v = S.state && S.state.verdicts[i]; if (v) $('facet').innerHTML = `<b>${v.id} ${esc(v.name)}</b> · ${v.pass === true ? 'pass' : v.pass === false ? 'FAIL, kept' : 'sealing now'} · ${esc(v.result)}`; }); HOUSE.bindScroll(S.crystal, 0.9); }
   HOUSE.reveal(document); HOUSE.light(document);
 })();
-window.__build = { ready, S, render, rejudge, tryGate, pick };
+window.__build = { ready, S, render, rejudge, rejudge2, tryGate, pick };
