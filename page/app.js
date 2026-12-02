@@ -106,6 +106,15 @@ function minutes2() {
 const odds = (st, ids) => ids.filter((id) => st.counts && st.counts[id] && st.counts[id].p > 0)
   .map((id) => `${id} passed at ${st.counts[id].wins} wins to ${st.counts[id].losses}, which luck gives about 1 time in ${Math.round(1 / st.counts[id].p)} (the bar is 1 in 32).`).join(' ');
 
+// the line at the very top: the latest round, once all its runs are ruled on (round 2), else round 1's
+function top2() {
+  const st = S.state2;
+  if (!st || !st.seal || st.verdicts.some((v) => v.pass === null)) return '';
+  const pass = st.verdicts.filter((v) => v.pass === true).length, fail = st.verdicts.filter((v) => v.pass === false).map((v) => v.id);
+  const was = (S.state ? S.state.verdicts : []).filter((v) => v.pass === false && st.verdicts.some((w) => w.id === v.id && w.pass === true)).map((v) => v.id);
+  return `Round 2: ${st.runs.filter(Boolean).length} sealed runs. Nobody picked the questions. ${pass} of its ${st.verdicts.length} tests passed${fail.length ? `, and ${fail.length} failed` : ''}${was.length ? `, ${and(was)} among them, which failed in round 1` : ''}.`;
+}
+
 // the passes that would not meet their bar with some one run taken out (the reader's check), in the order of the tests
 const leanIds = (st) => { const hit = new Set(Object.values((st && st.leans) || {}).flat()); return st ? st.verdicts.map((v) => v.id).filter((id) => hit.has(id)) : []; };
 
@@ -147,7 +156,8 @@ function render2() {
   $('againLine2').textContent = againWords(st);
   const [form2, form2More] = formWords(st);
   $('r2Form').textContent = form2; $('r2FormMore').textContent = form2More || 'When every run is ruled on, this line says how much of the result is the form of a reply.';
-  $('claimStack2').innerHTML = st && st.seal ? claimRows(st.verdicts, RUNNING) : 'Round 2 is not sealed in this copy.';
+  $('claimStack2').innerHTML = st && st.seal ? claimRows(st.verdicts, RUNNING, true) : 'Round 2 is not sealed in this copy.';
+  $('r2Bars').innerHTML = st && st.seal ? JUDGE2.CLAIMS.map((c) => { const v = st.verdicts.find((x) => x.id === c.id); return `<p><b>${c.id} · ${esc(c.name)}.</b> ${esc(c.bar[0].toUpperCase() + c.bar.slice(1))}.${v && v.pass !== null ? ` <i>Result:</i> ${esc(v.result)}.` : ''}</p>`; }).join('') + '<p>Written down in <a href="proof2/CLAIMS.md">round 2\'s page of claims</a> before any round-2 run.</p>' : 'Round 2 is not sealed in this copy.';
   $('runStack2').innerHTML = st && st.runs.filter(Boolean).length ? runRows(st.runs, 'proof2/runs', st.notes) : `No round-2 run that counts is on file yet.${st && st.seal ? ' ' + RUNNING : ''}`;
   $('sealLine2').textContent = st && st.seal ? `Round 2: ${w.line}` : 'Round 2 is not sealed in this copy.';
   $('sealLink2').innerHTML = w.link;
@@ -192,6 +202,7 @@ function forWhom() {
 function render() {
   const st = S.state, V = st ? st.verdicts : [];
   [$('subLine').textContent, $('provedLine').textContent, $('readLine').textContent, $('readMore').textContent] = lines();
+  if (top2()) $('subLine').textContent = top2();
   const rc = receipts();
   $('receipts').innerHTML = rc.length ? rc.map((r) => `<div class="stat reveal"><div class="n"><span class="was">${esc(r.was)}</span><span class="arrow">→</span><span class="now">${esc(r.now)}</span></div><div class="lab">${esc(r.label)}</div><a class="src" href="data/state.json">receipt: the counts, worked out from the replies ↗</a></div>`).join('') : `<div class="stat reveal"><div class="n"><span class="wait">—</span></div><div class="lab">The sealed runs. No run that counts has been made yet. ${SEALING}</div></div>`;
   const w = sealWords(st, 'proof');
@@ -208,10 +219,11 @@ function render() {
   $('claimStack').innerHTML = claimRows(V, SEALING, true);
   $('bars').innerHTML = JUDGE.CLAIMS.map((c) => { const v = V.find((x) => x.id === c.id); return `<p><b>${c.id} · ${esc(c.name)}.</b> ${esc(c.bar[0].toUpperCase() + c.bar.slice(1))}.${v && v.pass !== null ? ` <i>Result:</i> ${esc(v.result)}.` : ''}</p>`; }).join('') + '<p>Written down in <a href="proof/CLAIMS.md">the page of claims</a> before any run that counts.</p>';
   const n = (p) => V.filter((v) => v.pass === p).length;
-  $('facet').innerHTML = pooled() ? `${n(true)} tests passed · ${n(false)} failed and kept · ${n(null)} not ruled on · point at a lit face` : 'Sealing now · the gold faces are its ten tests';
+  const F = top2() ? S.state2.verdicts : V, fn = (p) => F.filter((v) => v.pass === p).length;
+  $('facet').innerHTML = top2() ? `Round 2: ${fn(true)} tests passed · ${fn(false)} failed and kept · point at a lit face` : pooled() ? `${n(true)} tests passed · ${n(false)} failed and kept · ${n(null)} not ruled on · point at a lit face` : 'Sealing now · the gold faces are its ten tests';
   const seed = st && st.seal && st.seal.seeds.length ? st.seal.seeds[0] : '<seed>', b = st ? st.bodies : null;
   $('runAgain').textContent = ['git clone https://github.com/sjgant80-hub/kar-climb', 'cd kar-climb', 'node proof/check.mjs', 'node proof2/check.mjs', ...(b ? [...b.small, b.big].map((x) => `ollama pull ${x}`) : []), `node proof/run.mjs --again ${seed}`, ...(S.state2 && S.state2.seal && S.state2.seal.seeds.length ? [`node proof2/run.mjs --again ${S.state2.seal.seeds[0]}`] : [])].join('\n');
-  if (S.crystal) S.crystal.setFaces(Array.from({ length: 32 }, (_, i) => (V[i] ? (V[i].pass === true ? 1 : V[i].pass === false ? 3 : 2) : 0)));
+  if (S.crystal) S.crystal.setFaces(Array.from({ length: 32 }, (_, i) => (F[i] ? (F[i].pass === true ? 1 : F[i].pass === false ? 3 : 2) : 0)));
   render2();
 }
 
@@ -264,7 +276,7 @@ const ready = (async () => {
   $('gTool').addEventListener('click', pick('tool'));
   $('gWrong').addEventListener('click', pick('wrong'));
   S.crystal = CRYSTAL.mount($('crystal'), { energy: 0.9 });
-  if (S.crystal) { render(); S.crystal.onHover((i) => { const v = S.state && S.state.verdicts[i]; if (v) $('facet').innerHTML = `<b>${v.id} ${esc(v.name)}</b> · ${v.pass === true ? 'pass' : v.pass === false ? 'FAIL, kept' : 'sealing now'} · ${esc(v.result)}`; }); HOUSE.bindScroll(S.crystal, 0.9); }
+  if (S.crystal) { render(); S.crystal.onHover((i) => { const v = (top2() ? S.state2 : S.state || {}).verdicts && (top2() ? S.state2 : S.state).verdicts[i]; if (v) $('facet').innerHTML = `<b>${v.id} ${esc(v.name)}</b> · ${v.pass === true ? 'pass' : v.pass === false ? 'FAIL, kept' : 'sealing now'} · ${esc(v.result)}`; }); HOUSE.bindScroll(S.crystal, 0.9); }
   HOUSE.reveal(document); HOUSE.light(document);
 })();
 window.__build = { ready, S, render, rejudge, rejudge2, tryGate, pick };

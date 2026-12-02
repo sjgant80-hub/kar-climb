@@ -14,13 +14,13 @@
 </head>
 <body>
 <header class="hero" id="top">
-  <canvas id="crystal" role="img" aria-label="A crystal of 32 faces. Each lit face is one of this trial's tests: cyan when it passed, red when it failed, gold while it is still being sealed."></canvas>
+  <canvas id="crystal" role="img" aria-label="A crystal of 32 faces. Each lit face is one of the latest round's tests: cyan when it passed, red when it failed, gold while it is still being sealed."></canvas>
   <div class="hero-shade"></div>
   <div class="wrap">
     <p class="eyebrow">AI Native Solutions · Kar's climb · The RSI Trial</p>
     <h1>Does it improve itself? <em>Run it again and see.</em></h1>
     <p class="sub" id="subLine">A sealed trial that could fail. The ten tests are written down. No run that counts has been made yet.</p>
-    <div class="cta"><a class="btn primary" href="#glass">Judge it yourself →</a><a class="btn ghost" href="#claims">See the ten tests</a><a class="btn ghost" href="#round2">Round 2</a></div>
+    <div class="cta"><a class="btn primary" href="#glass">Judge it yourself →</a><a class="btn ghost" href="#round2">Round 2: the eleven tests</a><a class="btn ghost" href="#result">Round 1</a></div>
   </div>
   <p class="facet" id="facet" aria-live="polite">Sealing now.</p>
 </header>
@@ -31,9 +31,47 @@
     <h2 class="claim reveal">Small AI models. No answers given. <b>Do they get better on their own?</b></h2>
     <div class="acts">
       <div class="act reveal"><div class="n">WHAT IT IS</div><p>RSI means recursive self-improvement: getting better by your own work. This is a trial of it. Small AI models pick tools to answer questions. When two agree, the call goes in a shared memory. Nobody tells them what is right.</p></div>
-      <div class="act reveal"><div class="n">WHAT IS PROVED</div><p id="provedLine">Nothing yet. The rules, the judge and the ten tests are built and tested. The runs that count have not been made. A test that fails will stay here, in red.</p><p id="provedLine2">Round 2 is not on file in this copy.</p></div>
+      <div class="act reveal"><div class="n">WHAT IS PROVED</div><p id="provedLine2">Round 2 is not on file in this copy.</p><p id="provedLine">Nothing yet. The rules, the judge and the ten tests are built and tested. The runs that count have not been made. A test that fails will stay here, in red.</p></div>
       <div class="act reveal"><div class="n">START HERE</div><p>“The estate” means the models, their tools and that memory, on one machine. Read the result. Then press “Judge it again” and your browser works out every verdict.</p></div>
     </div>
+  </div>
+</section>
+
+<section class="pad" id="round2">
+  <div class="wrap">
+    <p class="kline reveal">Round 2</p>
+    <h2 class="claim reveal">One change, sealed first. <b>Did the reds turn?</b></h2>
+    <p class="reveal" id="r2Line">Round 2 is not on file in this copy.</p>
+    <p class="reveal" id="r2Narrow"></p>
+    <p class="reveal" id="r2Form"></p>
+    <div class="stack reveal" id="claimStack2">Round 2 is not sealed in this copy.</div>
+    <details class="honest reveal"><summary>Why a round 2, and the one change</summary><div class="in">
+      <p><b>Why.</b> In round 1, K3 and K9 failed. On new kinds of question, the pair with the estate's earlier memory did worse than the pair starting from nothing: 53 against 63 of 90.</p>
+      <p><b>What the records showed.</b> A model is shown calls from the memory, picked by shared words, and every question shares words like “what is the”. So a new kind pulled up calls of other kinds. In 11 of the 14 questions lost, a small model copied a wrong tool.</p>
+      <p><b>The one change.</b> A remembered call is shown only when its question is truly alike: at least 70% of the two questions' words shared. When none is, the model is shown calls of other kinds, labelled as such, one per tool.</p>
+      <p><b>Set before any model was asked.</b> The 70% came from the question maker alone. The questions, the models, the gate, the memory, the exam and the marking are round 1's.</p>
+      <p><b>One more test.</b> K11 asks what the change is aimed at: does the head start at least stop hurting? In round 1 it would have failed. Round 1 stays exactly as it is, red tests and all.</p>
+      <p><b>Not three separate results.</b> K11 asks less than K3: at least as often, with no test of luck. And K9 needs K3. So K3, K9 and K11 rise and fall together.</p>
+    </div></details>
+    <details class="honest reveal"><summary>Round 2's eleven tests: each pass mark, word for word, and each result</summary><div class="in">
+      <div id="r2Bars">Round 2 is not sealed in this copy.</div>
+      <p id="r2Read">Round 2 is not ruled on in this copy.</p>
+      <p id="r2Leans">Round 2 is not ruled on in this copy.</p>
+      <p id="r2FormMore">Round 2 is not ruled on in this copy.</p>
+      <p id="sealLine2">Round 2 is not sealed in this copy.</p>
+    </div></details>
+    <details class="honest reveal"><summary>Round 2's runs, side by side</summary><div class="in">
+      <p>Each run has its own questions, set by its seed. The counts are worked out from the replies by round 2's judge, which is round 1's judge with K11 added. Where a run was made in a way the sealed page did not say, its note says so, beside it.</p>
+      <div class="stack" id="runStack2">No round-2 run that counts is on file yet.</div>
+      <p>The notes and their evidence: <a href="proof2/run-notes.json">the notes on the runs</a>, <a href="proof2/again-notes.json">the note on the run asked again</a>, and <a href="https://github.com/sjgant80-hub/kar-climb/tree/main/proof2/kaggle">the cloud jobs: their scripts, settings and logs ↗</a>.</p>
+      <p id="againLine2">Not done yet. When it is, this line says how many replies came back the same.</p>
+      <p id="sealLink2">The seal is not made yet.</p>
+    </div></details>
+    <details class="honest reveal"><summary>Practice, and the one amendment made before the seal</summary><div class="in">
+      <p><b>The first design failed in practice.</b> It showed nothing when no remembered question was alike. In practice run 202 that stopped the harm on new kinds, but it took away round 1's main gain: the pair that wrote notes did no better than the pair that wrote nothing, 17 against 17 of 60. The calls of other kinds were also how the smallest model learned to write a tool call at all. So, before the seal, the change was amended to show them, labelled, one per tool. Practice run 203 checked the amended design. Nothing was changed after it.</p>
+      <p id="practiceLine2">No practice run is on file.</p>
+      <p>All of this is in <a href="proof2/CLAIMS.md">round 2's page of claims</a>, written before the seal. The change itself is <a href="proof2/recall.mjs">one short file</a>.</p>
+    </div></details>
   </div>
 </section>
 
@@ -60,42 +98,6 @@
   </div>
 </section>
 
-<section class="pad" id="round2">
-  <div class="wrap">
-    <p class="kline reveal">Round 2</p>
-    <h2 class="claim reveal">One change, sealed first. <b>Did the reds turn?</b></h2>
-    <p class="reveal" id="r2Line">Round 2 is not on file in this copy.</p>
-    <p class="reveal" id="r2Narrow"></p>
-    <p class="reveal" id="r2Form"></p>
-    <details class="honest reveal"><summary>Why a round 2, and the one change</summary><div class="in">
-      <p><b>Why.</b> In round 1, K3 and K9 failed. On new kinds of question, the pair with the estate's earlier memory did worse than the pair starting from nothing: 53 against 63 of 90.</p>
-      <p><b>What the records showed.</b> A model is shown calls from the memory, picked by shared words, and every question shares words like “what is the”. So a new kind pulled up calls of other kinds. In 11 of the 14 questions lost, a small model copied a wrong tool.</p>
-      <p><b>The one change.</b> A remembered call is shown only when its question is truly alike: at least 70% of the two questions' words shared. When none is, the model is shown calls of other kinds, labelled as such, one per tool.</p>
-      <p><b>Set before any model was asked.</b> The 70% came from the question maker alone. The questions, the models, the gate, the memory, the exam and the marking are round 1's.</p>
-      <p><b>One more test.</b> K11 asks what the change is aimed at: does the head start at least stop hurting? In round 1 it would have failed. Round 1 stays exactly as it is, red tests and all.</p>
-      <p><b>Not three separate results.</b> K11 asks less than K3: at least as often, with no test of luck. And K9 needs K3. So K3, K9 and K11 rise and fall together.</p>
-    </div></details>
-    <details class="honest reveal"><summary>Round 2's eleven tests, each with its result</summary><div class="in">
-      <p id="r2Read">Round 2 is not ruled on in this copy.</p>
-      <p id="r2Leans">Round 2 is not ruled on in this copy.</p>
-      <p id="r2FormMore">Round 2 is not ruled on in this copy.</p>
-      <div class="stack" id="claimStack2">Round 2 is not sealed in this copy.</div>
-      <p id="sealLine2">Round 2 is not sealed in this copy.</p>
-    </div></details>
-    <details class="honest reveal"><summary>Round 2's runs, side by side</summary><div class="in">
-      <p>Each run has its own questions, set by its seed. The counts are worked out from the replies by round 2's judge, which is round 1's judge with K11 added. Where a run was made in a way the sealed page did not say, its note says so, beside it.</p>
-      <div class="stack" id="runStack2">No round-2 run that counts is on file yet.</div>
-      <p>The notes and their evidence: <a href="proof2/run-notes.json">the notes on the runs</a>, <a href="proof2/again-notes.json">the note on the run asked again</a>, and <a href="https://github.com/sjgant80-hub/kar-climb/tree/main/proof2/kaggle">the cloud jobs: their scripts, settings and logs ↗</a>.</p>
-      <p id="againLine2">Not done yet. When it is, this line says how many replies came back the same.</p>
-      <p id="sealLink2">The seal is not made yet.</p>
-    </div></details>
-    <details class="honest reveal"><summary>Practice, and the one amendment made before the seal</summary><div class="in">
-      <p><b>The first design failed in practice.</b> It showed nothing when no remembered question was alike. In practice run 202 that stopped the harm on new kinds, but it took away round 1's main gain: the pair that wrote notes did no better than the pair that wrote nothing, 17 against 17 of 60. The calls of other kinds were also how the smallest model learned to write a tool call at all. So, before the seal, the change was amended to show them, labelled, one per tool. Practice run 203 checked the amended design. Nothing was changed after it.</p>
-      <p id="practiceLine2">No practice run is on file.</p>
-      <p>All of this is in <a href="proof2/CLAIMS.md">round 2's page of claims</a>, written before the seal. The change itself is <a href="proof2/recall.mjs">one short file</a>.</p>
-    </div></details>
-  </div>
-</section>
 
 <section class="pad alt" id="claims">
   <div class="wrap">
@@ -177,7 +179,6 @@
       <p>Supplied by <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a>; support is agreed per deployment, in each deployment's agreement.</p></div></details>
     <details class="honest reveal"><summary>The other self-improvement work in this estate, as it stands</summary><div class="in">
       <p><b>The nightly loop, in this repository.</b> Each night Kar proposes one change to how he answers. It is kept only if it wins on fresh problems by the same sign test.</p>
-      <p>Two models propose. One is Kar's own 7B. The ledger calls the other “abliterated-27b”: an open Qwen model, huihui_ai/Qwen3.8-abliterated, a community version with its refusals taken out. A proposal is only a suggestion; the sign test decides.</p>
       <p id="nightLine">Its record is one line a night, in <a href="ledger.jsonl">the ledger</a>.</p>
       <p><b>Code that improves code.</b> In <a href="https://sjgant80-hub.github.io/code-rsi/">Code RSI</a>, plain code with no model improved a small reader of digits from 18.7% to 69.6% on writers it never saw. Five of its six claims held. One failed and is kept.</p>
       <p><b>A model taught by its own checked work.</b> In <a href="https://sjgant80-hub.github.io/the-distillation/">The Distillation</a>, round one moved a small model from 24.7% to 48.9%. Round two moved nothing, 116 right before and after, and the loop was stopped by its own rule.</p>
