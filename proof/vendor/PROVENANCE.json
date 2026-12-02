@@ -1,0 +1,31 @@
+{
+ "note": "the tool rail, the task maker and the chamber rules of sovereign-reach, copied in byte for byte from its committed files; gated in that repository",
+ "source": "https://github.com/sjgant80-hub/sovereign-reach",
+ "commit": "0ae4e164998b2de2b28dd1b6f1b044e543d8538d",
+ "files": {
+  "proof/vendor/reach/kernel.mjs": {
+   "from": "sjgant80-hub/sovereign-reach@0ae4e16:kernel.mjs",
+   "sha256": "5eed00130138bdfa2991a7eca8dab0365a863e5b24583659bd7fa7ce6a589126",
+   "workingCopyDiffered": false
+  },
+  "proof/vendor/reach/tasks.mjs": {
+   "from": "sjgant80-hub/sovereign-reach@0ae4e16:tasks.mjs",
+   "sha256": "60937399eed78a668c15831cabd95016286a799ee5529f637a814d44e9cee6f2",
+   "workingCopyDiffered": false
+  },
+  "proof/vendor/reach/chambers.mjs": {
+   "from": "sjgant80-hub/sovereign-reach@0ae4e16:chambers.mjs",
+   "sha256": "8b7ae3a946713be8eef8cc0d7f68bc943c632c861a6645eeefa05bd1f2d507e7",
+   "workingCopyDiffered": false
+  }
+ },
+ "also": {
+  "note": "the keep rule (the exact sign test) of this repository's own nightly loop, copied in byte for byte from its committed file, so the sealed trial does not move if the nightly loop's copy later does; gated in this repository",
+  "files": {
+   "proof/vendor/climb/keep.mjs": {
+    "from": "sjgant80-hub/kar-climb@3d840dd:keep.mjs",
+    "sha256": "4bf07cf20c318c8af33171a5805a784dc4d5d1a3c80f49e07866b9a406d2ecf3"
+   }
+  }
+ }
+}

@@ -1,0 +1,7 @@
+{
+  "note": "The models of the trial. Two small ones from different makers, and a big one. They run on this machine through Ollama. The digests are the first 12 letters of each model file's own hash, as Ollama reports it.",
+  "small": ["qwen2.5:0.5b", "llama3.2:1b"],
+  "big": "qwen2.5:7b",
+  "digests": { "qwen2.5:0.5b": "a8b0c5157701", "llama3.2:1b": "baf6a787fdff", "qwen2.5:7b": "845dbda0ea48" },
+  "options": { "temperature": 0, "seed": 7, "num_predict": 60 }
+}

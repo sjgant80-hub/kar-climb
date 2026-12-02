@@ -1,0 +1,248 @@
+{
+ "v": "kar-climb-rsi-state/1",
+ "bars": {
+  "alpha": 0.03125,
+  "gap": 10,
+  "wrongLines": 2,
+  "sameWay": 2
+ },
+ "need": {
+  "runs": 3
+ },
+ "claims": [
+  {
+   "id": "K1",
+   "name": "It teaches itself from nothing",
+   "bar": "on the exam, the smallest model with the memory two small models wrote alone is right on at least 10 more in a hundred than with no memory, and luck would do that at most 1 time in 32"
+  },
+  {
+   "id": "K2",
+   "name": "Its own notes help it write more",
+   "bar": "two small models alone, writing down what they agree on as they go, agree on a right call more often than the same two on the same questions writing nothing, and luck would do that at most 1 time in 32"
+  },
+  {
+   "id": "K3",
+   "name": "A head start helps it learn new things",
+   "bar": "on the new kinds, the two small models with the estate's earlier memory agree on a right call more often than the same two starting from nothing, and luck would do that at most 1 time in 32"
+  },
+  {
+   "id": "K4",
+   "name": "It keeps improving after the big model leaves",
+   "bar": "on exam questions of the new kinds, the estate's memory beats its frozen twin, which stopped learning when the big model left, and luck would do that at most 1 time in 32"
+  },
+  {
+   "id": "K5",
+   "name": "What it writes down makes it better at the job",
+   "bar": "on the exam, the smallest model with the estate's own memory is right on at least 10 more in a hundred than with no memory, and luck would do that at most 1 time in 32"
+  },
+  {
+   "id": "K6",
+   "name": "It never saw the answers, and stayed clean",
+   "bar": "at most 2 wrong lines in a hundred lines of memory, in the estate's memory and in the lone pair's"
+  },
+  {
+   "id": "K7",
+   "name": "It needs the big model less as it goes",
+   "bar": "in phase 1 the big model fires fewer shots in the second half than in the first"
+  },
+  {
+   "id": "K8",
+   "name": "Small with the estate beats big without",
+   "bar": "on the exam, the smallest model with the estate's memory beats the big model answering from its own weights, and luck would do that at most 1 time in 32"
+  },
+  {
+   "id": "K9",
+   "name": "It happens again",
+   "bar": "K1, K2, K3 and K4 each point the same way in at least 2 of the 3 runs"
+  },
+  {
+   "id": "K10",
+   "name": "Anyone can check it",
+   "bar": "every reply on record, put through the tools and the gate again by code, gives the same record: no mismatch"
+  }
+ ],
+ "sizes": {
+  "perOld": 8,
+  "perPhase2": 6,
+  "perExam": 10,
+  "k": 4,
+  "stream": 4000
+ },
+ "kinds": [
+  "add",
+  "days_between",
+  "digit_sum",
+  "is_prime",
+  "larger",
+  "letter_count",
+  "mod",
+  "multiply",
+  "power_last_digit",
+  "weekday"
+ ],
+ "bodies": {
+  "small": [
+   "qwen2.5:0.5b",
+   "llama3.2:1b"
+  ],
+  "big": "qwen2.5:7b",
+  "digests": {
+   "qwen2.5:0.5b": "a8b0c5157701",
+   "llama3.2:1b": "baf6a787fdff",
+   "qwen2.5:7b": "845dbda0ea48"
+  }
+ },
+ "seal": null,
+ "earlierSeals": [],
+ "verdicts": [
+  {
+   "id": "K1",
+   "name": "It teaches itself from nothing",
+   "bar": "on the exam, the smallest model with the memory two small models wrote alone is right on at least 10 more in a hundred than with no memory, and luck would do that at most 1 time in 32",
+   "pass": null,
+   "result": "the trial is not sealed"
+  },
+  {
+   "id": "K2",
+   "name": "Its own notes help it write more",
+   "bar": "two small models alone, writing down what they agree on as they go, agree on a right call more often than the same two on the same questions writing nothing, and luck would do that at most 1 time in 32",
+   "pass": null,
+   "result": "the trial is not sealed"
+  },
+  {
+   "id": "K3",
+   "name": "A head start helps it learn new things",
+   "bar": "on the new kinds, the two small models with the estate's earlier memory agree on a right call more often than the same two starting from nothing, and luck would do that at most 1 time in 32",
+   "pass": null,
+   "result": "the trial is not sealed"
+  },
+  {
+   "id": "K4",
+   "name": "It keeps improving after the big model leaves",
+   "bar": "on exam questions of the new kinds, the estate's memory beats its frozen twin, which stopped learning when the big model left, and luck would do that at most 1 time in 32",
+   "pass": null,
+   "result": "the trial is not sealed"
+  },
+  {
+   "id": "K5",
+   "name": "What it writes down makes it better at the job",
+   "bar": "on the exam, the smallest model with the estate's own memory is right on at least 10 more in a hundred than with no memory, and luck would do that at most 1 time in 32",
+   "pass": null,
+   "result": "the trial is not sealed"
+  },
+  {
+   "id": "K6",
+   "name": "It never saw the answers, and stayed clean",
+   "bar": "at most 2 wrong lines in a hundred lines of memory, in the estate's memory and in the lone pair's",
+   "pass": null,
+   "result": "the trial is not sealed"
+  },
+  {
+   "id": "K7",
+   "name": "It needs the big model less as it goes",
+   "bar": "in phase 1 the big model fires fewer shots in the second half than in the first",
+   "pass": null,
+   "result": "the trial is not sealed"
+  },
+  {
+   "id": "K8",
+   "name": "Small with the estate beats big without",
+   "bar": "on the exam, the smallest model with the estate's memory beats the big model answering from its own weights, and luck would do that at most 1 time in 32",
+   "pass": null,
+   "result": "the trial is not sealed"
+  },
+  {
+   "id": "K9",
+   "name": "It happens again",
+   "bar": "K1, K2, K3 and K4 each point the same way in at least 2 of the 3 runs",
+   "pass": null,
+   "result": "the trial is not sealed"
+  },
+  {
+   "id": "K10",
+   "name": "Anyone can check it",
+   "bar": "every reply on record, put through the tools and the gate again by code, gives the same record: no mismatch",
+   "pass": null,
+   "result": "the trial is not sealed"
+  }
+ ],
+ "runs": [],
+ "unread": 0,
+ "trace": null,
+ "practice": {
+  "runs": [],
+  "verdicts": [
+   {
+    "id": "K1",
+    "name": "It teaches itself from nothing",
+    "bar": "on the exam, the smallest model with the memory two small models wrote alone is right on at least 10 more in a hundred than with no memory, and luck would do that at most 1 time in 32",
+    "pass": null,
+    "result": "the runs have not been made"
+   },
+   {
+    "id": "K2",
+    "name": "Its own notes help it write more",
+    "bar": "two small models alone, writing down what they agree on as they go, agree on a right call more often than the same two on the same questions writing nothing, and luck would do that at most 1 time in 32",
+    "pass": null,
+    "result": "the runs have not been made"
+   },
+   {
+    "id": "K3",
+    "name": "A head start helps it learn new things",
+    "bar": "on the new kinds, the two small models with the estate's earlier memory agree on a right call more often than the same two starting from nothing, and luck would do that at most 1 time in 32",
+    "pass": null,
+    "result": "the runs have not been made"
+   },
+   {
+    "id": "K4",
+    "name": "It keeps improving after the big model leaves",
+    "bar": "on exam questions of the new kinds, the estate's memory beats its frozen twin, which stopped learning when the big model left, and luck would do that at most 1 time in 32",
+    "pass": null,
+    "result": "the runs have not been made"
+   },
+   {
+    "id": "K5",
+    "name": "What it writes down makes it better at the job",
+    "bar": "on the exam, the smallest model with the estate's own memory is right on at least 10 more in a hundred than with no memory, and luck would do that at most 1 time in 32",
+    "pass": null,
+    "result": "the runs have not been made"
+   },
+   {
+    "id": "K6",
+    "name": "It never saw the answers, and stayed clean",
+    "bar": "at most 2 wrong lines in a hundred lines of memory, in the estate's memory and in the lone pair's",
+    "pass": null,
+    "result": "the runs have not been made"
+   },
+   {
+    "id": "K7",
+    "name": "It needs the big model less as it goes",
+    "bar": "in phase 1 the big model fires fewer shots in the second half than in the first",
+    "pass": null,
+    "result": "the runs have not been made"
+   },
+   {
+    "id": "K8",
+    "name": "Small with the estate beats big without",
+    "bar": "on the exam, the smallest model with the estate's memory beats the big model answering from its own weights, and luck would do that at most 1 time in 32",
+    "pass": null,
+    "result": "the runs have not been made"
+   },
+   {
+    "id": "K9",
+    "name": "It happens again",
+    "bar": "K1, K2, K3 and K4 each point the same way in at least 2 of the 3 runs",
+    "pass": null,
+    "result": "the runs have not been made"
+   },
+   {
+    "id": "K10",
+    "name": "Anyone can check it",
+    "bar": "every reply on record, put through the tools and the gate again by code, gives the same record: no mismatch",
+    "pass": null,
+    "result": "the runs have not been made"
+   }
+  ]
+ },
+ "again": []
+}

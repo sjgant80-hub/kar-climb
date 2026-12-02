@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The RSI Trial</title>
+<meta name="description" content="Do small AI models get better on their own, with no answers given? A sealed trial that could fail: ten tests written down first, three runs nobody picked, and every reply on file so you can judge it again in your browser.">
+<meta name="theme-color" content="#02070c">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+/*HOUSE_CSS*/
+.wall text{font:500 13px var(--sans);fill:var(--ink)} .wall .sm{font-size:11.5px;fill:var(--soft)} .wall .bx{fill:var(--panel);stroke:var(--line);stroke-width:1.2} .wall .go{stroke:var(--cyan);stroke-width:1.6;fill:none} .wall .no{stroke:var(--muted);stroke-width:1.4;fill:none;stroke-dasharray:4 4} .wall .cy{fill:var(--cyan)} .wall .gd{stroke:var(--gold)}
+</style>
+</head>
+<body>
+<header class="hero" id="top">
+  <canvas id="crystal" role="img" aria-label="A crystal of 32 faces. Each lit face is one of this trial's tests: cyan when it passed, red when it failed, gold while it is still being sealed."></canvas>
+  <div class="hero-shade"></div>
+  <div class="wrap">
+    <p class="eyebrow">AI Native Solutions · Kar's climb · The RSI Trial</p>
+    <h1>Does it improve itself? <em>Run it again and see.</em></h1>
+    <p class="sub" id="subLine">A sealed trial that could fail. The ten tests are written down. No run that counts has been made yet.</p>
+    <div class="cta"><a class="btn primary" href="#glass">Judge it yourself →</a><a class="btn ghost" href="#claims">See the ten tests</a></div>
+  </div>
+  <p class="facet" id="facet" aria-live="polite">Sealing now.</p>
+</header>
+
+<section class="pad" id="plain">
+  <div class="wrap">
+    <p class="kline reveal">In plain words</p>
+    <h2 class="claim reveal">Small AI models. No answers given. <b>Do they get better on their own?</b></h2>
+    <div class="acts">
+      <div class="act reveal"><div class="n">WHAT IT IS</div><p>A trial. Small AI models answer questions by picking a tool. When two agree, the estate writes that down. Nobody tells it what is right. Then we test whether its own notes made it better.</p></div>
+      <div class="act reveal"><div class="n">WHAT IS PROVED</div><p id="provedLine">Nothing yet. The rules, the judge and the ten tests are built and tested. The runs that count have not been made. A test that fails will stay here, in red.</p></div>
+      <div class="act reveal"><div class="n">START HERE</div><p>Read the result. Then press “Judge it again” and your browser works out every verdict. Or run it all on your own machine.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="pad alt" id="result">
+  <div class="wrap">
+    <p class="kline reveal">The result</p>
+    <h2 class="claim reveal">What was measured. <b>Every number worked out from the replies.</b></h2>
+    <div class="stats" id="receipts">Sealing now.</div>
+    <p class="reveal" id="readLine">When the sealed runs are on file, this line says what their numbers mean.</p>
+    <p class="reveal" id="readMore">Until then, there is nothing to read here.</p>
+    <p class="reveal" id="sealLine">Not sealed yet. The questions of the runs that count do not exist until after the seal.</p>
+    <details class="honest reveal"><summary>Every run, side by side</summary><div class="in">
+      <p>Each run has its own questions. Its seed decides which five kinds are old and which five are new. The counts below are worked out from the replies by the judge.</p>
+      <div class="stack" id="runStack">Sealing now.</div>
+    </div></details>
+    <details class="honest reveal"><summary>Practice runs, and asking the same run twice</summary><div class="in">
+      <p><b>Practice.</b> Before the seal, the trial was tried on other questions to see that it runs. Those runs are never counted.</p>
+      <p id="practiceLine">No practice run is on file.</p>
+      <p><b>The same run twice.</b> A model asked the same thing twice may not say the same words. So one sealed run is asked again, from nothing.</p>
+      <p id="againLine">Not done yet. When it is, this line says how many replies came back the same.</p>
+    </div></details>
+  </div>
+</section>
+
+<section class="pad" id="claims">
+  <div class="wrap">
+    <p class="kline reveal">The ten tests, written down first</p>
+    <h2 class="claim reveal">The pass marks were fixed <b>before any run that counts.</b></h2>
+    <div class="stack reveal" id="claimStack">Sealing now.</div>
+    <details class="honest reveal"><summary>Each test and its pass mark, word for word</summary><div class="in" id="bars"></div></details>
+  </div>
+</section>
+
+<section class="pad alt" id="how">
+  <div class="wrap">
+    <p class="kline reveal">How it works</p>
+    <h2 class="claim reveal">Two must agree. <b>Then it is written down.</b></h2>
+    <div class="wall reveal"><svg viewBox="0 0 720 300" role="img" aria-label="A question goes to two small models, each alone. The gate asks whether they reached for the same tool and got the same answer. If yes, the call is written to the memory, and the memory is shown with the next question. If no, nothing is written. In phase 1 a big model is asked third.">
+      <rect class="bx" x="10" y="118" width="120" height="56" rx="8"/><text x="70" y="143" text-anchor="middle">A question</text><text class="sm" x="70" y="160" text-anchor="middle">no answer given</text>
+      <rect class="bx" x="190" y="50" width="150" height="56" rx="8"/><text x="265" y="75" text-anchor="middle">Small model one</text><text class="sm" x="265" y="92" text-anchor="middle">asked alone</text>
+      <rect class="bx" x="190" y="186" width="150" height="56" rx="8"/><text x="265" y="211" text-anchor="middle">Small model two</text><text class="sm" x="265" y="228" text-anchor="middle">asked alone</text>
+      <rect class="bx gd" x="400" y="118" width="150" height="56" rx="8"/><text x="475" y="143" text-anchor="middle">The gate</text><text class="sm" x="475" y="160" text-anchor="middle">same tool, same answer?</text>
+      <rect class="bx" x="600" y="50" width="110" height="56" rx="8"/><text x="655" y="75" text-anchor="middle">Memory</text><text class="sm" x="655" y="92" text-anchor="middle">yes: written</text>
+      <rect class="bx" x="600" y="186" width="110" height="56" rx="8"/><text x="655" y="211" text-anchor="middle">Nothing</text><text class="sm" x="655" y="228" text-anchor="middle">no: not written</text>
+      <path class="go" d="M130 138 L190 84"/><path class="go" d="M130 154 L190 208"/><path class="go" d="M340 84 L400 138"/><path class="go" d="M340 208 L400 154"/><path class="go" d="M550 138 L600 88"/><path class="no" d="M550 154 L600 204"/>
+      <path class="go" d="M655 50 C655 8, 265 8, 265 50"/><text class="sm" x="460" y="42" text-anchor="middle">shown with the next question</text>
+      <rect class="bx" x="190" y="262" width="150" height="32" rx="8"/><text class="sm" x="265" y="283" text-anchor="middle">Big model: phase 1 only</text><path class="no" d="M340 278 C400 278, 440 230, 462 176"/>
+    </svg></div>
+    <div class="stack reveal">
+      <div class="srow"><div class="d">01</div><div class="nm"><b>The job</b><span>Ten kinds of question. A model must pick the right tool and hand it the right numbers. Code runs the tool.</span></div></div>
+      <div class="srow"><div class="d">02</div><div class="nm"><b>The gate</b><span>Each model is asked alone. A call is written to the memory only when two different models reach for the same tool and get the same answer.</span></div></div>
+      <div class="srow"><div class="d">03</div><div class="nm"><b>Phase 1: the big model is in the room</b><span>40 questions of five old kinds. Smallest model first, the big one last, until two agree. The memory starts empty.</span></div></div>
+      <div class="srow"><div class="d">04</div><div class="nm"><b>Phase 2: the big model has left</b><span>60 questions: the old kinds, and five new kinds nobody has met. Only the two small models are asked.</span></div></div>
+      <div class="srow"><div class="d">05</div><div class="nm"><b>The exam</b><span>100 fresh questions. The smallest model sits it alone. It may read a memory, not write. Code marks it.</span></div></div>
+      <div class="srow"><div class="d">06</div><div class="nm"><b>The same exam, four ways</b><span>With the estate's memory. With its frozen twin, which stopped learning when the big model left. With none. With what two small models wrote alone.</span></div></div>
+    </div>
+    <details class="honest reveal"><summary>One question, followed through a real run</summary><div class="in" id="trace">When a sealed run is on file, one of its questions is followed here, reply by reply.</div></details>
+    <details class="honest reveal"><summary>How it is built, piece by piece</summary><div class="in">
+      <p><b>The rules.</b> One file holds the trial: which questions, in what order, who is asked, and what the gate lets through. It is the same code this page runs.</p>
+      <p><b>The tools.</b> Twelve small pieces of code that work out an answer exactly. They come from <a href="https://sjgant80-hub.github.io/sovereign-reach/">Sovereign Reach</a>, copied in unchanged, with the hash of each file on record.</p>
+      <p><b>The judge.</b> A second file reads the records. It makes the answer key again from the seed, puts every reply through the tools and the gate again, and counts. It needs no model.</p>
+      <p><b>The sign test.</b> “Better” means more wins than a coin would give once in 32 tries, counted only on the questions where the two sides differ. It is the rule the nightly loop here already uses.</p>
+      <p><b>The seal.</b> Before any run that counts, every file that could change a result was frozen in the seal. The questions of the three runs come from the seal mixed with a public random number that came out after it. So nobody could pick them, not even us.</p>
+      <p id="sealLink">The seal is not made yet.</p>
+      <p><b>The runner.</b> It carries each question to a model on the laptop and writes down what the model said. It shows a model the question and the estate's own memory. Nothing else.</p>
+      <p><b>The mutation gate.</b> Small bugs are planted in the rules and the judge on purpose. A test has to catch every one. It runs on every change, on GitHub's machines.</p>
+      <p><b>The models.</b> Three open AI models on one laptop. No question and no answer is sent anywhere.</p>
+    </div></details>
+  </div>
+</section>
+
+<section class="pad proof" id="glass">
+  <div class="wrap">
+    <h2 class="hl reveal"><span class="a">Don't trust us.</span><br><span class="b">Judge it again.</span></h2>
+    <p class="sub2 reveal">The judge runs in your browser, with the same code we use. Nothing you type leaves this page.</p>
+    <div class="glass reveal" style="text-align:left"><h3>Judge the sealed runs in this tab</h3><p class="hint">Your browser fetches every reply, makes the answer key again, and rules on each test.</p><div class="row"><button id="rejudge" class="btn primary" type="button">Judge it again</button></div><p class="out" id="rejudgeOut" aria-live="polite">Press the button.</p></div>
+    <div class="glass reveal" style="text-align:left"><h3>Try the gate</h3>
+      <p class="hint">The question is “What is 17 times 23?”. Type what each small model replies. The gate is the trial's own.</p>
+      <div class="row"><button id="gBoth" class="btn ghost" type="button">Both reach right</button><button id="gSaid" class="btn ghost" type="button">One just says the answer</button><button id="gTool" class="btn ghost" type="button">Different tools</button><button id="gWrong" class="btn ghost" type="button">The same mistake</button></div>
+      <div class="row"><label for="sayA">Small model one<input id="sayA" value="TOOL: multiply(17, 23)" autocomplete="off"></label><label for="sayB">Small model two<input id="sayB" value="TOOL: multiply(23, 17)" autocomplete="off"></label></div>
+      <div class="row" style="margin-top:14px"><button id="tryGate" class="btn primary" type="button">Put them through the gate</button></div>
+      <p class="out" id="gateOut" aria-live="polite">Press the button.</p></div>
+    <div class="glass reveal" style="text-align:left"><h3>Run the whole trial again, with the models</h3><p class="hint">You need Node, Ollama and about 7 GB of free memory. Line three judges the records with no model. The last line asks everything again.</p>
+      <pre id="runAgain">git clone https://github.com/sjgant80-hub/kar-climb</pre></div>
+    <details class="honest reveal"><summary>What this does and does not claim</summary><div class="in">
+      <p><b>No model's weights change.</b> The improvement is in what the estate writes for itself to read. Take the memory away and the models are as they were.</p>
+      <p><b>It is a small ladder.</b> Ten kinds of question that a tool can answer exactly. Nothing here says the same would happen on open questions.</p>
+      <p><b>It has a ceiling.</b> Once the memory holds good lines for every kind, there is little left to gain. This is not growth without end.</p>
+      <p><b>In phase 1 the big model is part of the estate.</b> Some tests use a memory it helped to agree. Tests K1 and K2 have no big model in them at all.</p>
+      <p><b>Agreement can still be wrong.</b> Two models can share a mistake, and then a wrong line is written. Those lines are counted and shown: test K6.</p>
+      <p><b>A record cannot prove a model said it.</b> The records show what was written down. To see the models say it, run the trial again.</p>
+      <p><b>One laptop.</b> Three runs, one machine, one version of each model. A close result could go the other way elsewhere.</p>
+      <p><b>The big model is marked kindly.</b> When it answers from its own weights, it is right if the answer is anywhere in what it said. The estate's own exam is marked exactly: the tool must have run.</p>
+      <p><b>We trust the public random number.</b> We read it from drand and keep a copy. We do not check drand's own signature here. Anyone can compare our copy with theirs.</p>
+      <p><b>Nothing is claimed early.</b> A test with no run behind it says “sealing now”. A failed test stays on this page, in red.</p></div></details>
+    <details class="honest reveal"><summary>What it is for, and for whom</summary><div class="in">
+      <div id="forWhom">Sealing now.</div>
+      <p><b>The code.</b> The rules, the judge and every record are in <a href="https://github.com/sjgant80-hub/kar-climb">the public repository</a>, under the MIT licence. What is claimed, and what would show it false, is in <a href="proof/CLAIMS.md">the page of claims</a>.</p>
+      <p>Supplied by <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a>; support is agreed per deployment, in each deployment's agreement.</p></div></details>
+    <details class="honest reveal"><summary>The other self-improvement work in this estate, as it stands</summary><div class="in">
+      <p><b>The nightly loop, in this repository.</b> Each night Kar proposes one change to how he answers. It is kept only if it wins on fresh problems by the same sign test.</p>
+      <p id="nightLine">Its record is one line a night, in <a href="ledger.jsonl">the ledger</a>.</p>
+      <p><b>Code that improves code.</b> In <a href="https://sjgant80-hub.github.io/code-rsi/">Code RSI</a>, plain code with no model improved a small reader of digits from 18.7% to 69.6% on writers it never saw. Five of its six claims held. One failed and is kept.</p>
+      <p><b>A model taught by its own checked work.</b> In <a href="https://sjgant80-hub.github.io/the-distillation/">The Distillation</a>, round one moved a small model from 24.7% to 48.9%. Round two moved nothing, 116 right before and after, and the loop was stopped by its own rule.</p>
+      <p>So the honest picture is mixed. Some loops improved, one stopped, and one has run for too few nights to say.</p></div></details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap frow">
+    <div><div class="brand">The RSI Trial</div><div class="fnote">Built by Kar · MIT licence (holder Simon Gant) · supplied by <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a><br>Powered by the Konomi architecture, created by Thomas Frumkin.</div></div>
+    <div class="taglist"><span>›</span> AI you own. Proof you can run again.<br><span>›</span> Checked, or thrown away. Shown either way.</div>
+  </div>
+</footer>
+<script type="module">
+/*KERNELS*/
+
+/*APP*/
+</script>
+</body>
+</html>
