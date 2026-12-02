@@ -6,7 +6,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const getJSON = async (p) => { try { const r = await fetch(p); return r.ok ? await r.json() : null; } catch { return null; } };
 const SEALING = '<span class="tag gd">sealing now</span>', RUNNING = '<span class="tag gd">running now</span>';
-const S = { state: null, state2: null, crystal: null };
+const S = { state: null, state2: null, state3: null, crystal: null };
 const and = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs.join(''));
 const short = (s, n = 90) => { const t = String(s ?? '').replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n)}…` : t; };
 const code = (s) => `<code>${esc(short(s))}</code>`;
@@ -225,6 +225,18 @@ function render() {
   $('runAgain').textContent = ['git clone https://github.com/sjgant80-hub/kar-climb', 'cd kar-climb', 'node proof/check.mjs', 'node proof2/check.mjs', ...(b ? [...b.small, b.big].map((x) => `ollama pull ${x}`) : []), `node proof/run.mjs --again ${seed}`, ...(S.state2 && S.state2.seal && S.state2.seal.seeds.length ? [`node proof2/run.mjs --again ${S.state2.seal.seeds[0]}`] : [])].join('\n');
   if (S.crystal) S.crystal.setFaces(Array.from({ length: 32 }, (_, i) => (F[i] ? (F[i].pass === true ? 1 : F[i].pass === false ? 3 : 2) : 0)));
   render2();
+  render3();
+}
+
+// Round 3: copies against different makers, and a thin anchor. Read from data/state3.json (proof3/check.mjs).
+function render3() {
+  const st = S.state3, V = st ? st.verdicts : [], on = st ? st.runs.filter(Boolean).length : 0, prac = st ? st.practice.runs.filter(Boolean).length : 0;
+  const pass = V.filter((v) => v.pass === true).length, fail = V.filter((v) => v.pass === false).map((v) => v.id);
+  $('r3Line').innerHTML = !st ? 'Round 3 is not on file in this copy.'
+    : !st.seal ? esc(`Five tests, written down and pushed before any run, each with what we expect. Not sealed yet.${prac ? ` ${prac} practice ${prac === 1 ? 'run is' : 'runs are'} on file, never counted.` : ''}`)
+      : V.some((v) => v.pass === null) ? esc(`Round 3 is sealed. ${on} of its ${st.need.runs} runs ${on === 1 ? 'is' : 'are'} on file. Nothing is ruled on until all of them are.`)
+        : `${on} sealed runs. ${pass} of its ${V.length} tests passed${fail.length ? `, and ${fail.length} failed. <span class="fail">Failed, and kept in red: ${esc(and(fail))}.</span>` : '.'}`;
+  $('r3Bars').innerHTML = st ? st.claims.map((c) => { const v = V.find((x) => x.id === c.id); return `<p><b>${c.id} · ${esc(c.name)}.</b> ${esc(c.bar[0].toUpperCase() + c.bar.slice(1))}.${v && v.pass !== null ? ` <i>Result:</i> ${v.pass ? 'pass' : 'FAIL'}, ${esc(v.result)}.` : ''}</p>`; }).join('') : 'Round 3 is not on file in this copy.';
 }
 
 // Judge it again: fetch a round's seal and raw records, and rule on them here with that round's judge, inlined above.
@@ -265,7 +277,7 @@ async function nights() {
   $('nightLine').innerHTML = `<a href="ledger.jsonl">Its ledger</a> has ${rows.length} ${rows.length === 1 ? 'night' : 'nights'} on file, and ${kept} ${kept === 1 ? 'change has' : 'changes have'} been kept.${rows.length < 14 ? ' That is too few nights to say anything.' : ''}`;
 }
 const ready = (async () => {
-  [S.state, S.state2] = await Promise.all([getJSON('data/state.json'), getJSON('data/state2.json')]);
+  [S.state, S.state2, S.state3] = await Promise.all([getJSON('data/state.json'), getJSON('data/state2.json'), getJSON('data/state3.json')]);
   render();
   if (typeof window.__baking === 'undefined') nights();
   $('rejudge').addEventListener('click', rejudge);

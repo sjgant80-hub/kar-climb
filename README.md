@@ -42,6 +42,16 @@ the gain is the form of a reply.
 
     node proof2/check.mjs
 
+### Round 3 (`proof3/`)
+
+Copies against different makers, and a thin anchor. Two of its four arms pair the smallest model with itself, which
+breaks the gate's two-makers rule on purpose (it is never the estate's rule), and two add an anchor that checks 9 of
+60 agreed lines against the answer key (a teacher's check on those questions). Five tests, with what we expect, are
+in [`proof3/CLAIMS.md`](proof3/CLAIMS.md), committed before any round-3 run. Every round-3 run, practice included, is
+made on Kaggle's free GPU.
+
+    node proof3/check.mjs
+
 What the trial does not show is listed in `proof/CLAIMS.md` and on the page.
 
 `proof/proof.test.mjs`, `proof/files.test.mjs` and `test/page.test.mjs` run on every push. So does witness v0.7 on

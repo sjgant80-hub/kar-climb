@@ -230,6 +230,23 @@ footer{border-top:1px solid var(--line2);padding-block:46px;position:relative;z-
   </div>
 </section>
 
+<section class="pad" id="round3">
+  <div class="wrap">
+    <p class="kline reveal">Round 3 · written down first</p>
+    <h2 class="claim reveal">Copies against different makers. <b>And a thin anchor.</b></h2>
+    <p class="reveal" id="r3Line">Five tests, written down and pushed before any run, each with what we expect. Not sealed yet.</p>
+    <p class="reveal"><b>Two of its four arms break the gate's two-makers rule, on purpose:</b> one small model paired with itself. That is never the estate's rule.</p>
+    <details class="honest reveal"><summary>Round 3: why, its four arms, and its five tests, word for word</summary><div class="in">
+      <p><b>Why.</b> In rounds 1 and 2 two models never once agreed on a wrong call, because a line needs two models of different makers, and the tool is run by code. A simulation Simon ran says the trouble starts when the minds are copies of each other. Round 3 looks there.</p>
+      <p><b>The arms.</b> D, the two small models of different makers (round 2's rule). K, the smallest model paired with itself. KA, the same with a thin anchor. DA, the diverse pair with the anchor. Each starts from nothing, and the smallest model sits the exam with each memory.</p>
+      <p><b>The anchor is a teacher's check.</b> On 9 of the 60 questions, picked by the seed, an agreed line is written only if its answer is the answer key's.</p>
+      <p><b>Where it runs.</b> Every round-3 run, practice included, is made on Kaggle's free GPU, with the same three model files, checked by hash.</p>
+      <div id="r3Bars"><p><b>R1 · Copies write wrong lines.</b> The clone pair&#39;s memory (K) holds more than 2 wrong lines in every 100 lines, counted over the three runs.</p><p><b>R2 · Different makers beat copies.</b> On the exam, the smallest model with the diverse pair&#39;s memory (D) beats it with the clone pair&#39;s memory (K), and luck would do that at most 1 time in 32.</p><p><b>R3 · A thin anchor rescues the copies.</b> On the exam, the smallest model with the anchored clone pair&#39;s memory (KA) beats it with the clone pair&#39;s memory (K), and luck would do that at most 1 time in 32.</p><p><b>R4 · The anchor sits idle where the makers differ.</b> In every run, the anchored diverse pair&#39;s memory (DA) is the diverse pair&#39;s (D), line for line.</p><p><b>R5 · Anyone can check it.</b> Every reply on record, put through the tools, the gate and the anchor again by code, gives the same record: no mismatch.</p></div>
+      <p>All of it is in <a href="proof3/CLAIMS.md">round 3's page of claims</a>, with what we expect, written and pushed before any run.</p>
+    </div></details>
+  </div>
+</section>
+
 <section class="pad alt" id="result">
   <div class="wrap">
     <p class="kline reveal">The result</p>
@@ -1396,7 +1413,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const getJSON = async (p) => { try { const r = await fetch(p); return r.ok ? await r.json() : null; } catch { return null; } };
 const SEALING = '<span class="tag gd">sealing now</span>', RUNNING = '<span class="tag gd">running now</span>';
-const S = { state: null, state2: null, crystal: null };
+const S = { state: null, state2: null, state3: null, crystal: null };
 const and = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs.join(''));
 const short = (s, n = 90) => { const t = String(s ?? '').replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n)}…` : t; };
 const code = (s) => `<code>${esc(short(s))}</code>`;
@@ -1615,6 +1632,18 @@ function render() {
   $('runAgain').textContent = ['git clone https://github.com/sjgant80-hub/kar-climb', 'cd kar-climb', 'node proof/check.mjs', 'node proof2/check.mjs', ...(b ? [...b.small, b.big].map((x) => `ollama pull ${x}`) : []), `node proof/run.mjs --again ${seed}`, ...(S.state2 && S.state2.seal && S.state2.seal.seeds.length ? [`node proof2/run.mjs --again ${S.state2.seal.seeds[0]}`] : [])].join('\n');
   if (S.crystal) S.crystal.setFaces(Array.from({ length: 32 }, (_, i) => (F[i] ? (F[i].pass === true ? 1 : F[i].pass === false ? 3 : 2) : 0)));
   render2();
+  render3();
+}
+
+// Round 3: copies against different makers, and a thin anchor. Read from data/state3.json (proof3/check.mjs).
+function render3() {
+  const st = S.state3, V = st ? st.verdicts : [], on = st ? st.runs.filter(Boolean).length : 0, prac = st ? st.practice.runs.filter(Boolean).length : 0;
+  const pass = V.filter((v) => v.pass === true).length, fail = V.filter((v) => v.pass === false).map((v) => v.id);
+  $('r3Line').innerHTML = !st ? 'Round 3 is not on file in this copy.'
+    : !st.seal ? esc(`Five tests, written down and pushed before any run, each with what we expect. Not sealed yet.${prac ? ` ${prac} practice ${prac === 1 ? 'run is' : 'runs are'} on file, never counted.` : ''}`)
+      : V.some((v) => v.pass === null) ? esc(`Round 3 is sealed. ${on} of its ${st.need.runs} runs ${on === 1 ? 'is' : 'are'} on file. Nothing is ruled on until all of them are.`)
+        : `${on} sealed runs. ${pass} of its ${V.length} tests passed${fail.length ? `, and ${fail.length} failed. <span class="fail">Failed, and kept in red: ${esc(and(fail))}.</span>` : '.'}`;
+  $('r3Bars').innerHTML = st ? st.claims.map((c) => { const v = V.find((x) => x.id === c.id); return `<p><b>${c.id} · ${esc(c.name)}.</b> ${esc(c.bar[0].toUpperCase() + c.bar.slice(1))}.${v && v.pass !== null ? ` <i>Result:</i> ${v.pass ? 'pass' : 'FAIL'}, ${esc(v.result)}.` : ''}</p>`; }).join('') : 'Round 3 is not on file in this copy.';
 }
 
 // Judge it again: fetch a round's seal and raw records, and rule on them here with that round's judge, inlined above.
@@ -1655,7 +1684,7 @@ async function nights() {
   $('nightLine').innerHTML = `<a href="ledger.jsonl">Its ledger</a> has ${rows.length} ${rows.length === 1 ? 'night' : 'nights'} on file, and ${kept} ${kept === 1 ? 'change has' : 'changes have'} been kept.${rows.length < 14 ? ' That is too few nights to say anything.' : ''}`;
 }
 const ready = (async () => {
-  [S.state, S.state2] = await Promise.all([getJSON('data/state.json'), getJSON('data/state2.json')]);
+  [S.state, S.state2, S.state3] = await Promise.all([getJSON('data/state.json'), getJSON('data/state2.json'), getJSON('data/state3.json')]);
   render();
   if (typeof window.__baking === 'undefined') nights();
   $('rejudge').addEventListener('click', rejudge);

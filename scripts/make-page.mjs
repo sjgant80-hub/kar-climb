@@ -13,6 +13,7 @@ import { posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { state } from '../proof/check.mjs';
 import { state as state2 } from '../proof2/check.mjs';
+import { state as state3 } from '../proof3/check.mjs';
 
 // [namespace, file] in dependency order; each module may import only from the ones above it
 export const KERNELS = [
@@ -29,7 +30,7 @@ export const KERNELS = [
 const ALIAS = { 'node:crypto': 'SHA' };
 // what bake() writes into the page: these ids, and every data-bind
 export const BAKED = ['facet', 'receipts', 'claimStack', 'bars', 'subLine', 'provedLine', 'provedLine2', 'readLine', 'readMore', 'sealLine', 'sealLink', 'runStack', 'trace', 'practiceLine', 'againLine', 'forWhom', 'runAgain',
-  'r2Line', 'r2Read', 'r2Bars', 'r2Narrow', 'r2Form', 'r2Leans', 'r2FormMore', 'againLine2', 'formLine', 'formMore', 'halvesLine', 'claimStack2', 'runStack2', 'sealLine2', 'sealLink2', 'practiceLine2'];
+  'r3Line', 'r3Bars', 'r2Line', 'r2Read', 'r2Bars', 'r2Narrow', 'r2Form', 'r2Leans', 'r2FormMore', 'againLine2', 'formLine', 'formMore', 'halvesLine', 'claimStack2', 'runStack2', 'sealLine2', 'sealLink2', 'practiceLine2'];
 const LF = (s) => s.split('\r\n').join('\n');
 // nsOf(spec, from) → the scope an import reads: the kernel at that exact path, else the one file of that name
 const nsOf = (spec, from) => {
@@ -116,12 +117,14 @@ export async function bake(html, root = '.') {
 /** stateNow(root) → data/state.json as it should read now. stateNow2(root) → data/state2.json, round 2's. */
 export const stateNow = (root = '.') => JSON.stringify(state(root), null, 1) + '\n';
 export const stateNow2 = (root = '.') => JSON.stringify(state2(root), null, 1) + '\n';
+export const stateNow3 = (root = '.') => JSON.stringify(state3(root), null, 1) + '\n';
 export async function page(root = '.') { return bake(build(root), root); }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   mkdirSync('data', { recursive: true });
   writeFileSync('data/state.json', stateNow());
   writeFileSync('data/state2.json', stateNow2());
+  writeFileSync('data/state3.json', stateNow3());
   writeFileSync('index.html', await page());
-  console.log('data/state.json and data/state2.json written · index.html built and baked');
+  console.log('data/state.json, state2.json and state3.json written · index.html built and baked');
 }

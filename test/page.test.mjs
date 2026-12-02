@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { page, stateNow, stateNow2, KERNELS, BAKED, body, rewrite } from '../scripts/make-page.mjs';
+import { page, stateNow, stateNow2, stateNow3, KERNELS, BAKED, body, rewrite } from '../scripts/make-page.mjs';
 import STANDARD from '../vendor/house/standard.mjs';
 import { createHash as browserHash } from '../page/sha256.mjs';
 import { now, BEACON, AHEAD, roundAt, roundDue } from '../proof/seal-rules.mjs';
@@ -30,6 +30,7 @@ const shown = (h) => h.slice(h.indexOf('<body>'), h.indexOf('<script type="modul
 test('index.html is exactly the build of page/ and the kernels, baked from the records on file', async () => {
   assert.equal(read('data/state.json'), stateNow(ROOT), 'run node scripts/make-page.mjs');
   assert.equal(read('data/state2.json'), stateNow2(ROOT), 'run node scripts/make-page.mjs');
+  assert.equal(read('data/state3.json'), stateNow3(ROOT), 'run node scripts/make-page.mjs');
   assert.equal(html, await page(ROOT), 'run node scripts/make-page.mjs');
 });
 
@@ -101,6 +102,11 @@ test('the page as it stands says no more than the records on file', () => {
   // round 1's tests in view: a pass shows its name and tag; a failure keeps its result; every result is behind the click
   const stackHTML = html.slice(html.indexOf('id="claimStack"'), html.indexOf('<details', html.indexOf('id="claimStack"')));
   for (const v of s.verdicts.filter((x) => x.pass !== null)) assert.equal(stackHTML.includes(esc(v.result)), v.pass === false, `${v.id}: its result is in view only when it failed`);
+  // round 3: the rule it breaks on purpose is said in view, and its five tests are on the page, word for word
+  const s3 = JSON.parse(read('data/state3.json'));
+  assert.ok(text.includes("Two of its four arms break the gate's two-makers rule, on purpose: one small model paired with itself. That is never the estate's rule."));
+  for (const c of s3.claims) assert.ok(text.includes(`${c.id} · ${c.name}.`) && text.includes(c.bar.slice(1)), `round 3's ${c.id}`);
+  if (!s3.seal) assert.ok(text.includes('Five tests, written down and pushed before any run, each with what we expect. Not sealed yet.'));
   // nothing on the page says every run stayed on one laptop
   for (const x of ['no cloud', 'all on one laptop', 'No question and no answer is sent anywhere', 'No question and no answer leaves the machine']) assert.ok(!text.includes(x), x);
   assert.ok(text.includes('Draws on Distributed Synthetic Intelligence (DSI): Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC — “NEXUS — Distributed Synthetic Intelligence: Architecture, Ethics, and the GEP-Native Mind,” 2026. Open Defensive Prior Art (Creative Commons).'), 'Gary W. Floyd is credited in full: name, company, paper and date');
