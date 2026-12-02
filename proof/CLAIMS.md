@@ -123,4 +123,8 @@ Which claims carry the name:
 
 Anything a practice run leads to is written here before the seal, with the reason. Nothing after the seal.
 
-- Nothing yet.
+- One practice run was made on 2 December 2026 (seed 101), to see that the trial runs. Nothing was changed after
+  it: no claim, no pass mark, no rule. The history shows the rules, the judge and the claims as they stood before
+  that run: commit `b3e1fa4` on the branch `rsi-trial`.
+- The practice run pointed to K3 failing. On the new kinds, the pair with a head start and the pair starting from
+  nothing did the same. K3 was left as written, and so was K9, which depends on it.
