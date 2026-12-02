@@ -1,5 +1,6 @@
 // trial.mjs — THE RSI TRIAL, ROUND 2: the rules of one run. A copy of round 1's proof/trial.mjs with ONE change: which
-// remembered calls a model is shown (system() now uses ./recall.mjs: only truly alike questions, or nothing).
+// remembered calls a model is shown (system() uses ./recall.mjs: truly alike questions first; when none, one call per
+// tool of other kinds, labelled as other kinds).
 // Everything else, the questions, the gate, the phases and the exam, is round 1's, word for word.
 //
 // (round 1's header follows)
@@ -30,7 +31,7 @@
 import { resolve, menu } from '../proof/vendor/reach/kernel.mjs';
 import { tonight, rng } from '../proof/vendor/reach/tasks.mjs';
 import { sameCall, remember } from '../proof/vendor/reach/chambers.mjs';
-import { recall } from './recall.mjs';     // ROUND 2: the one change
+import { shown } from './recall.mjs';      // ROUND 2: the one change (what a model is shown)
 
 export const SIZES = { perOld: 8, perPhase2: 6, perExam: 10, k: 4, stream: 4000 };
 // the hash task can make only seven different questions, so it cannot give fresh exam questions: it is left out
@@ -99,8 +100,11 @@ export const RAW_SYSTEM = 'Answer the question. Reply with only the answer — t
 /** system(memory, q, k) → what a model is told before the question: the tools, and up to k calls the estate itself
  *  wrote down for the questions most like this one (picked by code, by shared words). */
 export function system(memory, q, k = SIZES.k) {
-  const mem = recall(memory, q, k);
-  return mem.length ? BASE + '\nThings this estate has done before, and agreed on:\n' + mem.map((m) => `  for "${m.q}" the reply was:  ${m.call}`).join('\n') : BASE;
+  // ROUND 2: alike calls are shown as in round 1; when nothing is alike, calls of other kinds, one per tool, labelled
+  const s = shown(memory, q, k), line = (m) => `  for "${m.q}" the reply was:  ${m.call}`;
+  if (s.alike.length) return BASE + '\nThings this estate has done before, and agreed on:\n' + s.alike.map(line).join('\n');
+  if (s.others.length) return BASE + '\nThis estate has not met a question like this one yet. For OTHER kinds of question, it agreed on these (the right tool here may be a different one):\n' + s.others.map(line).join('\n');
+  return BASE;
 }
 
 /** gate(replies) → what the agreement gate makes of the replies to one question, in the order they were given:

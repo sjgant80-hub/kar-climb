@@ -17,11 +17,13 @@ lost, a small model reached for a wrong tool after being shown calls of other ki
 
 ## The one change
 
-A remembered call is shown only if its question is truly alike: the two questions' sets of words must overlap by
-at least 70% (shared words over all the words of both). If no remembered question is that alike, the model is shown
-nothing. The code is `proof2/recall.mjs`. Everything else is round 1's, word for word: the questions, the
+A remembered call is shown as before only if its question is truly alike: the two questions' sets of words must
+overlap by at least 70% (shared words over all the words of both). If no remembered question is that alike, the
+model is shown calls of other kinds of question instead, labelled as other kinds, and at most one call per tool,
+closest first. (The first design showed nothing in that case; the practice run below showed why that was wrong.)
+The code is `proof2/recall.mjs`. Everything else is round 1's, word for word: the questions, the
 models, the gate, the memory, the exam, the marking and the judge. `proof2/trial.mjs` differs from `proof/trial.mjs`
-in one import and in its version label, and a test holds that.
+in one import, in `system()` (what a model is shown) and in its version label, and a test holds that.
 
 The 70% was set from the question maker alone, before any round-2 run, on 17,252 pairs of its questions from a seed
 no run uses (424242). Questions of the same kind overlap by 75% or more. Questions of different kinds overlap by at
@@ -29,10 +31,12 @@ most 67%.
 
 ## What we expect, written down first
 
-The change should stop the earlier memory from hurting on new kinds. It does not give the pair anything new to use
-on a kind it has never met: for the first questions of a new kind, both pairs are now shown nothing. So the most
-likely result for K3 is a near tie, and a tie fails K3, because K3 needs a clear win. K9 needs K3, so it may fail
-too. This round is run to find out, not to turn the board green.
+Written before the first practice run: the change should stop the earlier memory from hurting on new kinds, and the
+most likely result for K3 is a near tie, which fails K3 (K3 needs a clear win). K9 needs K3, so it may fail too.
+
+Written after the first practice run, before the seal: with one labelled call per tool of other kinds, the earlier
+memory may now help a little on new kinds (it teaches the form of a call without four copies of one wrong tool), or
+it may still hurt. We do not know which. This round is run to find out, not to turn the board green.
 
 ## The tests
 
@@ -65,4 +69,11 @@ used, so round 2 can be set beside round 1.
 
 Anything a practice run leads to is written here before the seal, with the reason. Nothing after the seal.
 
-- Nothing yet.
+- **Practice run 202 (2 December 2026), with the first design (show nothing when nothing is alike).** On the
+  new kinds the result was the forecast tie: 11 agreed right with the head start, 11 from nothing. But the small
+  models lost round 1's main gain: the pair that wrote notes did no better than the pair that wrote nothing (17
+  against 17 of 60), and on the exam the lone pair's memory scored 30 of 100 against 28 with none (round 1's
+  practice run: 70 against 26). The calls of other kinds were not only the harm; they were also how the smallest
+  model learned to write a tool call at all. So, before the seal, the change was amended: when nothing is alike,
+  show calls of other kinds, labelled as such, at most one per tool. Run 202 is kept in `proof2/practice/` and is
+  never counted. A second practice run checks the amended design before the seal.

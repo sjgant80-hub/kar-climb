@@ -45,7 +45,7 @@ test('recall: only truly alike questions are shown, most alike first, and nothin
     m('What is the sum of the digits of 4567? Give the number only.', 'TOOL: digit_sum(4567)')];
   const q = 'How many times does the letter s appear in the word moss? Give the number only.';
   assert.equal(recall1(old, q, 4).length, 2, 'round 1 showed both, by shared words'); assert.deepEqual(recall(old, q, 4), [], 'round 2 shows neither');
-  assert.deepEqual(Object.keys(R).sort(), ['THRESHOLD', 'alike', 'recall']);
+  assert.deepEqual(Object.keys(R).sort(), ['THRESHOLD', 'alike', 'others', 'recall', 'shown']);
 });
 
 test('on the question maker\'s own questions, the mark keeps every same-kind pair and lets no other kind through', async () => {
@@ -63,14 +63,41 @@ test('on the question maker\'s own questions, the mark keeps every same-kind pai
 test('round 2\'s rules are round 1\'s but for the one change', () => {
   const a = text('proof2/trial.mjs').split('\n').filter((l) => !l.startsWith('//')), b = text('proof/trial.mjs').split('\n').filter((l) => !l.startsWith('//'));
   const norm = (l) => l.replace('../proof/vendor', './vendor');
-  const differ = a.map(norm).filter((l) => !b.includes(l));
-  assert.deepEqual(differ, ["import { sameCall, remember } from './vendor/reach/chambers.mjs';", "import { recall } from './recall.mjs';     // ROUND 2: the one change",
-    "  return { v: 'kar-climb-rsi-trial/2', seed: p.seed, old: p.old, fresh: p.fresh, sizes: SIZES, bodies: { small, big },"]);
+  const differ = a.map(norm).filter((l) => !b.includes(l)), gone = b.filter((l) => !a.map(norm).includes(l));
+  assert.deepEqual(differ, ["import { sameCall, remember } from './vendor/reach/chambers.mjs';", "import { shown } from './recall.mjs';      // ROUND 2: the one change (what a model is shown)",
+    "  // ROUND 2: alike calls are shown as in round 1; when nothing is alike, calls of other kinds, one per tool, labelled",
+    "  const s = shown(memory, q, k), line = (m) => `  for \"${m.q}\" the reply was:  ${m.call}`;",
+    "  if (s.alike.length) return BASE + '\\nThings this estate has done before, and agreed on:\\n' + s.alike.map(line).join('\\n');",
+    "  if (s.others.length) return BASE + '\\nThis estate has not met a question like this one yet. For OTHER kinds of question, it agreed on these (the right tool here may be a different one):\\n' + s.others.map(line).join('\\n');",
+    "  return BASE;",
+    "  return { v: 'kar-climb-rsi-trial/2', seed: p.seed, old: p.old, fresh: p.fresh, sizes: SIZES, bodies: { small, big },"], 'only the import, system() and the version label differ');
+  assert.deepEqual(gone, ["import { sameCall, remember, recall } from './vendor/reach/chambers.mjs';", "  const mem = recall(memory, q, k);",
+    "  return mem.length ? BASE + '\\nThings this estate has done before, and agreed on:\\n' + mem.map((m) => `  for \"${m.q}\" the reply was:  ${m.call}`).join('\\n') : BASE;",
+    "  return { v: 'kar-climb-rsi-trial/1', seed: p.seed, old: p.old, fresh: p.fresh, sizes: SIZES, bodies: { small, big },"]);
   for (const s of [1, 1001, 63065582]) assert.deepEqual(T2.plan(s), T1.plan(s), 'the same questions');
   assert.equal(T2.RAW_SYSTEM, T1.RAW_SYSTEM);
-  const mem = [{ q: 'What is 3 plus 4? Give the number only.', call: 'TOOL: add(3, 4)' }, { q: 'Is 7 a prime number? Answer yes or no.', call: 'TOOL: is_prime(7)' }];
-  assert.equal(T2.system(mem, 'What is 8 plus 9? Give the number only.'), T1.system([mem[0]], 'What is 8 plus 9? Give the number only.'), 'the same prompt when only the alike call is kept');
-  assert.equal(T2.system(mem, 'How many times does the letter s appear in the word moss? Give the number only.'), T1.system([], 'x'), 'nothing alike: the bare tool menu');
+  const mem = [{ q: 'What is 3 plus 4? Give the number only.', call: 'TOOL: add(3, 4)' }, { q: 'Is 7 a prime number? Answer yes or no.', call: 'TOOL: is_prime(7)' }, { q: 'Is 9 a prime number? Answer yes or no.', call: 'TOOL: is_prime(9)' }];
+  assert.equal(T2.system(mem, 'What is 8 plus 9? Give the number only.'), T1.system([mem[0]], 'What is 8 plus 9? Give the number only.'), 'alike: the same prompt as round 1 would give with only the alike call');
+  const other = T2.system(mem, 'How many times does the letter s appear in the word moss? Give the number only.');
+  assert.ok(other.startsWith(T1.system([], 'x')) && other.includes('For OTHER kinds of question') && other.includes('TOOL: add(3, 4)'));
+  assert.equal((other.match(/TOOL: is_prime/g) || []).length, 1, 'one call per tool');
+  assert.equal(T2.system([], 'x'), T1.system([], 'x'), 'an empty memory: the bare tool menu');
+});
+
+test('others: when nothing is alike, one call per tool, closest first; shown picks alike when there is any', () => {
+  const m = (q, call) => ({ q, call });
+  const mem = [m('red green blue', 'TOOL: add(1, 2)'), m('red green', 'TOOL: add(3, 4)'), m('red', 'TOOL: mod(5, 6)'), m('red green blue yellow', 'TOOL: weekday(2020-01-01)'), m('nothing here', 'TOOL: larger(1, 2)'), m('red green blue', 'not a tool call')];
+  assert.deepEqual(R.others(mem, 'red green blue black', 4).map((x) => x.call), ['TOOL: add(1, 2)', 'TOOL: weekday(2020-01-01)', 'not a tool call', 'TOOL: mod(5, 6)'], 'closest first (a tie of 3 shared words keeps the order written), one per tool (add appears once); a line that is not a call counts as a tool of its own');
+  assert.deepEqual(R.others(mem, 'red green blue black', 2).map((x) => x.call), ['TOOL: add(1, 2)', 'TOOL: weekday(2020-01-01)']);
+  assert.deepEqual(R.others(mem, 'red green blue', 4).map((x) => x.call)[0], 'TOOL: weekday(2020-01-01)', 'the same question is never shown');
+  assert.deepEqual(R.others(mem, 'x', 0), []); assert.deepEqual(R.others(mem, 'x', -2), []); assert.deepEqual(R.others(null, 'x', 4), []);
+  assert.deepEqual(R.others([m('a', 'TOOL: ADD(1)'), m('a b', 'TOOL: add(2)')], 'a b', 4).map((x) => x.call), ['TOOL: ADD(1)'], 'tool names are compared without capitals');
+  assert.deepEqual(R.others([m('b c', 'TOOL: one(1)'), m('a c', 'TOOL: two(2)')], 'c', 4).map((x) => x.call), ['TOOL: one(1)', 'TOOL: two(2)'], 'a tie keeps the order written');
+  const s1 = R.shown([m('What is 3 plus 4?', 'TOOL: add(3, 4)'), m('Is 7 prime?', 'TOOL: is_prime(7)')], 'What is 5 plus 6?', 4);
+  assert.deepEqual([s1.alike.length, s1.others.length], [1, 0]);
+  const s2 = R.shown([m('Is 7 prime?', 'TOOL: is_prime(7)')], 'What is 5 plus 6?', 4);
+  assert.deepEqual([s2.alike.length, s2.others.map((x) => x.call)], [0, ['TOOL: is_prime(7)']]);
+  assert.deepEqual(R.shown([], 'x', 4), { alike: [], others: [] });
 });
 
 // measured runs made by hand, as in round 1's tests: K11 compares phase-2 agreed-right counts on the new kinds
