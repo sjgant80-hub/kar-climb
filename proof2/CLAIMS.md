@@ -77,3 +77,9 @@ Anything a practice run leads to is written here before the seal, with the reaso
   model learned to write a tool call at all. So, before the seal, the change was amended: when nothing is alike,
   show calls of other kinds, labelled as such, at most one per tool. Run 202 is kept in `proof2/practice/` and is
   never counted. A second practice run checks the amended design before the seal.
+- **Practice run 203 (2 December 2026), with the amended design.** On the new kinds: 18 agreed right with the
+  head start, 18 from nothing, a tie, so the head start no longer hurts but does not clearly help. The pair that
+  wrote notes beat the pair that wrote nothing again (39 against 17 of 60). On the exam: the estate's memory 81, the
+  frozen twin 80, no memory 28, the lone pair 71, the big model alone 52; on the new kinds, the estate 31 against
+  the twin 30. Nothing was changed after this run: K3 and K4 may fail, and a second amendment chosen from practice
+  runs would be fitting the test. Run 203 is kept in `proof2/practice/` and is never counted.
