@@ -82,14 +82,16 @@ export function read(record) {
 const say = (v, what, a, b) => `${what}: ${b} right on ${v.challengerRight} of ${v.n}, ${a} on ${v.championRight}; it won ${v.wins} and lost ${v.losses} of the questions where they differed`;
 const versus = (a, b) => ({ ...verdict(a, b, BARS.alpha), n: a.length });
 const wait = (result) => CLAIMS.map((c) => ({ ...c, pass: null, result }));
+// a read() result: every exam a list of marks, and whole-number counts of lines, wrong lines and stops for every arm
+const isRun = (r) => EXAMS.every((a) => Array.isArray(get(get(r, 'exams'), a))) && ['lines', 'wrong', 'vetoes'].every((k) => ARMS.every((a) => Number.isInteger(get(get(r, k), a))));
 
 /** rule(measured) → the verdicts on R1 to R5. Anything that is not a read() result is "not a whole run". */
 export function rule(measured) {
-  try { return ruled(measured); } catch { return wait('a record on file is not a whole run'); }
+  try { return ruled(measured); } catch { return wait('a record on file cannot be read'); }
 }
 
 function ruled(measured) {
-  const runs = list(measured), whole = runs.filter((r) => r !== null && typeof r === 'object' && typeof r.exams === 'object' && typeof r.lines === 'object');
+  const runs = list(measured), whole = runs.filter(isRun);
   if (runs.length === 0) return wait('the runs have not been made');
   if (whole.length !== runs.length) return wait('a record on file is not a whole run');
   if (new Set(whole.map((r) => r.seed)).size !== whole.length) return wait('the same run is on file twice');

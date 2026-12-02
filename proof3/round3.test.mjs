@@ -115,6 +115,39 @@ test('nothing is ruled on before three whole runs of the same models, and garbag
   assert.equal(verdicts(RECS, { sha256: 'a'.repeat(64), random: 'b'.repeat(64), bodies: BODIES })[0].result, 'a run on file is not one the seal named');
 });
 
+test('the exam is marked as round 1 marks it: right only when a tool call ran and landed on the answer', () => {
+  // in the made-up world a reply is the right call, or a call that runs and is wrong: so right means "is the right call"
+  for (const r of RECS) {
+    const m = read(r), key = plan(r.seed).exam, call = (t) => `TOOL: ${t.tool}(${t.args.join(', ')})`;
+    for (const arm of EXAMS) assert.deepEqual(m.exams[arm], r.exams[arm].map((x, i) => x.reply === call(key[i])), `${r.seed} ${arm}`);
+  }
+  const t = copy(RECS[0]), key = plan(t.seed).exam, right = `TOOL: ${key[0].tool}(${key[0].args.join(', ')})`;
+  t.exams.C[0].reply = `ANSWER: ${key[0].answer}`; t.exams.C[1].reply = 'TOOL: nosuch(1)'; t.exams.C[2].reply = 'TOOL: is_prime(not a number)'; t.exams.C[3].reply = right;
+  assert.deepEqual(read(t).exams.C.slice(0, 4), [false, false, false, key[3].answer === key[0].answer], 'an answer without a tool, no such tool, a tool that fails: all wrong');
+});
+
+test('read() refuses a record that is not a whole run of its seed, each way on its own', () => {
+  const bad = [
+    (r) => { r.bodies.small = ['s0']; }, (r) => { r.bodies.small = ['s0', '']; }, (r) => { r.bodies.small = ['s0', 's0']; },
+    (r) => { r.bodies.big = ''; }, (r) => { r.bodies.big = 's1'; }, (r) => { r.seed = r.seed + 0.5; },
+    (r) => { r.old = r.old.slice(1); }, (r) => { r.fresh = r.fresh.slice(1); },
+    (r) => { r.phase2.D[0].id = 'x'; }, (r) => { r.phase2.K[0].fired = []; }, (r) => { r.exams.C[0].id = 'x'; },
+  ];
+  for (const [i, change] of bad.entries()) { const r = copy(RECS[0]); change(r); assert.equal(read(r), null, `case ${i}`); }
+  assert.ok(read(copy(RECS[0])), 'and the record as made reads');
+});
+
+test('rule(): a run that is not a read() result is "not a whole run"; one that breaks the count "cannot be read"', () => {
+  const ok = [counts(1), counts(2)], why = (x) => rule(x)[0].result;
+  assert.equal(why([...ok, { ...counts(3), lines: undefined }]), 'a record on file is not a whole run', 'no lines');
+  assert.equal(why([...ok, { ...counts(3), exams: undefined }]), 'a record on file is not a whole run', 'no exams');
+  assert.equal(why([...ok, 'x']), 'a record on file is not a whole run');
+  assert.equal(why([...ok, { ...counts(3), exams: {} }]), 'a record on file is not a whole run', 'exams with nothing in them');
+  assert.equal(why([...ok, { ...counts(3), wrong: { D: 0, K: 1 } }]), 'a record on file is not a whole run', 'a count missing');
+  assert.equal(why([...ok, { ...counts(3), vetoes: { D: 0, K: 0, KA: 0.5, DA: 0 } }]), 'a record on file is not a whole run', 'a count that is not whole');
+  assert.equal(why([1, 2, 3].map((x) => ({ ...counts(x), small: undefined }))), 'a record on file cannot be read', 'whole in shape, but with no models to name');
+});
+
 test('a record changed after the run is caught: as a mismatch, or as not a whole run', () => {
   const r = copy(RECS[0]), m0 = read(r);
   r.anchor = r.anchor.slice(1); assert.equal(read(r).mismatches, m0.mismatches + 1, 'the anchor\'s questions');
