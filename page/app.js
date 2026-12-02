@@ -42,7 +42,7 @@ function lines() {
   return [`Round 1: ${m.runs} sealed runs. Nobody picked the questions. ${pass} of the ten tests passed${fail.length ? `, and ${fail.length} failed` : ''}. Every reply is on file, so you can judge it again below.`,
     `${pass} of the ten tests passed. With no memory the smallest model was right on ${m.none} of ${m.n} exam questions. With the estate's own memory, ${m.estate}.${failed}`,
     `What the numbers mean. Two small models, left alone with no answers, wrote ${m.linesD} lines of memory. With those lines the smallest one was right on ${m.pair} of ${m.n}, against ${m.none} with none. ${passed('K1') ? 'So it taught itself from nothing.' : 'That did not pass the test.'}`,
-    `After the big model left, the estate went on writing. On the new kinds of question it was right on ${m.estateFresh} of ${m.freshN}. Its frozen twin, which stopped learning then, was right on ${m.twinFresh}. ${passed('K4') ? 'So it kept improving alone.' : 'That did not pass the test.'}`];
+    `After the big model left, the estate kept writing. On new kinds it was right on ${m.estateFresh} of ${m.freshN}; its frozen twin, which stopped learning then, on ${m.twinFresh}. ${passed('K4') ? (formFails(st).includes('K4') ? "By the sealed marks it kept improving alone; with the reply's form forgiven, it did not." : 'So it kept improving alone.') : 'That did not pass the test.'}`];
 }
 
 function receipts() {

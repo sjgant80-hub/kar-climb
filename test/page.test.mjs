@@ -97,6 +97,7 @@ test('the page as it stands says no more than the records on file', () => {
   // round 1 in its own words: self-improvement and the recursive part
   const v1 = Object.fromEntries(s.verdicts.map((v) => [v.id, v]));
   if (v1.K3.pass === false) assert.ok(text.includes('the recursive part (K2, K3 and K4) did not: K3 failed.'));
+  if (s.form && s.form.tests.K4.pass === false && v1.K4.pass) assert.ok(text.includes("By the sealed marks it kept improving alone; with the reply's form forgiven, it did not.") && !text.includes('So it kept improving alone.'), 'K4 is not said to hold plainly when the form check breaks it');
   // round 1's tests in view: a pass shows its name and tag; a failure keeps its result; every result is behind the click
   const stackHTML = html.slice(html.indexOf('id="claimStack"'), html.indexOf('<details', html.indexOf('id="claimStack"')));
   for (const v of s.verdicts.filter((x) => x.pass !== null)) assert.equal(stackHTML.includes(esc(v.result)), v.pass === false, `${v.id}: its result is in view only when it failed`);
