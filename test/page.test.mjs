@@ -63,7 +63,7 @@ test('the page as it stands says no more than the records on file', () => {
 
 // a scratch copy of the build, sealed, with a made-up random number and three made-up runs of the seeds those two give
 const SEALED_AT = '2026-01-03T10:00:00.000Z', RANDOM = 'c0ffee'.repeat(10) + 'beef';
-async function rehearse(skill, change = () => {}, { withRandom = true, withRuns = true, pushedAt = '2026-01-03T10:04:30Z' } = {}) {
+async function rehearse(skill, change = () => {}, { withRandom = true, withRuns = true, pushedAt = '2026-01-03T10:04:30Z', noteOn = null } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'rsi-page-'));
   for (const d of ['proof', 'page', 'vendor/house']) cpSync(join(ROOT, d), join(dir, d), { recursive: true, filter: (src) => !/[\\/](\.kept|runs|practice|again)([\\/]|$)/.test(src) && !/SEAL\.json$|BEACON\.json$|seal-pushed\.json$|earlier-seals\.json$/.test(src) });
   writeFileSync(join(dir, 'ledger.jsonl'), '{"night":"20260101","kept":null,"why":"made up"}\n{"night":"20260102","kept":{"who":"x"},"why":"made up"}\n');
@@ -79,6 +79,8 @@ async function rehearse(skill, change = () => {}, { withRandom = true, withRuns 
     change(rec);
     writeFileSync(join(dir, 'proof/runs', seed + '.json'), JSON.stringify(rec));
   }
+  if (noteOn !== null) writeFileSync(join(dir, 'proof/run-notes.json'), JSON.stringify({ note: 'made up', [seeds(seal.sha256, RANDOM)[noteOn]]: { said: 'Something made up happened on the laptop during this run.', evidence: 'made up' }, 999: { said: 'A note on a run that is not on file.', evidence: 'made up' } }));
+  else rmSync(join(dir, 'proof/run-notes.json'), { force: true });
   mkdirSync(join(dir, 'data'), { recursive: true });
   writeFileSync(join(dir, 'data/state.json'), stateNow(dir));
   return { dir, html: await page(dir), state: JSON.parse(stateNow(dir)) };
@@ -104,7 +106,8 @@ test('with made-up runs of an estate that learns, the page says what they show, 
     assert.ok(text.includes('By GitHub\'s own clock the seal reached GitHub on 2026-01-03 at 10:04 UTC, 25 minutes before that number came out') && seen(r.html).includes('href="https://github.com/sjgant80-hub/kar-climb/actions/runs/1"'));
     for (const x of s.runs) assert.ok(text.includes(`Run ${x.seed} `) && seen(r.html).includes(`href="proof/runs/${x.seed}.json"`), 'each run is on the page with a link to its replies');
     assert.ok(text.includes('One question, followed through a real run') && text.includes('Phase 2, the big model gone.') && text.includes(s.trace.learnt.q) && text.includes(s.trace.exam.q));
-    assert.ok(text.includes('about 1.5 seconds from the smallest model and 9.5 from the big one'));
+    assert.ok(text.includes('about 1.5 seconds from the smallest model and 9.5 from the big one, loading included. Against the big model alone.'), 'no run was noted, so the times are not called rough');
+    assert.deepEqual(r.state.notes, {});
     assert.ok(text.includes('Its record is one line a night, in the ledger') && !text.includes('nights on file'), 'the nightly ledger is not baked: it grows every night and is read live');
     assert.ok(text.includes(`node proof/run.mjs --again ${s.seal.seeds[0]}`));
     assert.ok(text.includes('small models you own can teach themselves that job'));
@@ -133,11 +136,15 @@ test('with made-up runs of an estate that does not learn, the page says so in re
 
 test('a record that was changed after the run shows on the page as a broken test, not as a result', async () => {
   let n = 0;
-  const r = await rehearse(LEARNS, (rec) => { if (n++ === 0) rec.phase2D[0].by = 'nobody'; });
+  const r = await rehearse(LEARNS, (rec) => { if (n++ === 0) rec.phase2D[0].by = 'nobody'; }, { noteOn: 1 });
   try {
     const k10 = r.state.verdicts.find((v) => v.id === 'K10');
     assert.equal(k10.pass, false); assert.ok(k10.result.endsWith('1 mismatches'));
     assert.ok(shown(r.html).includes('Mismatches: 1.') && (seen(r.html).match(/class="srow red"/g) || []).length >= 2, 'the run with the mismatch and the failed test are both red');
+    // a note on a run is shown beside that run, and the times are then called rough; a note on a run not on file is not shown
+    const text = shown(r.html);
+    assert.deepEqual(Object.keys(r.state.notes), [String(r.state.seal.seeds[1])]);
+    assert.ok(text.includes('A note on this run. Something made up happened on the laptop during this run.') && text.includes('One run was disturbed while being made, so read the times as rough.') && !text.includes('A note on a run that is not on file.'));
   } finally { rmSync(r.dir, { recursive: true, force: true }); }
 });
 

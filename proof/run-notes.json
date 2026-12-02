@@ -1,0 +1,11 @@
+{
+ "note": "Things that happened on the laptop while a sealed run was being made, written down by hand with the evidence. A sealed run is made once: it is not thrown away and made again because something happened. It is kept, and what happened is said here and on the page.",
+ "31691106": {
+  "said": "While this run was being made, other work ran on the same laptop: one call to the big model at 14:55 UTC (about 25 seconds), and from about 15:25 UTC to the end of the run at 15:32 UTC, test runs and a restart of another program. None of it was part of the trial, and none of it could change what a model said. It may have slowed some replies, so read this run's times as rough.",
+  "evidence": "The other program's own receipt for the 14:55 call (qwen2.5:7b, 30 tokens in, 4 out, 24,870 ms, logged 2026-12-02T14:55:46Z), and the reports of the session that did the other work (tests from about 15:25, a restart at 15:31, no model called). This run began at 14:49 UTC and was written at 15:32:48 UTC."
+ },
+ "90895119": {
+  "said": "For the first few minutes of this run (15:32 to 15:36 UTC), other work ran on the same laptop: test runs and part of a mutation gate on another project. No model was called by it, and none of it could change what a model said. It may have slowed some early replies, so read this run's times as rough.",
+  "evidence": "The report of the session that did the work: tests from about 15:25, a mutation gate from about 15:35, stopped at 15:36:06 UTC, no model called. This run began at 15:32:48 UTC."
+ }
+}

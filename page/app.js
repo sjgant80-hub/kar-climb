@@ -57,7 +57,7 @@ function receipts() {
 
 const examLine = (r) => `Exam, of ${r.questions.exam}: no memory ${r.exam.noMemory.all}, lone pair ${r.exam.lonePair.all}, frozen twin ${r.exam.frozenTwin.all}, the estate ${r.exam.estate.all}, the big model from its own weights ${r.exam.bigRaw.all}.`;
 function runRows(runs, dir) {
-  return runs.filter(Boolean).map((r, i) => `<div class="srow ${r.mismatches ? 'red' : ''}"><div class="d">${String(i + 1).padStart(2, '0')}</div><div class="nm"><b>Run ${r.seed}</b><span>Old kinds: ${esc(kindsOf(r.old))}. New kinds: ${esc(kindsOf(r.fresh))}. ${examLine(r)} Phase 2, agreed and right, of ${r.questions.phase2}: writing nothing ${r.phase2.writingNothing.all}, from nothing ${r.phase2.fromNothing.all}, with a head start ${r.phase2.headStart.all}. Memory lines: the estate ${r.lines.A} (${r.wrongLines.A} wrong), the lone pair ${r.lines.D} (${r.wrongLines.D} wrong). The big model was called ${r.phase1.bigFirst} times, then ${r.phase1.bigSecond}. Mismatches: ${r.mismatches}.${r.meta && Number.isInteger(r.meta.replies) ? ` ${r.meta.replies} replies.` : ''}</span><a class="src" href="${dir}/${r.seed}.json">every reply of this run ↗</a></div></div>`).join('');
+  return runs.filter(Boolean).map((r, i) => `<div class="srow ${r.mismatches ? 'red' : ''}"><div class="d">${String(i + 1).padStart(2, '0')}</div><div class="nm"><b>Run ${r.seed}</b><span>Old kinds: ${esc(kindsOf(r.old))}. New kinds: ${esc(kindsOf(r.fresh))}. ${examLine(r)} Phase 2, agreed and right, of ${r.questions.phase2}: writing nothing ${r.phase2.writingNothing.all}, from nothing ${r.phase2.fromNothing.all}, with a head start ${r.phase2.headStart.all}. Memory lines: the estate ${r.lines.A} (${r.wrongLines.A} wrong), the lone pair ${r.lines.D} (${r.wrongLines.D} wrong). The big model was called ${r.phase1.bigFirst} times, then ${r.phase1.bigSecond}. Mismatches: ${r.mismatches}.${r.meta && Number.isInteger(r.meta.replies) ? ` ${r.meta.replies} replies.` : ''}${S.state && S.state.notes && S.state.notes[r.seed] ? ` <b>A note on this run.</b> ${esc(S.state.notes[r.seed])}` : ''}</span><a class="src" href="${dir}/${r.seed}.json">every reply of this run ↗</a></div></div>`).join('');
 }
 
 function traceHTML() {
@@ -79,7 +79,8 @@ function forWhom() {
     P('For the technology lead.', 'Open code and three local models. Every reply is published, and your browser can rule on it again.')].join('');
   const by = {}; for (const r of S.state.runs) for (const [k, x] of Object.entries((r.meta && r.meta.byModel) || {})) { by[k] = by[k] || { asked: 0, seconds: 0 }; by[k].asked += x.asked; by[k].seconds += x.seconds; }
   const per = (k) => (by[k] && by[k].asked > 0 ? (by[k].seconds / by[k].asked).toFixed(1) : null), sa = per(m.smallest), sb = per(m.bigName);
-  const time = sa && sb ? ` On this laptop a reply took about ${sa} seconds from the smallest model and ${sb} from the big one, loading included.` : '';
+  const disturbed = Object.keys(S.state.notes || {}).length;
+  const time = sa && sb ? ` On this laptop a reply took about ${sa} seconds from the smallest model and ${sb} from the big one, loading included.${disturbed ? ` ${disturbed === 1 ? 'One run was' : disturbed + ' runs were'} disturbed while being made, so read the times as rough.` : ''}` : '';
   const improves = passed('K1') && passed('K5');
   return [
     P('For whoever runs the work.', `With no memory, the smallest model was right on ${m.none} of ${m.n} exam questions. With the memory the estate wrote itself, it was right on ${m.estate}. Nobody marked or labelled anything along the way.`),

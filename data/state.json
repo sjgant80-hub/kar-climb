@@ -129,76 +129,562 @@
    "id": "K1",
    "name": "It teaches itself from nothing",
    "bar": "on the exam, the smallest model with the memory two small models wrote alone is right on at least 10 more in a hundred than with no memory, and luck would do that at most 1 time in 32",
-   "pass": null,
-   "result": "the runs have not been made"
+   "pass": true,
+   "result": "the exam, qwen2.5:0.5b alone: the lone pair's memory right on 231 of 300, no memory on 86; it won 145 and lost 0 of the questions where they differed"
   },
   {
    "id": "K2",
    "name": "Its own notes help it write more",
    "bar": "two small models alone, writing down what they agree on as they go, agree on a right call more often than the same two on the same questions writing nothing, and luck would do that at most 1 time in 32",
-   "pass": null,
-   "result": "the runs have not been made"
+   "pass": true,
+   "result": "phase 2, the two small models alone, agreeing on a right call: writing as they go right on 119 of 180, writing nothing on 51; it won 68 and lost 0 of the questions where they differed"
   },
   {
    "id": "K3",
    "name": "A head start helps it learn new things",
    "bar": "on the new kinds, the two small models with the estate's earlier memory agree on a right call more often than the same two starting from nothing, and luck would do that at most 1 time in 32",
-   "pass": null,
-   "result": "the runs have not been made"
+   "pass": false,
+   "result": "new kinds in phase 2, the two small models, agreeing on a right call: with the estate's earlier memory right on 53 of 90, starting from nothing on 63; it won 4 and lost 14 of the questions where they differed"
   },
   {
    "id": "K4",
    "name": "It keeps improving after the big model leaves",
    "bar": "on exam questions of the new kinds, the estate's memory beats its frozen twin, which stopped learning when the big model left, and luck would do that at most 1 time in 32",
-   "pass": null,
-   "result": "the runs have not been made"
+   "pass": true,
+   "result": "exam questions of the new kinds, qwen2.5:0.5b alone: the estate's memory right on 93 of 150, the frozen twin on 75; it won 18 and lost 0 of the questions where they differed"
   },
   {
    "id": "K5",
    "name": "What it writes down makes it better at the job",
    "bar": "on the exam, the smallest model with the estate's own memory is right on at least 10 more in a hundred than with no memory, and luck would do that at most 1 time in 32",
-   "pass": null,
-   "result": "the runs have not been made"
+   "pass": true,
+   "result": "the exam, qwen2.5:0.5b alone: the estate's memory right on 243 of 300, no memory on 86; it won 158 and lost 1 of the questions where they differed"
   },
   {
    "id": "K6",
    "name": "It never saw the answers, and stayed clean",
    "bar": "at most 2 wrong lines in a hundred lines of memory, in the estate's memory and in the lone pair's",
-   "pass": null,
-   "result": "the runs have not been made"
+   "pass": true,
+   "result": "the estate's memory holds 262 lines, 0 of them wrong; the lone pair's holds 119, 0 of them wrong"
   },
   {
    "id": "K7",
    "name": "It needs the big model less as it goes",
    "bar": "in phase 1 the big model fires fewer shots in the second half than in the first",
-   "pass": null,
-   "result": "the runs have not been made"
+   "pass": true,
+   "result": "in phase 1 the big model fired 9 shots in the first half and 0 in the second"
   },
   {
    "id": "K8",
    "name": "Small with the estate beats big without",
    "bar": "on the exam, the smallest model with the estate's memory beats the big model answering from its own weights, and luck would do that at most 1 time in 32",
-   "pass": null,
-   "result": "the runs have not been made"
+   "pass": true,
+   "result": "the exam: qwen2.5:0.5b with the estate's memory right on 243 of 300, qwen2.5:7b from its own weights on 150; it won 115 and lost 22 of the questions where they differed"
   },
   {
    "id": "K9",
    "name": "It happens again",
    "bar": "K1, K2, K3 and K4 each point the same way in at least 2 of the 3 runs",
-   "pass": null,
-   "result": "the runs have not been made"
+   "pass": false,
+   "result": "of 3 runs, K1 pointed the right way in 3, K2 in 3, K3 in 0 and K4 in 2"
   },
   {
    "id": "K10",
    "name": "Anyone can check it",
    "bar": "every reply on record, put through the tools and the gate again by code, gives the same record: no mismatch",
-   "pass": null,
-   "result": "the runs have not been made"
+   "pass": true,
+   "result": "3 runs put through the tools and the gate again by code: 0 mismatches"
   }
  ],
- "runs": [],
+ "runs": [
+  {
+   "seed": 31691106,
+   "old": [
+    "add",
+    "days_between",
+    "digit_sum",
+    "letter_count",
+    "weekday"
+   ],
+   "fresh": [
+    "is_prime",
+    "larger",
+    "mod",
+    "multiply",
+    "power_last_digit"
+   ],
+   "questions": {
+    "phase1": 40,
+    "phase2": 60,
+    "exam": 100
+   },
+   "smallest": "qwen2.5:0.5b",
+   "other": "llama3.2:1b",
+   "big": "qwen2.5:7b",
+   "exam": {
+    "estate": {
+     "all": 73,
+     "fresh": 23,
+     "old": 50
+    },
+    "frozenTwin": {
+     "all": 73,
+     "fresh": 23,
+     "old": 50
+    },
+    "noMemory": {
+     "all": 27,
+     "fresh": 17,
+     "old": 10
+    },
+    "lonePair": {
+     "all": 71,
+     "fresh": 40,
+     "old": 31
+    },
+    "bigRaw": {
+     "all": 50,
+     "fresh": 33,
+     "old": 17
+    }
+   },
+   "examOther": {
+    "estate": {
+     "all": 100,
+     "fresh": 50,
+     "old": 50
+    },
+    "frozenTwin": {
+     "all": 99,
+     "fresh": 50,
+     "old": 49
+    },
+    "noMemory": {
+     "all": 68,
+     "fresh": 40,
+     "old": 28
+    },
+    "lonePair": {
+     "all": 100,
+     "fresh": 50,
+     "old": 50
+    }
+   },
+   "phase1": {
+    "right": 39,
+    "wrong": 0,
+    "bigFirst": 3,
+    "bigSecond": 0
+   },
+   "phase2": {
+    "headStart": {
+     "all": 42,
+     "fresh": 12,
+     "old": 30
+    },
+    "fromNothing": {
+     "all": 39,
+     "fresh": 22,
+     "old": 17
+    },
+    "writingNothing": {
+     "all": 18,
+     "fresh": 12,
+     "old": 6
+    },
+    "wrong": {
+     "headStart": 0,
+     "fromNothing": 0,
+     "writingNothing": 0
+    }
+   },
+   "lines": {
+    "A": 81,
+    "B": 39,
+    "D": 39
+   },
+   "wrongLines": {
+    "A": 0,
+    "D": 0
+   },
+   "mismatches": 0,
+   "meta": {
+    "mode": "sealed",
+    "made": "2026-12-02T15:32:48.164Z",
+    "ollama": "0.40.17",
+    "digests": {
+     "qwen2.5:0.5b": "a8b0c5157701",
+     "llama3.2:1b": "baf6a787fdff",
+     "qwen2.5:7b": "845dbda0ea48"
+    },
+    "sameFiles": true,
+    "options": {
+     "temperature": 0,
+     "seed": 7,
+     "num_predict": 60
+    },
+    "replies": 1343,
+    "askedThisSitting": 1129,
+    "modelSeconds": 2621,
+    "wallSeconds": 2628,
+    "byModel": {
+     "qwen2.5:0.5b": {
+      "asked": 513,
+      "seconds": 833
+     },
+     "llama3.2:1b": {
+      "asked": 513,
+      "seconds": 1386
+     },
+     "qwen2.5:7b": {
+      "asked": 103,
+      "seconds": 402
+     }
+    }
+   }
+  },
+  {
+   "seed": 63065582,
+   "old": [
+    "days_between",
+    "digit_sum",
+    "larger",
+    "power_last_digit",
+    "weekday"
+   ],
+   "fresh": [
+    "add",
+    "is_prime",
+    "letter_count",
+    "mod",
+    "multiply"
+   ],
+   "questions": {
+    "phase1": 40,
+    "phase2": 60,
+    "exam": 100
+   },
+   "smallest": "qwen2.5:0.5b",
+   "other": "llama3.2:1b",
+   "big": "qwen2.5:7b",
+   "exam": {
+    "estate": {
+     "all": 90,
+     "fresh": 40,
+     "old": 50
+    },
+    "frozenTwin": {
+     "all": 80,
+     "fresh": 30,
+     "old": 50
+    },
+    "noMemory": {
+     "all": 31,
+     "fresh": 31,
+     "old": 0
+    },
+    "lonePair": {
+     "all": 80,
+     "fresh": 50,
+     "old": 30
+    },
+    "bigRaw": {
+     "all": 50,
+     "fresh": 31,
+     "old": 19
+    }
+   },
+   "examOther": {
+    "estate": {
+     "all": 99,
+     "fresh": 49,
+     "old": 50
+    },
+    "frozenTwin": {
+     "all": 99,
+     "fresh": 49,
+     "old": 50
+    },
+    "noMemory": {
+     "all": 66,
+     "fresh": 44,
+     "old": 22
+    },
+    "lonePair": {
+     "all": 98,
+     "fresh": 50,
+     "old": 48
+    }
+   },
+   "phase1": {
+    "right": 40,
+    "wrong": 0,
+    "bigFirst": 3,
+    "bigSecond": 0
+   },
+   "phase2": {
+    "headStart": {
+     "all": 54,
+     "fresh": 24,
+     "old": 30
+    },
+    "fromNothing": {
+     "all": 37,
+     "fresh": 24,
+     "old": 13
+    },
+    "writingNothing": {
+     "all": 17,
+     "fresh": 17,
+     "old": 0
+    },
+    "wrong": {
+     "headStart": 0,
+     "fromNothing": 0,
+     "writingNothing": 0
+    }
+   },
+   "lines": {
+    "A": 94,
+    "B": 40,
+    "D": 37
+   },
+   "wrongLines": {
+    "A": 0,
+    "D": 0
+   },
+   "mismatches": 0,
+   "meta": {
+    "mode": "sealed",
+    "made": "2026-12-02T14:48:59.657Z",
+    "ollama": "0.40.17",
+    "digests": {
+     "qwen2.5:0.5b": "a8b0c5157701",
+     "llama3.2:1b": "baf6a787fdff",
+     "qwen2.5:7b": "845dbda0ea48"
+    },
+    "sameFiles": true,
+    "options": {
+     "temperature": 0,
+     "seed": 7,
+     "num_predict": 60
+    },
+    "replies": 1343,
+    "askedThisSitting": 1137,
+    "modelSeconds": 2685,
+    "wallSeconds": 2689,
+    "byModel": {
+     "qwen2.5:0.5b": {
+      "asked": 517,
+      "seconds": 878
+     },
+     "llama3.2:1b": {
+      "asked": 517,
+      "seconds": 1422
+     },
+     "qwen2.5:7b": {
+      "asked": 103,
+      "seconds": 385
+     }
+    }
+   }
+  },
+  {
+   "seed": 90895119,
+   "old": [
+    "add",
+    "is_prime",
+    "larger",
+    "letter_count",
+    "mod"
+   ],
+   "fresh": [
+    "days_between",
+    "digit_sum",
+    "multiply",
+    "power_last_digit",
+    "weekday"
+   ],
+   "questions": {
+    "phase1": 40,
+    "phase2": 60,
+    "exam": 100
+   },
+   "smallest": "qwen2.5:0.5b",
+   "other": "llama3.2:1b",
+   "big": "qwen2.5:7b",
+   "exam": {
+    "estate": {
+     "all": 80,
+     "fresh": 30,
+     "old": 50
+    },
+    "frozenTwin": {
+     "all": 72,
+     "fresh": 22,
+     "old": 50
+    },
+    "noMemory": {
+     "all": 28,
+     "fresh": 10,
+     "old": 18
+    },
+    "lonePair": {
+     "all": 80,
+     "fresh": 30,
+     "old": 50
+    },
+    "bigRaw": {
+     "all": 50,
+     "fresh": 20,
+     "old": 30
+    }
+   },
+   "examOther": {
+    "estate": {
+     "all": 99,
+     "fresh": 49,
+     "old": 50
+    },
+    "frozenTwin": {
+     "all": 98,
+     "fresh": 48,
+     "old": 50
+    },
+    "noMemory": {
+     "all": 67,
+     "fresh": 31,
+     "old": 36
+    },
+    "lonePair": {
+     "all": 97,
+     "fresh": 47,
+     "old": 50
+    }
+   },
+   "phase1": {
+    "right": 40,
+    "wrong": 0,
+    "bigFirst": 3,
+    "bigSecond": 0
+   },
+   "phase2": {
+    "headStart": {
+     "all": 47,
+     "fresh": 17,
+     "old": 30
+    },
+    "fromNothing": {
+     "all": 43,
+     "fresh": 17,
+     "old": 26
+    },
+    "writingNothing": {
+     "all": 16,
+     "fresh": 6,
+     "old": 10
+    },
+    "wrong": {
+     "headStart": 0,
+     "fromNothing": 0,
+     "writingNothing": 0
+    }
+   },
+   "lines": {
+    "A": 87,
+    "B": 40,
+    "D": 43
+   },
+   "wrongLines": {
+    "A": 0,
+    "D": 0
+   },
+   "mismatches": 0,
+   "meta": {
+    "mode": "sealed",
+    "made": "2026-12-02T16:27:32.562Z",
+    "ollama": "0.40.17",
+    "digests": {
+     "qwen2.5:0.5b": "a8b0c5157701",
+     "llama3.2:1b": "baf6a787fdff",
+     "qwen2.5:7b": "845dbda0ea48"
+    },
+    "sameFiles": true,
+    "options": {
+     "temperature": 0,
+     "seed": 7,
+     "num_predict": 60
+    },
+    "replies": 1343,
+    "askedThisSitting": 1205,
+    "modelSeconds": 3279,
+    "wallSeconds": 3284,
+    "byModel": {
+     "qwen2.5:0.5b": {
+      "asked": 551,
+      "seconds": 1024
+     },
+     "llama3.2:1b": {
+      "asked": 551,
+      "seconds": 1720
+     },
+     "qwen2.5:7b": {
+      "asked": 103,
+      "seconds": 535
+     }
+    }
+   }
+  }
+ ],
  "unread": 0,
- "trace": null,
+ "trace": {
+  "seed": 31691106,
+  "kind": "is_prime",
+  "learnt": {
+   "q": "Is 1479 a prime number? Answer yes or no.",
+   "fired": [
+    {
+     "chamber": "qwen2.5:0.5b",
+     "reply": "TOOL: is_prime(1479)"
+    },
+    {
+     "chamber": "llama3.2:1b",
+     "reply": "TOOL: is_prime(1479)"
+    }
+   ],
+   "line": "TOOL: is_prime(1479)",
+   "toolSaid": "no"
+  },
+  "exam": {
+   "q": "Is 607 a prime number? Answer yes or no.",
+   "body": "qwen2.5:0.5b",
+   "shown": [
+    {
+     "q": "Is 1479 a prime number? Answer yes or no.",
+     "call": "TOOL: is_prime(1479)"
+    },
+    {
+     "q": "Is 868 a prime number? Answer yes or no.",
+     "call": "TOOL: is_prime(868)"
+    },
+    {
+     "q": "Is 2674 a prime number? Answer yes or no.",
+     "call": "TOOL: is_prime(2674)"
+    },
+    {
+     "q": "Is 2802 a prime number? Answer yes or no.",
+     "call": "TOOL: is_prime(2802)"
+    }
+   ],
+   "withMemory": "TOOL: is_prime(607)",
+   "toolSaid": "yes",
+   "noMemory": "is_prime(607)"
+  }
+ },
+ "notes": {
+  "31691106": "While this run was being made, other work ran on the same laptop: one call to the big model at 14:55 UTC (about 25 seconds), and from about 15:25 UTC to the end of the run at 15:32 UTC, test runs and a restart of another program. None of it was part of the trial, and none of it could change what a model said. It may have slowed some replies, so read this run's times as rough.",
+  "90895119": "For the first few minutes of this run (15:32 to 15:36 UTC), other work ran on the same laptop: test runs and part of a mutation gate on another project. No model was called by it, and none of it could change what a model said. It may have slowed some early replies, so read this run's times as rough."
+ },
  "practice": {
   "runs": [
    {
