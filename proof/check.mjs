@@ -22,10 +22,13 @@ export function state(root = join(HERE, '..')) {
   const sealWrong = seal ? check(root) : [], rnd = seal ? random(root) : null, runs = records(P, 'runs'), prac = records(P, 'practice'), again = records(P, 'again');
   const earlier = existsSync(join(P, 'earlier-seals.json')) ? json(join(P, 'earlier-seals.json')) : [];
   const bodies = json(join(P, 'bodies.json'));
+  // GitHub's own record of when the seal's commit reached it (the gate run it started), when that is on file
+  const pushed = seal && existsSync(join(P, 'seal-pushed.json')) ? json(join(P, 'seal-pushed.json')) : null;
   const traced = runs.map(trace).find((t) => t !== null);
   return { v: 'kar-climb-rsi-state/1', bars: BARS, need: NEED, claims: CLAIMS, sizes: SIZES, kinds: kinds(),
     bodies: { small: bodies.small, big: bodies.big, digests: bodies.digests },
-    seal: seal ? { sha256: seal.sha256, sealed: seal.sealed, beacon: seal.beacon, random: rnd, seeds: seeds(seal.sha256, rnd), bodies: seal.bodies, holds: sealWrong.length === 0, wrong: sealWrong } : null,
+    seal: seal ? { sha256: seal.sha256, sealed: seal.sealed, beacon: seal.beacon, random: rnd, seeds: seeds(seal.sha256, rnd), bodies: seal.bodies, holds: sealWrong.length === 0, wrong: sealWrong,
+      pushed: pushed ? { commit: pushed.commit, created: pushed.created, url: pushed.url } : null } : null,
     earlierSeals: earlier.map((s) => ({ sha256: s.sha256, sealed: s.sealed, replaced: s.replaced, why: s.why })),
     verdicts: verdicts(runs, seal ? { sha256: seal.sha256, random: rnd, bodies: seal.bodies } : null), runs: runs.map(summary), unread: runs.filter((r) => read(r) === null).length, trace: traced === undefined ? null : traced,
     practice: { runs: prac.map(summary), verdicts: practice(prac) },

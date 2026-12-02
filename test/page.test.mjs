@@ -63,7 +63,7 @@ test('the page as it stands says no more than the records on file', () => {
 
 // a scratch copy of the build, sealed, with a made-up random number and three made-up runs of the seeds those two give
 const SEALED_AT = '2026-01-03T10:00:00.000Z', RANDOM = 'c0ffee'.repeat(10) + 'beef';
-async function rehearse(skill, change = () => {}, { withRandom = true, withRuns = true } = {}) {
+async function rehearse(skill, change = () => {}, { withRandom = true, withRuns = true, pushedAt = '2026-01-03T10:04:30Z' } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'rsi-page-'));
   for (const d of ['proof', 'page', 'vendor/house']) cpSync(join(ROOT, d), join(dir, d), { recursive: true, filter: (src) => !/[\\/](\.kept|runs|practice|again)([\\/]|$)/.test(src) && !/SEAL\.json$|earlier-seals\.json$/.test(src) });
   writeFileSync(join(dir, 'ledger.jsonl'), '{"night":"20260101","kept":null,"why":"made up"}\n{"night":"20260102","kept":{"who":"x"},"why":"made up"}\n');
@@ -71,6 +71,7 @@ async function rehearse(skill, change = () => {}, { withRandom = true, withRuns 
   const round = roundAt(Date.parse(SEALED_AT)) + AHEAD;
   writeFileSync(join(dir, 'proof/SEAL.json'), JSON.stringify({ ...seal, sealed: SEALED_AT, beacon: { name: BEACON.name, chain: BEACON.chain, round, due: roundDue(round), url: `${BEACON.api}/${BEACON.chain}/public/${round}` } }));
   if (withRandom) writeFileSync(join(dir, 'proof/BEACON.json'), JSON.stringify({ round, randomness: RANDOM }));
+  writeFileSync(join(dir, 'proof/seal-pushed.json'), JSON.stringify({ commit: 'abc', run: 1, created: pushedAt, url: 'https://github.com/sjgant80-hub/kar-climb/actions/runs/1' }));
   mkdirSync(join(dir, 'proof/runs'), { recursive: true });
   for (const seed of withRuns ? seeds(seal.sha256, RANDOM) : []) {
     const stub = estate(seed, { skill }), rec = await run((model, sys, q) => stub(name[model], sys, q), seed, { small: b.small, big: b.big });
@@ -100,6 +101,7 @@ test('with made-up runs of an estate that learns, the page says what they show, 
     assert.ok(text.includes(`Sealed on 2026-01-03 at 10:00 UTC (seal ${s.seal.sha256.slice(0, 12)}). The questions were set by the seal and by a public random number that came out after it, on 2026-01-03 at 10:30 UTC. So nobody could pick them.`));
     assert.ok(seen(r.html).includes('href="proof/BEACON.json"') && seen(r.html).includes(`href="${s.seal.beacon.url}"`) && text.includes(`The runs that count are seeds ${s.seal.seeds[0]}, ${s.seal.seeds[1]} and ${s.seal.seeds[2]}.`), 'our copy of the random number, and where anyone can read the same number');
     assert.deepEqual(s.seal.seeds, seeds(s.seal.sha256, RANDOM));
+    assert.ok(text.includes('By GitHub\'s own clock the seal reached GitHub on 2026-01-03 at 10:04 UTC, 25 minutes before that number came out') && seen(r.html).includes('href="https://github.com/sjgant80-hub/kar-climb/actions/runs/1"'));
     for (const x of s.runs) assert.ok(text.includes(`Run ${x.seed} `) && seen(r.html).includes(`href="proof/runs/${x.seed}.json"`), 'each run is on the page with a link to its replies');
     assert.ok(text.includes('One question, followed through a real run') && text.includes('Phase 2, the big model gone.') && text.includes(s.trace.learnt.q) && text.includes(s.trace.exam.q));
     assert.ok(text.includes('about 1.5 seconds from the smallest model and 9.5 from the big one'));
@@ -140,7 +142,7 @@ test('a record that was changed after the run shows on the page as a broken test
 });
 
 test('sealed, but the public random number is not out yet: the page says nobody knows the questions, and claims nothing', async () => {
-  const r = await rehearse(LEARNS, () => {}, { withRandom: false, withRuns: false });
+  const r = await rehearse(LEARNS, () => {}, { withRandom: false, withRuns: false, pushedAt: '2026-01-03T10:30:00Z' });
   try {
     const text = shown(r.html), s = r.state;
     assert.deepEqual([s.seal.holds, s.seal.random, s.seal.seeds], [true, null, []]);
@@ -148,6 +150,7 @@ test('sealed, but the public random number is not out yet: the page says nobody 
     assert.ok(text.includes('The questions are set by the seal and by a public random number that is not out yet: it is due on 2026-01-03 at 10:30 UTC. Until then nobody knows them.'));
     assert.ok(text.includes('The trial is sealed. 0 of its 3 runs are on file.') && !text.includes('tests passed') && seen(r.html).includes('class="tag gd"'));
     assert.ok(!seen(r.html).includes('href="proof/BEACON.json"') && seen(r.html).includes('href="proof/SEAL.json"') && text.includes('--again &lt;seed&gt;'));
+    assert.ok(text.includes('the seal did NOT reach GitHub before that number came out') && !text.includes('minutes before that number came out'), 'a seal that reached GitHub at or after the round is said to have, in so many words');
     const gate = STANDARD.check(r.html);
     assert.equal(gate.pass, true, gate.rules.filter((x) => !x.pass).map((x) => `${x.id} ${x.name}: ${x.why}`).join(' | '));
   } finally { rmSync(r.dir, { recursive: true, force: true }); }
