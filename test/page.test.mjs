@@ -150,7 +150,7 @@ test('sealed, but the public random number is not out yet: the page says nobody 
     assert.ok(text.includes('The questions are set by the seal and by a public random number that is not out yet: it is due on 2026-01-03 at 10:30 UTC. Until then nobody knows them.'));
     assert.ok(text.includes('The trial is sealed. 0 of its 3 runs are on file.') && !text.includes('tests passed') && seen(r.html).includes('class="tag gd"'));
     assert.ok(!seen(r.html).includes('href="proof/BEACON.json"') && seen(r.html).includes('href="proof/SEAL.json"') && text.includes('--again &lt;seed&gt;'));
-    assert.ok(text.includes('the seal did NOT reach GitHub before that number came out') && !text.includes('minutes before that number came out'), 'a seal that reached GitHub at or after the round is said to have, in so many words');
+    assert.ok(text.includes('the seal did NOT reach GitHub before that number was due') && !text.includes('minutes before that number'), 'a seal that reached GitHub at or after the round is said to have, in so many words');
     const gate = STANDARD.check(r.html);
     assert.equal(gate.pass, true, gate.rules.filter((x) => !x.pass).map((x) => `${x.id} ${x.name}: ${x.why}`).join(' | '));
   } finally { rmSync(r.dir, { recursive: true, force: true }); }

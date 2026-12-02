@@ -106,8 +106,8 @@ function render() {
   $('sealLink').innerHTML = !sl ? 'The seal is not made yet.'
     : `The seal itself: <a href="proof/SEAL.json">every sealed file and its hash ↗</a>. The random number is round ${esc(sl.beacon.round)} of drand, a public service run by a group of independent organisations. `
       + (sl.pushed ? (Date.parse(sl.pushed.created) < Date.parse(sl.beacon.due)
-        ? `By GitHub's own clock the seal reached GitHub on ${esc(when(sl.pushed.created))}, ${Math.floor((Date.parse(sl.beacon.due) - Date.parse(sl.pushed.created)) / 60000)} minutes before that number came out: <a href="${esc(sl.pushed.url)}">the gate run GitHub started for the seal ↗</a>. `
-        : `<span class="fail">By GitHub's own clock the seal did NOT reach GitHub before that number came out</span> (<a href="${esc(sl.pushed.url)}">the gate run ↗</a>). `) : '')
+        ? `By GitHub's own clock the seal reached GitHub on ${esc(when(sl.pushed.created))}, ${Math.floor((Date.parse(sl.beacon.due) - Date.parse(sl.pushed.created)) / 60000)} minutes before that number ${sl.random ? 'came out' : 'is due'}: <a href="${esc(sl.pushed.url)}">the gate run GitHub started for the seal ↗</a>. `
+        : `<span class="fail">By GitHub's own clock the seal did NOT reach GitHub before that number ${sl.random ? 'came out' : 'was due'}</span> (<a href="${esc(sl.pushed.url)}">the gate run ↗</a>). `) : '')
       + (sl.random ? `Our copy: <a href="proof/BEACON.json">the number as we read it ↗</a>. Theirs: <a href="${esc(sl.beacon.url)}">the same round, from drand ↗</a>. The runs that count are seeds ${esc(and(sl.seeds.map(String)))}.` : `It will be at <a href="${esc(sl.beacon.url)}">this address ↗</a> once it is out.`);
   $('runStack').innerHTML = st && st.runs.filter(Boolean).length ? runRows(st.runs, 'proof/runs') : `No run that counts is on file yet. ${SEALING}`;
   $('trace').innerHTML = traceHTML();
