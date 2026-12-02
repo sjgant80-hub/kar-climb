@@ -1,0 +1,35 @@
+{
+ "v": "kar-climb-rsi-seal/round2",
+ "sealed": "2026-12-02T18:57:47.533Z",
+ "sha256": "ef687a4f624a88d7d7601511e0839627e72aad6941332c1c9d13365605fe1ba1",
+ "bodies": {
+  "small": [
+   "qwen2.5:0.5b",
+   "llama3.2:1b"
+  ],
+  "big": "qwen2.5:7b"
+ },
+ "beacon": {
+  "name": "drand, default chain (the League of Entropy)",
+  "chain": "8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce",
+  "round": 6693621,
+  "due": "2026-12-02T19:27:30.000Z",
+  "url": "https://api.drand.sh/8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce/public/6693621"
+ },
+ "files": {
+  "proof2/CLAIMS.md": "2d2635d27f82bcac56e17e3104416129d4da11a7e6b8655c978c3277e2ecc079",
+  "proof2/recall.mjs": "8f90d7383faa48047cbc28a29d3e31bb58c6b419b0f54dda2091f69052dc6722",
+  "proof2/trial.mjs": "fc416bb9ef43d3177562689ec1321fc274ac7c654d1f6de7cf57ea1c1fa319e1",
+  "proof2/judge.mjs": "188b312baefd7d0e8417144f3f1a7e127ac5cb4def1a148b79f3bfde7b1c3b69",
+  "proof2/run.mjs": "625e3c9d5f6d7f752bf599bf84ff92a6515532a69c0c2e973bc9f3a0f17dbdd0",
+  "proof2/seal.mjs": "519d10e4734bc817fdccf5c382c881fe36dc277ce585e417de7c0ea282d9035a",
+  "proof2/seal-rules.mjs": "88e7653b4d0718b377e4db3f409e916ce0419ad66dd1ff6e8950f966d766f20d",
+  "proof/bodies.json": "120f23e8109a15866808758eabb888eb89c0ee4f75f16351273f97477157eb89",
+  "proof/judge.mjs": "7ce1cd79bd8c81fd092f74b4abbf6a8ad18e7e32bd122cdc586d2d2ca391d352",
+  "proof/ask.mjs": "ff99aa4056053262dba66ce5f207baf10fdd335dd76b7999bc044f5e10d25107",
+  "proof/vendor/reach/kernel.mjs": "5eed00130138bdfa2991a7eca8dab0365a863e5b24583659bd7fa7ce6a589126",
+  "proof/vendor/reach/tasks.mjs": "60937399eed78a668c15831cabd95016286a799ee5529f637a814d44e9cee6f2",
+  "proof/vendor/reach/chambers.mjs": "8b7ae3a946713be8eef8cc0d7f68bc943c632c861a6645eeefa05bd1f2d507e7",
+  "proof/vendor/climb/keep.mjs": "4bf07cf20c318c8af33171a5805a784dc4d5d1a3c80f49e07866b9a406d2ecf3"
+ }
+}
