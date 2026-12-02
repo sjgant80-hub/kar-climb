@@ -102,8 +102,12 @@
    "due": "2026-12-02T14:03:00.000Z",
    "url": "https://api.drand.sh/8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce/public/6692972"
   },
-  "random": null,
-  "seeds": [],
+  "random": "1d77c453be8ddd7d05e40e13372321d902d4f11cab40ccf33c8337dbbf35ee92",
+  "seeds": [
+   63065582,
+   31691106,
+   90895119
+  ],
   "bodies": {
    "small": [
     "qwen2.5:0.5b",
@@ -126,70 +130,70 @@
    "name": "It teaches itself from nothing",
    "bar": "on the exam, the smallest model with the memory two small models wrote alone is right on at least 10 more in a hundred than with no memory, and luck would do that at most 1 time in 32",
    "pass": null,
-   "result": "the public random number that sets the questions is not out yet"
+   "result": "the runs have not been made"
   },
   {
    "id": "K2",
    "name": "Its own notes help it write more",
    "bar": "two small models alone, writing down what they agree on as they go, agree on a right call more often than the same two on the same questions writing nothing, and luck would do that at most 1 time in 32",
    "pass": null,
-   "result": "the public random number that sets the questions is not out yet"
+   "result": "the runs have not been made"
   },
   {
    "id": "K3",
    "name": "A head start helps it learn new things",
    "bar": "on the new kinds, the two small models with the estate's earlier memory agree on a right call more often than the same two starting from nothing, and luck would do that at most 1 time in 32",
    "pass": null,
-   "result": "the public random number that sets the questions is not out yet"
+   "result": "the runs have not been made"
   },
   {
    "id": "K4",
    "name": "It keeps improving after the big model leaves",
    "bar": "on exam questions of the new kinds, the estate's memory beats its frozen twin, which stopped learning when the big model left, and luck would do that at most 1 time in 32",
    "pass": null,
-   "result": "the public random number that sets the questions is not out yet"
+   "result": "the runs have not been made"
   },
   {
    "id": "K5",
    "name": "What it writes down makes it better at the job",
    "bar": "on the exam, the smallest model with the estate's own memory is right on at least 10 more in a hundred than with no memory, and luck would do that at most 1 time in 32",
    "pass": null,
-   "result": "the public random number that sets the questions is not out yet"
+   "result": "the runs have not been made"
   },
   {
    "id": "K6",
    "name": "It never saw the answers, and stayed clean",
    "bar": "at most 2 wrong lines in a hundred lines of memory, in the estate's memory and in the lone pair's",
    "pass": null,
-   "result": "the public random number that sets the questions is not out yet"
+   "result": "the runs have not been made"
   },
   {
    "id": "K7",
    "name": "It needs the big model less as it goes",
    "bar": "in phase 1 the big model fires fewer shots in the second half than in the first",
    "pass": null,
-   "result": "the public random number that sets the questions is not out yet"
+   "result": "the runs have not been made"
   },
   {
    "id": "K8",
    "name": "Small with the estate beats big without",
    "bar": "on the exam, the smallest model with the estate's memory beats the big model answering from its own weights, and luck would do that at most 1 time in 32",
    "pass": null,
-   "result": "the public random number that sets the questions is not out yet"
+   "result": "the runs have not been made"
   },
   {
    "id": "K9",
    "name": "It happens again",
    "bar": "K1, K2, K3 and K4 each point the same way in at least 2 of the 3 runs",
    "pass": null,
-   "result": "the public random number that sets the questions is not out yet"
+   "result": "the runs have not been made"
   },
   {
    "id": "K10",
    "name": "Anyone can check it",
    "bar": "every reply on record, put through the tools and the gate again by code, gives the same record: no mismatch",
    "pass": null,
-   "result": "the public random number that sets the questions is not out yet"
+   "result": "the runs have not been made"
   }
  ],
  "runs": [],

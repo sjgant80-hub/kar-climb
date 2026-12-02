@@ -65,7 +65,7 @@ test('the page as it stands says no more than the records on file', () => {
 const SEALED_AT = '2026-01-03T10:00:00.000Z', RANDOM = 'c0ffee'.repeat(10) + 'beef';
 async function rehearse(skill, change = () => {}, { withRandom = true, withRuns = true, pushedAt = '2026-01-03T10:04:30Z' } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'rsi-page-'));
-  for (const d of ['proof', 'page', 'vendor/house']) cpSync(join(ROOT, d), join(dir, d), { recursive: true, filter: (src) => !/[\\/](\.kept|runs|practice|again)([\\/]|$)/.test(src) && !/SEAL\.json$|earlier-seals\.json$/.test(src) });
+  for (const d of ['proof', 'page', 'vendor/house']) cpSync(join(ROOT, d), join(dir, d), { recursive: true, filter: (src) => !/[\\/](\.kept|runs|practice|again)([\\/]|$)/.test(src) && !/SEAL\.json$|BEACON\.json$|seal-pushed\.json$|earlier-seals\.json$/.test(src) });
   writeFileSync(join(dir, 'ledger.jsonl'), '{"night":"20260101","kept":null,"why":"made up"}\n{"night":"20260102","kept":{"who":"x"},"why":"made up"}\n');
   const seal = now(dir), b = JSON.parse(readFileSync(join(dir, 'proof/bodies.json'), 'utf8')), name = { [b.small[0]]: 's0', [b.small[1]]: 's1', [b.big]: 'big' };
   const round = roundAt(Date.parse(SEALED_AT)) + AHEAD;
