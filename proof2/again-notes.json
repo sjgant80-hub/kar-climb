@@ -1,6 +1,6 @@
 {
  "59911538": {
-  "said": "It was asked on Kaggle's free GPU (a Tesla T4), not on the laptop where it was made and counted, so this compares the two machines on the same questions. On every test the two pointed the same way; the margins moved, by up to 10 of 100 on the exam.",
+  "said": "It was asked on Kaggle's free GPU (a Tesla T4), not on the laptop where it was made and counted, so this compares the two machines on the same questions. On every test the two pointed the same way. The margins moved by at most 6 questions, and one score by 10 of 100 (the lone pair's, 90 on the laptop and 100 here).",
   "evidence": "proof2/kaggle/again/: the job (simongant/rsi-round2-again, version 1, private), its provenance.json (Tesla T4, Ollama 0.40.17, Node v20.18.1, commit 2d13ebf8d3fe8740df4e260829596a856d8afa4a) and its log: the seal check passed, and the run was written with 0 mismatches. Per test on these questions, laptop then T4 (better side vs worse side, of the questions where they differed): K1 90-28 (62-0), 100-32 (68-0); K2 46-15 (31-0), 52-18 (34-0); K3 30-26 (4-0), 30-26 (4-0); K4 50-40 (10-0), 50-43 (7-0); K5 100-28 (72-0), 100-32 (68-0); K8 100-51 (49-0), 100-51 (49-0). Worked out with proof2/without.mjs on each record alone."
  },
  "note": "Where and how a round-2 run was asked again. A run asked again is never counted. Written by hand, with the evidence."

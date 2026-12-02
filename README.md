@@ -36,7 +36,9 @@ is shown, written down and sealed before any round-2 run: [`proof2/CLAIMS.md`](p
 tests and adds one, K11. The change is [`proof2/recall.mjs`](proof2/recall.mjs). Where a run was made in a way the
 sealed page did not say, [`proof2/run-notes.json`](proof2/run-notes.json) says so, with its evidence. Whether a pass
 leans on one run is a reader's check, never a verdict: [`proof2/without.mjs`](proof2/without.mjs) counts each test again
-with one run taken out, by the judge's own rules.
+with one run taken out, by the judge's own rules. And [`proof2/format.mjs`](proof2/format.mjs), for both rounds, marks
+every exam reply again with one thing forgiven, a tool call written without "TOOL:" in front of it, to show how much of
+the gain is the form of a reply.
 
     node proof2/check.mjs
 
@@ -66,4 +68,4 @@ Built by Kar · MIT · Simon Gant · supplied by [AI Native Solutions](https://w
 
 Powered by the Konomi architecture, created by Thomas Frumkin.
 
-Draws on Distributed Synthetic Intelligence (DSI): Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC — "NEXUS — Distributed Synthetic Intelligence: Architecture, Ethics, and the GEP-Native Mind," 2026.
+Draws on Distributed Synthetic Intelligence (DSI): Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC — "NEXUS — Distributed Synthetic Intelligence: Architecture, Ethics, and the GEP-Native Mind," 2026. Open Defensive Prior Art (Creative Commons).

@@ -685,6 +685,64 @@
   "31691106": "While this run was being made, other work ran on the same laptop: one call to the big model at 14:55 UTC (about 25 seconds), and from about 15:25 UTC to the end of the run at 15:32 UTC, test runs and a restart of another program. None of it was part of the trial, and none of it could change what a model said. It may have slowed some replies, so read this run's times as rough.",
   "90895119": "For the first few minutes of this run (15:32 to 15:36 UTC), other work ran on the same laptop: test runs and part of a mutation gate on another project. No model was called by it, and none of it could change what a model said. It may have slowed some early replies, so read this run's times as rough."
  },
+ "form": {
+  "strict": {
+   "A": 243,
+   "B": 225,
+   "C": 86,
+   "D": 231
+  },
+  "forgiven": {
+   "A": 244,
+   "B": 244,
+   "C": 189,
+   "D": 240
+  },
+  "bare": {
+   "A": 12,
+   "B": 30,
+   "C": 151,
+   "D": 27
+  },
+  "tests": {
+   "K1": {
+    "a": 189,
+    "b": 240,
+    "n": 300,
+    "wins": 74,
+    "losses": 23,
+    "p": 1.0135545376563495e-7,
+    "pass": true
+   },
+   "K4": {
+    "a": 94,
+    "b": 94,
+    "n": 150,
+    "wins": 5,
+    "losses": 5,
+    "p": 0.623046875,
+    "pass": false
+   },
+   "K5": {
+    "a": 189,
+    "b": 244,
+    "n": 300,
+    "wins": 76,
+    "losses": 21,
+    "p": 8.597164967999094e-9,
+    "pass": true
+   },
+   "K8": {
+    "a": 150,
+    "b": 244,
+    "n": 300,
+    "wins": 116,
+    "losses": 22,
+    "p": 6.393232950201341e-17,
+    "pass": true
+   }
+  }
+ },
  "practice": {
   "runs": [
    {

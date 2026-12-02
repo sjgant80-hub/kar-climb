@@ -1,0 +1,14 @@
+Kar's climb (sjgant80-hub/kar-climb)
+Copyright (c) 2026 Simon Gant. MIT licence: see LICENSE.
+Built by Kar. Supplied by AI Native Solutions (https://www.ai-nativesolutions.com).
+
+Powered by the Konomi architecture, created by Thomas Frumkin.
+
+Draws on Distributed Synthetic Intelligence (DSI): Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC — "NEXUS — Distributed Synthetic Intelligence: Architecture, Ethics, and the GEP-Native Mind," 2026. Open Defensive Prior Art (Creative Commons).
+
+Copied in, unchanged:
+- proof/vendor/: the tool rail, the task maker and the chamber rules from Sovereign Reach, and the sign test from
+  this repository's own nightly loop. proof/vendor/PROVENANCE.json gives the source and the hash of each file.
+- vendor/house/: the estate's house kit (the page standard, its motion and its crystal).
+- vendor/fonts/: Fraunces, Hanken Grotesk and JetBrains Mono, each under the SIL Open Font License 1.1, whose text
+  is beside each font (vendor/fonts/*/LICENSE).

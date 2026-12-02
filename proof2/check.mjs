@@ -12,7 +12,8 @@ import { read, verdicts, practice, seeds, CLAIMS, BARS, NEED } from './judge.mjs
 import { summary, trace, sameReplies } from '../proof/tell.mjs';
 import { SIZES, kinds } from './trial.mjs';
 import { check, random } from './seal-rules.mjs';
-import { leans } from './without.mjs';
+import { leans, tally } from './without.mjs';
+import { form } from './format.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const json = (p) => JSON.parse(readFileSync(p, 'utf8'));
@@ -44,6 +45,10 @@ export function state(root = join(HERE, '..')) {
     // a reader's check, never a verdict (without.mjs): once all three runs are ruled on, the tests that pass but would
     // not meet their bar with one run taken out, run by run
     leans: ruled.every((v) => v.pass !== null) ? leans(runs.map(read), sealSeeds) : {},
+    // the same counts the judge made, with the odds (without.mjs's tally), and the exam marked again with the form of a
+    // reply forgiven (format.mjs): both readers' checks, never verdicts
+    counts: ruled.every((v) => v.pass !== null) ? tally(runs.map(read)) : null,
+    form: ruled.every((v) => v.pass !== null) ? form(runs, runs.map(read)) : null,
     practice: { runs: prac.map(summary), verdicts: practice(prac) },
     again: again.map((a) => ({ seed: a.seed, summary: summary(a), sameReplies: runs.some((r) => r.seed === a.seed) ? sameReplies(runs.find((r) => r.seed === a.seed), a) : null })) };
 }

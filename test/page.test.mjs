@@ -23,6 +23,8 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8').split('\r\n').join('\
 const html = read('index.html');
 // what a reader is given: the body, without the script
 const seen = (h) => h.slice(h.indexOf('<body>'), h.indexOf('<script type="module">'));
+// as the page escapes text (page/app.js esc)
+const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const shown = (h) => h.slice(h.indexOf('<body>'), h.indexOf('<script type="module">')).replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ');
 
 test('index.html is exactly the build of page/ and the kernels, baked from the records on file', async () => {
@@ -84,7 +86,23 @@ test('the page as it stands says no more than the records on file', () => {
   if (Object.values(s2.leans).some((ids) => ids.length)) assert.ok(text.includes('Narrow: '), 'a pass that leans on one run is said to, before any click');
   for (const a of s2.again.filter((x) => x.sameReplies)) assert.ok(text.includes(`${a.sameReplies.same} of its ${a.sameReplies.of} replies came back word for word`) && (!s2.againNotes[a.seed] || text.includes(s2.againNotes[a.seed])), `round 2's run ${a.seed} asked again`);
   assert.ok(text.includes('Powered by the Konomi architecture, created by Thomas Frumkin.'));
-  assert.ok(text.includes('Draws on Distributed Synthetic Intelligence (DSI): Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC — “NEXUS — Distributed Synthetic Intelligence: Architecture, Ethics, and the GEP-Native Mind,” 2026.'), 'Gary W. Floyd is credited in full: name, company, paper and date');
+  // the form of a reply (the reader's check), both rounds: in view, with what fails when it is forgiven
+  for (const st of [s, s2]) {
+    if (!st.form || !st.form.bare.C) continue;
+    const fails = Object.keys(st.form.tests).filter((id) => st.form.tests[id].pass === false && st.verdicts.find((v) => v.id === id).pass === true);
+    const line = `left out the “TOOL:” it was told to use (${st.form.bare.C} times): marked wrong. Forgive only that: ${st.form.forgiven.C} of 300, against the estate's ${st.form.forgiven.A}`;
+    assert.ok(text.includes(line) && (!fails.length || text.includes(`${line}; ${fails.join(' and ')} then fail`)), `the form of a reply, round ${st === s ? 1 : 2}`);
+  }
+  if (s2.form && s2.form.tests.K4.pass === false) assert.ok(text.includes("with the reply's form forgiven, K4 fails"), 'the top of the page says it');
+  // round 1 in its own words: self-improvement and the recursive part
+  const v1 = Object.fromEntries(s.verdicts.map((v) => [v.id, v]));
+  if (v1.K3.pass === false) assert.ok(text.includes('the recursive part (K2, K3 and K4) did not: K3 failed.'));
+  // round 1's tests in view: a pass shows its name and tag; a failure keeps its result; every result is behind the click
+  const stackHTML = html.slice(html.indexOf('id="claimStack"'), html.indexOf('<details', html.indexOf('id="claimStack"')));
+  for (const v of s.verdicts.filter((x) => x.pass !== null)) assert.equal(stackHTML.includes(esc(v.result)), v.pass === false, `${v.id}: its result is in view only when it failed`);
+  // nothing on the page says every run stayed on one laptop
+  for (const x of ['no cloud', 'all on one laptop', 'No question and no answer is sent anywhere', 'No question and no answer leaves the machine']) assert.ok(!text.includes(x), x);
+  assert.ok(text.includes('Draws on Distributed Synthetic Intelligence (DSI): Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC — “NEXUS — Distributed Synthetic Intelligence: Architecture, Ethics, and the GEP-Native Mind,” 2026. Open Defensive Prior Art (Creative Commons).'), 'Gary W. Floyd is credited in full: name, company, paper and date');
 });
 
 // a scratch copy of the build, sealed, with a made-up random number and three made-up runs of the seeds those two give
@@ -138,6 +156,8 @@ test('with made-up runs of an estate that learns, the page says what they show, 
     assert.ok(text.includes('Its record is one line a night, in the ledger') && !text.includes('nights on file'), 'the nightly ledger is not baked: it grows every night and is read live');
     assert.ok(text.includes(`node proof/run.mjs --again ${s.seal.seeds[0]}`));
     assert.ok(text.includes('small models you own can teach themselves that job'));
+    assert.ok(!text.includes("Much of the gain is the reply's form."), 'no reply here lost its mark on form alone, so nothing is said about form');
+    assert.ok(text.includes("By the page of claims' own words: self-improvement (K1 and K5) passed; the recursive part (K2, K3 and K4) passed."));
     const gate = STANDARD.check(r.html);
     assert.equal(gate.pass, true, gate.rules.filter((x) => !x.pass).map((x) => `${x.id} ${x.name}: ${x.why}`).join(' | '));
     // every receipt is a count from the records
@@ -214,7 +234,8 @@ test('round 2, with made-up runs: the page says what its eleven tests found, sho
     for (const v of V) assert.ok(text.includes(v.name) && text.includes(v.result), `${v.id} is on the page with its result`);
     assert.ok(text.includes(`K3, red in round 1, ${of('K3').pass ? 'passed' : 'failed again'}: ${of('K3').result}.`));
     assert.ok(text.includes(`K11, the test the change is aimed at, ${of('K11').pass ? 'passed' : 'failed'}: ${of('K11').result}.`));
-    assert.ok(text.includes(`Round 2: ${pass} of 11 passed. K3 ${of('K3').pass ? 'passed' : 'failed again'}; K11 ${of('K11').pass ? 'passed' : 'failed'}.`), 'the top of the page says it too');
+    const narrowIds = V.map((v) => v.id).filter((id) => Object.values(s.leans).some((ids) => ids.includes(id))), andList = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs.join(''));
+    assert.ok(text.includes(`Round 2: ${pass} of 11 passed${narrowIds.length ? `, ${andList(narrowIds)} narrowly` : ''}`), 'the top of the page says it too, narrow passes included');
     assert.ok(seen(r.html).includes(`<span class="fail">Failed, and kept here in red: `), 'the reds are named in red before any click');
     assert.equal((seen(r.html).match(/class="srow red"/g) || []).length, fail.length, 'each failed round-2 test is a red row (round 1 is not sealed in this copy)');
     for (const seed of s.seal.seeds) assert.ok(seen(r.html).includes(`href="proof2/runs/${seed}.json"`), 'each round-2 run links its replies');

@@ -699,7 +699,7 @@
   "84350309": "This run was not made on the laptop, which round 2's sealed page says the runs use. It was made on Kaggle's free GPU (a Tesla T4), from the public repository at the commit that holds round 2's seal and its random number, with the same Ollama (0.40.17) and the same three model files: the runner checked each file's hash against the seal before asking anything. It was moved because a run takes about 70 minutes on the laptop, which was needed at 23:00 UTC. The move was decided after run 1's result was known and before any of this run was asked. On other hardware a model can word a reply differently, so this run may not be word for word what the laptop would have given. Every test compares the arms within one run, on one machine, so the move favoured no arm."
  },
  "againNotes": {
-  "59911538": "It was asked on Kaggle's free GPU (a Tesla T4), not on the laptop where it was made and counted, so this compares the two machines on the same questions. On every test the two pointed the same way; the margins moved, by up to 10 of 100 on the exam."
+  "59911538": "It was asked on Kaggle's free GPU (a Tesla T4), not on the laptop where it was made and counted, so this compares the two machines on the same questions. On every test the two pointed the same way. The margins moved by at most 6 questions, and one score by 10 of 100 (the lone pair's, 90 on the laptop and 100 here)."
  },
  "leans": {
   "59911538": [
@@ -715,6 +715,130 @@
    "K4",
    "K9"
   ]
+ },
+ "counts": {
+  "runs": 3,
+  "K1": {
+   "a": 89,
+   "b": 220,
+   "n": 300,
+   "wins": 131,
+   "losses": 0,
+   "p": 3.6734198463196485e-40,
+   "pass": true
+  },
+  "K2": {
+   "a": 47,
+   "b": 120,
+   "n": 180,
+   "wins": 73,
+   "losses": 0,
+   "p": 1.0587911840678754e-22,
+   "pass": true
+  },
+  "K3": {
+   "a": 62,
+   "b": 72,
+   "n": 90,
+   "wins": 16,
+   "losses": 6,
+   "p": 0.026239395141601562,
+   "pass": true
+  },
+  "K4": {
+   "a": 110,
+   "b": 120,
+   "n": 150,
+   "wins": 15,
+   "losses": 5,
+   "p": 0.020694732666015625,
+   "pass": true
+  },
+  "K5": {
+   "a": 89,
+   "b": 270,
+   "n": 300,
+   "wins": 183,
+   "losses": 2,
+   "p": 3.508574646136957e-52,
+   "pass": true
+  },
+  "K8": {
+   "a": 156,
+   "b": 270,
+   "n": 300,
+   "wins": 127,
+   "losses": 13,
+   "p": 5.724481251144247e-25,
+   "pass": true
+  },
+  "K9": {
+   "ways": {
+    "K1": 3,
+    "K2": 3,
+    "K3": 2,
+    "K4": 2
+   },
+   "pass": true
+  }
+ },
+ "form": {
+  "strict": {
+   "A": 270,
+   "B": 260,
+   "C": 89,
+   "D": 220
+  },
+  "forgiven": {
+   "A": 271,
+   "B": 266,
+   "C": 182,
+   "D": 229
+  },
+  "bare": {
+   "A": 12,
+   "B": 19,
+   "C": 142,
+   "D": 23
+  },
+  "tests": {
+   "K1": {
+    "a": 182,
+    "b": 229,
+    "n": 300,
+    "wins": 92,
+    "losses": 45,
+    "p": 0.00003653416280506002,
+    "pass": true
+   },
+   "K4": {
+    "a": 116,
+    "b": 121,
+    "n": 150,
+    "wins": 10,
+    "losses": 5,
+    "p": 0.15087890625,
+    "pass": false
+   },
+   "K5": {
+    "a": 182,
+    "b": 271,
+    "n": 300,
+    "wins": 101,
+    "losses": 12,
+    "p": 5.384584110002384e-19,
+    "pass": true
+   },
+   "K8": {
+    "a": 156,
+    "b": 271,
+    "n": 300,
+    "wins": 128,
+    "losses": 13,
+    "p": 3.1502345801169542e-25,
+    "pass": true
+   }
+  }
  },
  "practice": {
   "runs": [

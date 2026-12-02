@@ -32,7 +32,7 @@
     <div class="acts">
       <div class="act reveal"><div class="n">WHAT IT IS</div><p>RSI means recursive self-improvement: getting better by your own work. This is a trial of it. Small AI models pick tools to answer questions. When two agree, the call goes in a shared memory. Nobody tells them what is right.</p></div>
       <div class="act reveal"><div class="n">WHAT IS PROVED</div><p id="provedLine">Nothing yet. The rules, the judge and the ten tests are built and tested. The runs that count have not been made. A test that fails will stay here, in red.</p><p id="provedLine2">Round 2 is not on file in this copy.</p></div>
-      <div class="act reveal"><div class="n">START HERE</div><p>“The estate” means the models, their tools and that memory, all on one laptop. Read the result. Then press “Judge it again” and your browser works out every verdict.</p></div>
+      <div class="act reveal"><div class="n">START HERE</div><p>“The estate” means the models, their tools and that memory, on one machine. Read the result. Then press “Judge it again” and your browser works out every verdict.</p></div>
     </div>
   </div>
 </section>
@@ -44,6 +44,8 @@
     <div class="stats" id="receipts">Sealing now.</div>
     <p class="reveal" id="readLine">When the sealed runs are on file, this line says what their numbers mean.</p>
     <p class="reveal" id="readMore">Until then, there is nothing to read here.</p>
+    <p class="reveal" id="halvesLine"></p>
+    <p class="reveal" id="formLine"></p>
     <p class="reveal" id="sealLine">Not sealed yet. The questions of the runs that count do not exist until after the seal.</p>
     <details class="honest reveal"><summary>Every run, side by side</summary><div class="in">
       <p>Each run has its own questions. Its seed decides which five kinds are old and which five are new. The counts below are worked out from the replies by the judge.</p>
@@ -64,22 +66,26 @@
     <h2 class="claim reveal">One change, sealed first. <b>Did the reds turn?</b></h2>
     <p class="reveal" id="r2Line">Round 2 is not on file in this copy.</p>
     <p class="reveal" id="r2Narrow"></p>
+    <p class="reveal" id="r2Form"></p>
     <details class="honest reveal"><summary>Why a round 2, and the one change</summary><div class="in">
       <p><b>Why.</b> In round 1, K3 and K9 failed. On new kinds of question, the pair with the estate's earlier memory did worse than the pair starting from nothing: 53 against 63 of 90.</p>
       <p><b>What the records showed.</b> A model is shown calls from the memory, picked by shared words, and every question shares words like “what is the”. So a new kind pulled up calls of other kinds. In 11 of the 14 questions lost, a small model copied a wrong tool.</p>
       <p><b>The one change.</b> A remembered call is shown only when its question is truly alike: at least 70% of the two questions' words shared. When none is, the model is shown calls of other kinds, labelled as such, one per tool.</p>
       <p><b>Set before any model was asked.</b> The 70% came from the question maker alone. The questions, the models, the gate, the memory, the exam and the marking are round 1's.</p>
       <p><b>One more test.</b> K11 asks what the change is aimed at: does the head start at least stop hurting? In round 1 it would have failed. Round 1 stays exactly as it is, red tests and all.</p>
+      <p><b>Not three separate results.</b> K11 asks less than K3: at least as often, with no test of luck. And K9 needs K3. So K3, K9 and K11 rise and fall together.</p>
     </div></details>
     <details class="honest reveal"><summary>Round 2's eleven tests, each with its result</summary><div class="in">
       <p id="r2Read">Round 2 is not ruled on in this copy.</p>
       <p id="r2Leans">Round 2 is not ruled on in this copy.</p>
+      <p id="r2FormMore">Round 2 is not ruled on in this copy.</p>
       <div class="stack" id="claimStack2">Round 2 is not sealed in this copy.</div>
       <p id="sealLine2">Round 2 is not sealed in this copy.</p>
     </div></details>
     <details class="honest reveal"><summary>Round 2's runs, side by side</summary><div class="in">
       <p>Each run has its own questions, set by its seed. The counts are worked out from the replies by round 2's judge, which is round 1's judge with K11 added. Where a run was made in a way the sealed page did not say, its note says so, beside it.</p>
       <div class="stack" id="runStack2">No round-2 run that counts is on file yet.</div>
+      <p>The notes and their evidence: <a href="proof2/run-notes.json">the notes on the runs</a>, <a href="proof2/again-notes.json">the note on the run asked again</a>, and <a href="https://github.com/sjgant80-hub/kar-climb/tree/main/proof2/kaggle">the cloud jobs: their scripts, settings and logs ↗</a>.</p>
       <p id="againLine2">Not done yet. When it is, this line says how many replies came back the same.</p>
       <p id="sealLink2">The seal is not made yet.</p>
     </div></details>
@@ -93,10 +99,10 @@
 
 <section class="pad alt" id="claims">
   <div class="wrap">
-    <p class="kline reveal">The ten tests, written down first</p>
+    <p class="kline reveal">Round 1: the ten tests, written down first</p>
     <h2 class="claim reveal">The pass marks were fixed <b>before any run that counts.</b></h2>
     <div class="stack reveal" id="claimStack">Sealing now.</div>
-    <details class="honest reveal"><summary>Each test and its pass mark, word for word</summary><div class="in" id="bars"></div></details>
+    <details class="honest reveal"><summary>Each test: its pass mark, word for word, and its result</summary><div class="in" id="bars"></div></details>
   </div>
 </section>
 
@@ -131,9 +137,9 @@
       <p><b>The sign test.</b> “Better” means more wins than a coin would give once in 32 tries, counted only on the questions where the two sides differ. It is the rule the nightly loop here already uses.</p>
       <p><b>The seal.</b> Before any run that counts, every file that could change a result was frozen in the seal. The questions of the three runs come from the seal mixed with a public random number that came out after it. So nobody could pick them, not even us.</p>
       <p id="sealLink">The seal is not made yet.</p>
-      <p><b>The runner.</b> It carries each question to a model on the laptop and writes down what the model said. It shows a model the question and the estate's own memory. Nothing else.</p>
+      <p><b>The runner.</b> It carries each question to a model on the same machine and writes down what the model said. It shows a model the question and the estate's own memory. Nothing else.</p>
       <p><b>The mutation gate.</b> Small bugs are planted in the rules and the judge on purpose. A test has to catch every one. It runs on every change, on GitHub's machines.</p>
-      <p><b>The models.</b> Three open AI models on one laptop. No question and no answer is sent anywhere.</p>
+      <p><b>The models.</b> Three open AI models, run by Ollama on the machine making the run: the laptop, or, for one counted round-2 run and one asked again, a free cloud GPU. The code sends no question or answer anywhere else.</p>
     </div></details>
   </div>
 </section>
@@ -149,7 +155,7 @@
       <div class="row"><label for="sayA">Small model one<input id="sayA" value="TOOL: multiply(17, 23)" autocomplete="off"></label><label for="sayB">Small model two<input id="sayB" value="TOOL: multiply(23, 17)" autocomplete="off"></label></div>
       <div class="row" style="margin-top:14px"><button id="tryGate" class="btn primary" type="button">Put them through the gate</button></div>
       <p class="out" id="gateOut" aria-live="polite">Press the button.</p></div>
-    <div class="glass reveal" style="text-align:left"><h3>Run the whole trial again, with the models</h3><p class="hint">You need Node, Ollama and about 7 GB of free memory. Lines three and four judge the records with no model. The last line asks everything again.</p>
+    <div class="glass reveal" style="text-align:left"><h3>Run the whole trial again, with the models</h3><p class="hint">You need Node, Ollama and about 7 GB of free memory. Lines three and four judge the records with no model. The last two ask one run of each round again.</p>
       <pre id="runAgain">git clone https://github.com/sjgant80-hub/kar-climb</pre></div>
     <details class="honest reveal"><summary>What this does and does not claim</summary><div class="in">
       <p><b>No model's weights change.</b> The improvement is in what the estate writes for itself to read. Take the memory away and the models are as they were.</p>
@@ -159,6 +165,9 @@
       <p><b>Agreement can still be wrong.</b> Two models can share a mistake, and then a wrong line is written. Those lines are counted and shown: test K6.</p>
       <p><b>A record cannot prove a model said it.</b> The records show what was written down. To see the models say it, run the trial again.</p>
       <p><b>One laptop, for round 1.</b> Three runs, one machine, one version of each model. A close result could go the other way elsewhere. Where a round-2 run was made on another machine, its note says so, beside that run.</p>
+      <p><b>Much of the gain is the form of a reply.</b> A reply counts only as a tool call written after “TOOL:”, as every model is told. With no memory the smallest model often leaves that out, so part of what its memory teaches is the form.</p>
+      <p id="formMore">When every run is ruled on, this line says how much of the result is the form of a reply.</p>
+      <p><b>Small with tools, against big without.</b> K8 is not like for like: the small model has the tools and the memory, the big one answers alone. It asks whether a small model you own, with its tools and notes, beats a big model on its own.</p>
       <p><b>The big model is marked kindly.</b> When it answers from its own weights, it is right if the answer is anywhere in what it said. The estate's own exam is marked exactly: the tool must have run.</p>
       <p><b>We trust the public random number.</b> We read it from drand and keep a copy. We do not check drand's own signature here. Anyone can compare our copy with theirs.</p>
       <p><b>Nothing is claimed early.</b> A test with no run behind it says “sealing now”. A failed test stays on this page, in red.</p></div></details>
@@ -177,7 +186,7 @@
 
 <footer>
   <div class="wrap frow">
-    <div><div class="brand">The RSI Trial</div><div class="fnote">Built by Kar · MIT licence (holder Simon Gant) · supplied by <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a><br>Powered by the Konomi architecture, created by Thomas Frumkin.<br>Draws on Distributed Synthetic Intelligence (DSI): Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC — “NEXUS — Distributed Synthetic Intelligence: Architecture, Ethics, and the GEP-Native Mind,” 2026.</div></div>
+    <div><div class="brand">The RSI Trial</div><div class="fnote">Built by Kar · MIT licence (holder Simon Gant) · supplied by <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a><br>Powered by the Konomi architecture, created by Thomas Frumkin.<br>Draws on Distributed Synthetic Intelligence (DSI): Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC — “NEXUS — Distributed Synthetic Intelligence: Architecture, Ethics, and the GEP-Native Mind,” 2026. Open Defensive Prior Art (Creative Commons).</div></div>
     <div class="taglist"><span>›</span> AI you own. Proof you can run again.<br><span>›</span> Checked, or thrown away. Shown either way.</div>
   </div>
 </footer>

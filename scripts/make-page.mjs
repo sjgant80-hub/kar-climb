@@ -29,7 +29,7 @@ export const KERNELS = [
 const ALIAS = { 'node:crypto': 'SHA' };
 // what bake() writes into the page: these ids, and every data-bind
 export const BAKED = ['facet', 'receipts', 'claimStack', 'bars', 'subLine', 'provedLine', 'provedLine2', 'readLine', 'readMore', 'sealLine', 'sealLink', 'runStack', 'trace', 'practiceLine', 'againLine', 'forWhom', 'runAgain',
-  'r2Line', 'r2Read', 'r2Narrow', 'r2Leans', 'againLine2', 'claimStack2', 'runStack2', 'sealLine2', 'sealLink2', 'practiceLine2'];
+  'r2Line', 'r2Read', 'r2Narrow', 'r2Form', 'r2Leans', 'r2FormMore', 'againLine2', 'formLine', 'formMore', 'halvesLine', 'claimStack2', 'runStack2', 'sealLine2', 'sealLink2', 'practiceLine2'];
 const LF = (s) => s.split('\r\n').join('\n');
 // nsOf(spec, from) → the scope an import reads: the kernel at that exact path, else the one file of that name
 const nsOf = (spec, from) => {
