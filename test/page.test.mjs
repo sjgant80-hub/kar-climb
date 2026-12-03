@@ -107,6 +107,14 @@ test('the page as it stands says no more than the records on file', () => {
   assert.ok(text.includes("Two of its four arms break the gate's two-makers rule, on purpose: one small model paired with itself. That is never the estate's rule."));
   for (const c of s3.claims) assert.ok(text.includes(`${c.id} · ${c.name}.`) && text.includes(c.bar.slice(1)), `round 3's ${c.id}`);
   if (!s3.seal) assert.ok(text.includes('Five tests, written down and pushed before any run, each with what we expect. Not sealed yet.'));
+  if (s3.seal && s3.verdicts.every((v) => v.pass !== null)) {
+    const R = s3.runs, sum = (f) => R.reduce((x, r) => x + f(r), 0), moved = R.filter((r) => r.exam.KA !== r.exam.K);
+    assert.ok(text.includes(`Copies wrote ${sum((r) => r.wrong.K)} wrong lines in ${sum((r) => r.lines.K)} (the diverse pair ${sum((r) => r.wrong.D)} in ${sum((r) => r.lines.D)}), yet their memory scored ${sum((r) => r.exam.K)} of 300 on the exam, the diverse pair's ${sum((r) => r.exam.D)}`), 'what R1 and R2 found, in view');
+    for (const r of moved) assert.ok(text.includes(`${r.seed}: the anchor stopped ${r.vetoes.KA} line`) && text.includes(`the exam went ${r.exam.K} to ${r.exam.KA}`), "where R3's difference comes from, in view");
+    for (const v of s3.verdicts.filter((x) => x.pass === false)) assert.ok(seen(html).includes(`Failed, and kept in red: `) && text.includes(v.id), `round 3's ${v.id} is said to have failed`);
+    assert.ok(text.includes(`R2 then ${s3.form.R2.pass ? 'passes' : 'still fails'} (${s3.form.R2.wins} wins to ${s3.form.R2.losses})`), 'the form check for round 3');
+    for (const r of R) assert.ok(text.includes(`Run ${r.seed}: lines (wrong) diverse ${r.lines.D} (${r.wrong.D})`));
+  }
   // nothing on the page says every run stayed on one laptop
   for (const x of ['no cloud', 'all on one laptop', 'No question and no answer is sent anywhere', 'No question and no answer leaves the machine']) assert.ok(!text.includes(x), x);
   assert.ok(text.includes('Draws on Distributed Synthetic Intelligence (DSI): Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC — “NEXUS — Distributed Synthetic Intelligence: Architecture, Ethics, and the GEP-Native Mind,” 2026. Open Defensive Prior Art (Creative Commons).'), 'Gary W. Floyd is credited in full: name, company, paper and date');

@@ -49,10 +49,10 @@ function receipts() {
   const m = pooled();
   if (!m) return [];
   return [
-    { was: m.none, now: m.estate, label: `round 1, right on the exam, of ${m.n}: the smallest model with no memory, then with the estate's own memory` },
-    { was: m.none, now: m.pair, label: 'round 1, the same exam: no memory, then the memory two small models wrote alone' },
-    { was: m.twinFresh, now: m.estateFresh, label: `round 1, new kinds, of ${m.freshN}: the frozen twin, then the estate that kept learning` },
-    { was: m.first, now: m.second, label: 'round 1, calls to the big model in phase 1: first half, then second half' },
+    { was: m.none, now: m.estate, label: `right on the exam, of ${m.n}: the smallest model with no memory, then with the estate's own memory` },
+    { was: m.none, now: m.pair, label: 'the same exam: no memory, then the memory two small models wrote alone' },
+    { was: m.twinFresh, now: m.estateFresh, label: `new kinds, of ${m.freshN}: the frozen twin, then the estate that kept learning` },
+    { was: m.first, now: m.second, label: 'calls to the big model in phase 1: first half, then second half' },
   ];
 }
 
@@ -236,6 +236,15 @@ function render3() {
     : !st.seal ? esc(`Five tests, written down and pushed before any run, each with what we expect. Not sealed yet.${prac ? ` ${prac} practice ${prac === 1 ? 'run is' : 'runs are'} on file, never counted.` : ''}`)
       : V.some((v) => v.pass === null) ? esc(`Round 3 is sealed. ${on} of its ${st.need.runs} runs ${on === 1 ? 'is' : 'are'} on file. Nothing is ruled on until all of them are.`)
         : `${on} sealed runs. ${pass} of its ${V.length} tests passed${fail.length ? `, and ${fail.length} failed. <span class="fail">Failed, and kept in red: ${esc(and(fail))}.</span>` : '.'}`;
+  const R = st ? st.runs.filter(Boolean) : [], done = st && st.seal && V.length && V.every((v) => v.pass !== null), sum = (f) => R.reduce((x, r) => x + f(r), 0);
+  // what R1 and R2 found, in one breath: the copies' wrong lines, and what they did to the exam
+  $('r3Read').textContent = done ? `Copies wrote ${sum((r) => r.wrong.K)} wrong lines in ${sum((r) => r.lines.K)} (the diverse pair ${sum((r) => r.wrong.D)} in ${sum((r) => r.lines.D)}), yet their memory scored ${sum((r) => r.exam.K)} of ${sum((r) => r.questions.exam)} on the exam, the diverse pair's ${sum((r) => r.exam.D)}${sum((r) => r.exam.K) >= sum((r) => r.exam.D) ? ': no collapse' : ''}.` : '';
+  // where R3's difference comes from, run by run: the anchor's stops, and the two exams
+  const moved = R.filter((r) => r.exam.KA !== r.exam.K);
+  $('r3Lean').textContent = done && moved.length ? `R3's whole gain is ${moved.length === 1 ? 'one run' : `${moved.length} runs`}, ${and(moved.map((r) => `${r.seed}: the anchor stopped ${r.vetoes.KA} line${r.vetoes.KA === 1 ? '' : 's'}, the copies then wrote ${r.wrong.K - r.wrong.KA} fewer wrong, and the exam went ${r.exam.K} to ${r.exam.KA}`))}. Elsewhere it stopped ${sum((r) => (moved.includes(r) ? 0 : r.vetoes.KA))} and the exams matched.` : '';
+  $('r3Runs').textContent = R.length ? R.map((r) => `Run ${r.seed}: lines (wrong) diverse ${r.lines.D} (${r.wrong.D}), copies ${r.lines.K} (${r.wrong.K}), copies with the anchor ${r.lines.KA} (${r.wrong.KA}, ${r.vetoes.KA} stopped), diverse with the anchor ${r.lines.DA} (${r.wrong.DA}, ${r.vetoes.DA} stopped). Exam of ${r.questions.exam}: no memory ${r.exam.C}, diverse ${r.exam.D}, copies ${r.exam.K}, copies with the anchor ${r.exam.KA}, diverse with the anchor ${r.exam.DA}. Mismatches: ${r.mismatches}.`).join(' ') + ' Every reply is in proof3/runs/.' : 'No round-3 run that counts is on file yet.';
+  const F = st && st.form;
+  $('r3Form').textContent = F ? `A reader's check, not a verdict: the exam marked again with the form of a reply forgiven (proof2/format.mjs). No memory ${F.forgiven.C}, diverse ${F.forgiven.D}, copies ${F.forgiven.K}, copies with the anchor ${F.forgiven.KA}. R2 then ${F.R2.pass ? 'passes' : 'still fails'} (${F.R2.wins} wins to ${F.R2.losses}); R3 ${F.R3.pass ? 'still passes' : 'fails'} (${F.R3.wins} to ${F.R3.losses}).` : 'When all three runs are ruled on, this line says what changes with the form of a reply forgiven.';
   $('r3Bars').innerHTML = st ? st.claims.map((c) => { const v = V.find((x) => x.id === c.id); return `<p><b>${c.id} · ${esc(c.name)}.</b> ${esc(c.bar[0].toUpperCase() + c.bar.slice(1))}.${v && v.pass !== null ? ` <i>Result:</i> ${v.pass ? 'pass' : 'FAIL'}, ${esc(v.result)}.` : ''}</p>`; }).join('') : 'Round 3 is not on file in this copy.';
 }
 

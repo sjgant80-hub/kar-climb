@@ -10,6 +10,9 @@ import { fileURLToPath } from 'node:url';
 import { read, verdicts, practice, seeds, CLAIMS, BARS, NEED } from './judge.mjs';
 import { ARMS, EXAMS, ANCHOR, SIZES } from './trial.mjs';
 import { check, random } from './seal-rules.mjs';
+import { plan } from './trial.mjs';
+import { forgiving } from '../proof2/format.mjs';
+import { verdict } from '../proof/vendor/climb/keep.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const json = (p) => JSON.parse(readFileSync(p, 'utf8'));
@@ -25,6 +28,19 @@ export function summary(record) {
     meta: record.meta ? { mode: record.meta.mode, made: record.meta.made, replies: record.meta.replies, modelSeconds: record.meta.modelSeconds } : null };
 }
 
+/** form3(records) → a reader's check, never a verdict: the exam marked again with the form of a reply forgiven
+ *  (proof2/format.mjs's forgiving: a bare call read as if "TOOL: " came first), and R2 and R3 counted again on those
+ *  marks with the judge's sign test. null unless there are three whole runs. */
+export function form3(records) {
+  try {
+    const recs = (Array.isArray(records) ? records : []).filter((r) => read(r) !== null);
+    if (recs.length !== NEED.runs) return null;
+    const marks = (arm) => recs.flatMap((r) => { const key = plan(r.seed).exam; return r.exams[arm].map((x, i) => forgiving(x.reply, key[i].answer)); });
+    const sides = (a, b) => { const v = verdict(marks(a), marks(b), BARS.alpha); return { wins: v.wins, losses: v.losses, pass: v.keep }; };
+    return { forgiven: Object.fromEntries(EXAMS.map((a) => [a, marks(a).filter(Boolean).length])), R2: sides('K', 'D'), R3: sides('K', 'KA') };
+  } catch { return null; }
+}
+
 /** state(root) → everything the page says of round 3, worked out from what is on file under root/proof3. */
 export function state(root = join(HERE, '..')) {
   const P = join(root, 'proof3'), sealFile = join(P, 'SEAL.json'), seal = existsSync(sealFile) ? json(sealFile) : null;
@@ -38,7 +54,7 @@ export function state(root = join(HERE, '..')) {
     seal: seal ? { sha256: seal.sha256, sealed: seal.sealed, beacon: seal.beacon, random: rnd, seeds: seeds(seal.sha256, rnd), bodies: seal.bodies, holds: sealWrong.length === 0, wrong: sealWrong,
       pushed: pushed ? { commit: pushed.commit, created: pushed.created, url: pushed.url } : null } : null,
     verdicts: verdicts(runs, seal ? { sha256: seal.sha256, random: rnd, bodies: seal.bodies } : null), runs: runs.map(summary), unread: runs.filter((r) => read(r) === null).length,
-    notes, practice: { runs: prac.map(summary), verdicts: practice(prac) } };
+    notes, form: form3(runs), practice: { runs: prac.map(summary), verdicts: practice(prac) } };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
