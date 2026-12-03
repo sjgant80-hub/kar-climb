@@ -112,3 +112,8 @@ Anything a practice run leads to is written here before the seal, with the reaso
   - The record replayed with 0 mismatches, so the arms, the anchor and the judge all ran.
   - **Nothing was changed.** Changing the design so that the copies' wrong lines bite on the exam would be fitting
     the test to the forecast. R2 may fail, and R3 is expected to.
+- **After practice run 301, before the seal: the judge was made stricter, and nothing else changed.** The mutation
+  gate found cases no test tried. So the judge now accepts a measured run only when every exam and every count is
+  there, and a run that breaks the count reads "cannot be read". Tests were added for each such case. The rules of a
+  run (`proof3/trial.mjs`) and the runner did not change. Practice run 301 reads exactly as before under the stricter
+  judge: 0 mismatches, and the same lines, wrong lines and stops.
