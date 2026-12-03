@@ -137,6 +137,22 @@ test('read() refuses a record that is not a whole run of its seed, each way on i
   assert.ok(read(copy(RECS[0])), 'and the record as made reads');
 });
 
+test('read() refuses wrong models by its own check, even when every reply matches the chambers those models give', () => {
+  // a record shaped to the given models: each question answered once, by the arm's first chamber, so nothing is agreed,
+  // nothing is written, and the replay finds nothing wrong. Only the check of the models can refuse it.
+  const shaped = (bodies) => {
+    const r = copy(RECS[0]), ch = pairs(bodies.small);
+    r.bodies = bodies;
+    for (const arm of ARMS) r.phase2[arm] = plan(r.seed).phase2.map((t) => ({ id: t.id, fired: [{ chamber: ch[arm][0], reply: 'no call' }], by: null, with: null, call: null, vetoed: false }));
+    r.memories = { C: [], D: [], K: [], KA: [], DA: [] };
+    return r;
+  };
+  assert.ok(read(shaped({ small: ['s0', 's1'], big: 'big' })), 'with the right models the shaped record reads');
+  for (const bodies of [{ small: ['s0'], big: 'big' }, { small: ['s0', 's1', 's2'], big: 'big' }, { small: ['s0', ''], big: 'big' }, { small: ['', 's1'], big: 'big' },
+    { small: ['s0', 's0'], big: 'big' }, { small: ['s0', 's1'], big: '' }, { small: ['s0', 's1'], big: 's0' }, { small: ['s0', 's1'], big: 's1' }])
+    assert.equal(read(shaped(bodies)), null, JSON.stringify(bodies));
+});
+
 test('rule(): a run that is not a read() result is "not a whole run"; one that breaks the count "cannot be read"', () => {
   const ok = [counts(1), counts(2)], why = (x) => rule(x)[0].result;
   assert.equal(why([...ok, { ...counts(3), lines: undefined }]), 'a record on file is not a whole run', 'no lines');
