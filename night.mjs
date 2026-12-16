@@ -98,7 +98,9 @@ async function conclude(rec, live, champ, stoppedBy, nAsked) {
       const files = [`nights/${rec.night}.json`, 'ledger.jsonl', ...(existsSync(CHAMP) ? ['champion.json'] : [])];
       git('add', '--', ...files);
       git('commit', '-m', `night ${rec.night} · level ${rec.level}: champion ${champRight}/${done}` + (st.partial ? ` (partial of ${nAsked})` : '') + (rec.verdicts ? ` · ${rec.verdict.keep && !DRY ? 'KEPT ' + rec.verdict.who : 'none kept'}` : ' · no challenger'));
-      git('push', '-q');
+      // the remote moves (another session committed LIGHT files here on 12-09 and 12-10): a plain push was rejected as non-fast-forward every
+      // night after, and "not published" was the only trace. Rebase our night records on top of it, then push.
+      try { git('push', '-q'); } catch { git('pull', '--rebase', '-q'); git('push', '-q'); }
       say('published: ' + git('log', '--format=%h', '-1').trim());
     } catch (e) { say('not published (the night is still recorded here): ' + String(e.stderr || e.message).split('\n')[0]); }
   }
