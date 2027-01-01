@@ -1,0 +1,593 @@
+{
+ "night": "20270101",
+ "model": "qwen2.5:7b",
+ "started": "2027-01-01T05:00:46.908Z",
+ "n": 30,
+ "level": 8,
+ "champion": "Solve the problem. End your reply with a line \"ANSWER: <number>\".",
+ "championSince": "20270101",
+ "missesShown": 14,
+ "proposals": [
+  {
+   "who": "kar-7b",
+   "model": "qwen2.5:7b",
+   "raw": "Carefully read the problem and perform each step in order. Ensure to use the correct arithmetic operations and maintain the sequence of operations as given. Double-check your calculations at each step. If the problem involves multiple operations, work through them sequentially without simplifying intermediate results until the final step. ANSWER: <number>",
+   "ok": true,
+   "protocol": "Carefully read the problem and perform each step in order. Ensure to use the correct arithmetic operations and maintain the sequence of operations as given. Double-check your calculations at each step. If the problem involves multiple operations, work through them sequentially without simplifying intermediate results until the final step. ANSWER: <number>",
+   "why": null
+  },
+  {
+   "who": "abliterated-27b",
+   "model": "huihui_ai/Qwen3.8-abliterated:latest",
+   "raw": null,
+   "ok": false,
+   "why": "not installed"
+  }
+ ],
+ "problems": [
+  {
+   "id": "20270101-1",
+   "text": "A train goes 74 km every hour for 3 hours, then 6 km more. How many km does it go in all? Then add 23 to that. Then take away 91 from that. Then take away 68 from that. Then take away 36 from that. Then take away 6 from that. Then multiply that by 7. Then take away 130 from that. Then multiply that by 8. What is the answer now?",
+   "answer": 1760,
+   "champion": {
+    "reply": "First, calculate the total distance the train travels:\n- For 3 hours at 74 km/h: \\(3 \\times 74 = 222\\) km\n- Then 6 km more: \\(222 + 6 = 228\\) km\n\nNext, follow the operations step by step:\n1. Add 23 to 228: \\(228 + 23 = 251\\)\n2. Subtract 91 from 251: \\(251 - 91 = 160\\)\n3. Subtract 68 from 160: \\(160 - 68 = 92\\)\n4. Subtract 36 from 92: \\(92 - 36 = 56\\)\n5. Subtract 6 from 56: \\(56 - 6 = 50\\)\n6. Multiply 50 by 7: \\(50 \\times 7 = 350\\)\n7. Subtract 130 from 350: \\(350 - 130 = 220\\)\n8. Multiply 220 by 8: \\(220 \\times 8 = 1760\\)\n\nANSWER: 1760",
+    "said": 1760,
+    "right": true
+   },
+   "challengers": [
+    {
+     "who": "kar-7b",
+     "reply": "Let's break down the problem step by step:\n\n1. **Calculate the distance traveled in the first 3 hours:**\n   \\[\n   74 \\text{ km/h} \\times 3 \\text{ h} = 222 \\text{ km}\n   \\]\n\n2. **Add 6 km to the distance:**\n   \\[\n   222 \\text{ km} + 6 \\text{ km} = 228 \\text{ km}\n   \\]\n\n3. **Add 23 to the total distance:**\n   \\[\n   228 \\text{ km} + 23 \\text{ km} = 251 \\text{ km}\n   \\]\n\n4. **Subtract 91 from the total distance:**\n   \\[\n   251 \\text{ km} - 91 \\text{ km} = 160 \\text{ km}\n   \\]\n\n5. **Subtract 68 from the total distance:**\n   \\[\n   160 \\text{ km} - 68 \\text{ km} = 92 \\text{ km}\n   \\]\n\n6. **Subtract 36 from the total distance:**\n   \\[\n   92 \\text{ km} - 36 \\text{ km} = 56 \\text{ km}\n   \\]\n\n7.",
+     "said": 7,
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "20270101-2",
+   "text": "36 sweets are put into bags of 5. Each full bag is sold, and 4 of the full bags are given away instead. How many bags are sold? Then multiply that by 6. Then multiply that by 4. Then add 45 to that. Then add 40 to that. Then add 21 to that. Then multiply that by 4. Then add 56 to that. Then take away 620 from that. What is the answer now?",
+   "answer": 148,
+   "champion": {
+    "reply": "First, we determine how many full bags of 5 sweets can be made from 36 sweets:\n\\[ \\frac{36}{5} = 7 \\text{ full bags with a remainder of } 1 \\]\nSo, there are 7 full bags.\n\nNext, we account for the 4 full bags that are given away:\n\\[ 7 - 4 = 3 \\text{ full bags are sold} \\]\n\nNow, we multiply the number of sold bags by 6:\n\\[ 3 \\times 6 = 18 \\]\n\nThen, we multiply that result by 4:\n\\[ 18 \\times 4 = 72 \\]\n\nNext, we add 45 to that result:\n\\[ 72 + 45 = 117 \\]\n\nThen, we add 40 to that result:\n\\[ 117 + 40 = 157 \\]\n\nThen, we add 21 to that result:\n\\[ 157 + 21 = 178 \\]\n\nNext, we multiply that result by 4:\n\\[ 178 \\times 4 = 712 \\]\n\nThen, we add 56 to that result:\n\\[ 712 + 56 = 768 \\]\n\nFinally, we subtract 620 from that result:\n\\[ 768 - 620 = 148",
+    "said": 148,
+    "right": true
+   },
+   "challengers": [
+    {
+     "who": "kar-7b",
+     "reply": "Let's break down the problem step by step:\n\n1. **Determine the number of full bags:**\n   - Total sweets: 36\n   - Sweets per bag: 5\n   - Number of full bags: \\( \\frac{36}{5} = 7 \\) full bags (since 36 divided by 5 is 7 with a remainder of 1, only 7 full bags can be made).\n\n2. **Calculate the number of bags sold:**\n   - Bags given away: 4\n   - Bags sold: \\( 7 - 4 = 3 \\)\n\n3. **Multiply the number of bags sold by 6:**\n   - \\( 3 \\times 6 = 18 \\)\n\n4. **Multiply the result by 4:**\n   - \\( 18 \\times 4 = 72 \\)\n\n5. **Add 45 to the result:**\n   - \\( 72 + 45 = 117 \\)\n\n6. **Add 40 to the result:**\n   - \\( 117 + 40 = 157 \\)\n\n7. **Add 21 to the result:**\n   - \\( 157 + 21 = 178 \\)\n\n8. **Multiply the result by 4:**\n   - \\( 178 \\times 4 = 712",
+     "said": 712,
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "20270101-3",
+   "text": "A train goes 86 km every hour for 5 hours, then 5 km more. How many km does it go in all? Then add 55 to that. Then add 50 to that. Then multiply that by 3. Then add 3 to that. Then add 6 to that. Then multiply that by 5. Then take away 6352 from that. Then multiply that by 6. What is the answer now?",
+   "answer": 10758,
+   "champion": {
+    "reply": "First, calculate the total distance the train travels:\n- For 5 hours at 86 km/h: \\(5 \\times 86 = 430\\) km\n- Then 5 km more: \\(430 + 5 = 435\\) km\n\nNext, add 55 to that:\n- \\(435 + 55 = 490\\)\n\nThen add 50 to that:\n- \\(490 + 50 = 540\\)\n\nMultiply that by 3:\n- \\(540 \\times 3 = 1620\\)\n\nAdd 3 to that:\n- \\(1620 + 3 = 1623\\)\n\nAdd 6 to that:\n- \\(1623 + 6 = 1629\\)\n\nMultiply that by 5:\n- \\(1629 \\times 5 = 8145\\)\n\nTake away 6352 from that:\n- \\(8145 - 6352 = 1793\\)\n\nMultiply that by 6:\n- \\(1793 \\times 6 = 10758\\)\n\nANSWER: 10758",
+    "said": 10758,
+    "right": true
+   },
+   "challengers": [
+    {
+     "who": "kar-7b",
+     "reply": "Let's break down the problem step by step:\n\n1. **Calculate the distance traveled in the first 5 hours:**\n   \\[\n   86 \\text{ km/h} \\times 5 \\text{ h} = 430 \\text{ km}\n   \\]\n\n2. **Add the additional 5 km:**\n   \\[\n   430 \\text{ km} + 5 \\text{ km} = 435 \\text{ km}\n   \\]\n\n3. **Add 55 to that:**\n   \\[\n   435 \\text{ km} + 55 = 490\n   \\]\n\n4. **Add 50 to that:**\n   \\[\n   490 + 50 = 540\n   \\]\n\n5. **Multiply that by 3:**\n   \\[\n   540 \\times 3 = 1620\n   \\]\n\n6. **Add 3 to that:**\n   \\[\n   1620 + 3 = 1623\n   \\]\n\n7. **Add 6 to that:**\n   \\[\n   1623 + 6 = 1629\n   \\]\n\n8. **Multiply that by 5:**\n   \\[\n   1629 \\times 5 = 8145",
+     "said": 8145,
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "20270101-4",
+   "text": "48 apples are shared equally among 6 children. Each child then eats 8 of their apples. How many apples does each child have left? Then multiply that by 5. Then multiply that by 3. Then multiply that by 6. Then add 57 to that. Then multiply that by 7. Then add 53 to that. Then add 46 to that. Then add 14 to that. What is the answer now?",
+   "answer": 512,
+   "champion": {
+    "reply": "First, we determine how many apples each child gets initially by dividing 48 apples by 6 children:\n48 / 6 = 8 apples per child.\n\nEach child eats 8 apples, so each child has:\n8 - 8 = 0 apples left.\n\nNext, we multiply the number of apples each child has left (0) by 5:\n0 * 5 = 0.\n\nThen, we multiply that result by 3:\n0 * 3 = 0.\n\nNext, we multiply that result by 6:\n0 * 6 = 0.\n\nThen, we add 57 to that:\n0 + 57 = 57.\n\nNext, we multiply that result by 7:\n57 * 7 = 399.\n\nThen, we add 53 to that:\n399 + 53 = 452.\n\nThen, we add 46 to that:\n452 + 46 = 498.\n\nFinally, we add 14 to that:\n498 + 14 = 512.\n\nANSWER: 512",
+    "said": 512,
+    "right": true
+   },
+   "challengers": [
+    {
+     "who": "kar-7b",
+     "reply": "Let's break down the problem step by step:\n\n1. **48 apples are shared equally among 6 children.**\n   - \\( \\frac{48}{6} = 8 \\) apples per child.\n\n2. **Each child eats 8 of their apples.**\n   - \\( 8 - 8 = 0 \\) apples per child.\n\n3. **Then multiply that by 5.**\n   - \\( 0 \\times 5 = 0 \\).\n\n4. **Then multiply that by 3.**\n   - \\( 0 \\times 3 = 0 \\).\n\n5. **Then multiply that by 6.**\n   - \\( 0 \\times 6 = 0 \\).\n\n6. **Then add 57 to that.**\n   - \\( 0 + 57 = 57 \\).\n\n7. **Then multiply that by 7.**\n   - \\( 57 \\times 7 = 399 \\).\n\n8. **Then add 53 to that.**\n   - \\( 399 + 53 = 452 \\).\n\n9. **Then add 46 to that.**\n   - \\( 452 + 46 = 498 \\).\n\n10. **Then add 14 to that.**\n    - \\( 498 + 14 = 512 \\).\n\nSo, the final",
+     "said": 512,
+     "right": true
+    }
+   ]
+  },
+  {
+   "id": "20270101-5",
+   "text": "What is (264 - 90) times 5? Then take away 834 from that. Then multiply that by 4. Then take away 124 from that. Then add 3 to that. Then multiply that by 5. Then add 22 to that. Then take away 68 from that. Then add 14 to that. What is the answer now?",
+   "answer": 83,
+   "champion": {
+    "reply": "First, we solve the expression inside the parentheses:  \n264 - 90 = 174.  \nNext, we multiply that result by 5:  \n174 * 5 = 870.  \nThen, we subtract 834 from that:  \n870 - 834 = 36.  \nNext, we multiply that by 4:  \n36 * 4 = 144.  \nThen, we subtract 124 from that:  \n144 - 124 = 20.  \nAfter that, we add 3 to that:  \n20 + 3 = 23.  \nNext, we multiply that by 5:  \n23 * 5 = 115.  \nThen, we add 22 to that:  \n115 + 22 = 137.  \nFinally, we subtract 68 from that:  \n137 - 68 = 69.  \nThen, we add 14 to that:  \n69 + 14 = 83.  \n\nANSWER: 83",
+    "said": 83,
+    "right": true
+   },
+   "challengers": [
+    {
+     "who": "kar-7b",
+     "reply": "Let's solve the problem step by step as instructed:\n\n1. Calculate \\(264 - 90\\):\n   \\[\n   264 - 90 = 174\n   \\]\n\n2. Multiply the result by 5:\n   \\[\n   174 \\times 5 = 870\n   \\]\n\n3. Subtract 834 from the result:\n   \\[\n   870 - 834 = 36\n   \\]\n\n4. Multiply the result by 4:\n   \\[\n   36 \\times 4 = 144\n   \\]\n\n5. Subtract 124 from the result:\n   \\[\n   144 - 124 = 20\n   \\]\n\n6. Add 3 to the result:\n   \\[\n   20 + 3 = 23\n   \\]\n\n7. Multiply the result by 5:\n   \\[\n   23 \\times 5 = 115\n   \\]\n\n8. Add 22 to the result:\n   \\[\n   115 + 22 = 137\n   \\]\n\n9. Subtract 68 from the result:\n   \\[\n   137 - 68 = 69\n   \\]\n\n10. Add 14 to the result:\n    \\[",
+     "said": 14,
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "20270101-6",
+   "text": "Sam had 78 stamps. He bought 4 packs of 4 stamps each, then gave away 8 stamps. How many stamps does Sam have now? Then take away 76 from that. Then multiply that by 2. Then multiply that by 7. Then multiply that by 9. Then add 52 to that. Then add 47 to that. Then multiply that by 4. Then take away 5208 from that. What is the answer now?",
+   "answer": 228,
+   "champion": {
+    "reply": "First, let's calculate the total number of stamps Sam has after each step:\n\n1. Sam initially had 78 stamps.\n2. He bought 4 packs of 4 stamps each: \\(4 \\times 4 = 16\\) stamps.\n3. Adding the bought stamps to his initial count: \\(78 + 16 = 94\\) stamps.\n4. He gave away 8 stamps: \\(94 - 8 = 86\\) stamps.\n\nNext, we follow the operations as described:\n\n5. Subtract 76 from 86: \\(86 - 76 = 10\\).\n6. Multiply by 2: \\(10 \\times 2 = 20\\).\n7. Multiply by 7: \\(20 \\times 7 = 140\\).\n8. Multiply by 9: \\(140 \\times 9 = 1260\\).\n9. Add 52: \\(1260 + 52 = 1312\\).\n10. Add 47: \\(1312 + 47 = 1359\\).\n11. Multiply by 4: \\(1359 \\times 4 = 5436\\).\n12. Subtract 5208: \\(5436 - 5208 = 228\\).\n\nThe answer",
+    "said": 228,
+    "right": true
+   },
+   "challengers": [
+    {
+     "who": "kar-7b",
+     "reply": "Let's follow the steps carefully:\n\n1. **Initial Stamps**: Sam starts with 78 stamps.\n2. **Bought Stamps**: He bought 4 packs of 4 stamps each, so \\(4 \\times 4 = 16\\) stamps.\n3. **Total Stamps After Buying**: \\(78 + 16 = 94\\) stamps.\n4. **Gave Away Stamps**: He gave away 8 stamps, so \\(94 - 8 = 86\\) stamps.\n5. **Subtract 76**: \\(86 - 76 = 10\\).\n6. **Multiply by 2**: \\(10 \\times 2 = 20\\).\n7. **Multiply by 7**: \\(20 \\times 7 = 140\\).\n8. **Multiply by 9**: \\(140 \\times 9 = 1260\\).\n9. **Add 52**: \\(1260 + 52 = 1312\\).\n10. **Add 47**: \\(1312 + 47 = 1359\\).\n11. **Multiply by 4**: \\(1359 \\times 4 = 5436\\).\n12. **Subtract 5208**: \\(5436 - 5208 = 2",
+     "said": 2,
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "20270101-7",
+   "text": "A train goes 73 km every hour for 5 hours, then 5 km more. How many km does it go in all? Then multiply that by 2. Then multiply that by 6. Then add 22 to that. Then take away 4327 from that. Then multiply that by 7. Then multiply that by 3. Then add 14 to that. Then take away 122 from that. What is the answer now?",
+   "answer": 2727,
+   "champion": {
+    "reply": "First, calculate the total distance the train travels:\n- For 5 hours at 73 km/h: \\(5 \\times 73 = 365\\) km\n- Then 5 km more: \\(365 + 5 = 370\\) km\n\nNow, multiply that by 2: \\(370 \\times 2 = 740\\)\n\nThen multiply that by 6: \\(740 \\times 6 = 4440\\)\n\nAdd 22 to that: \\(4440 + 22 = 4462\\)\n\nThen take away 4327 from that: \\(4462 - 4327 = 135\\)\n\nThen multiply that by 7: \\(135 \\times 7 = 945\\)\n\nThen multiply that by 3: \\(945 \\times 3 = 2835\\)\n\nThen add 14 to that: \\(2835 + 14 = 2849\\)\n\nFinally, take away 122 from that: \\(2849 - 122 = 2727\\)\n\nANSWER: 2727",
+    "said": 2727,
+    "right": true
+   },
+   "challengers": [
+    {
+     "who": "kar-7b",
+     "reply": "Let's break down the problem step by step:\n\n1. **Calculate the distance traveled in the first 5 hours:**\n   \\[\n   73 \\text{ km/h} \\times 5 \\text{ h} = 365 \\text{ km}\n   \\]\n\n2. **Add the additional 5 km:**\n   \\[\n   365 \\text{ km} + 5 \\text{ km} = 370 \\text{ km}\n   \\]\n\n3. **Multiply by 2:**\n   \\[\n   370 \\text{ km} \\times 2 = 740 \\text{ km}\n   \\]\n\n4. **Multiply by 6:**\n   \\[\n   740 \\text{ km} \\times 6 = 4440 \\text{ km}\n   \\]\n\n5. **Add 22:**\n   \\[\n   4440 \\text{ km} + 22 = 4462\n   \\]\n\n6. **Subtract 4327:**\n   \\[\n   4462 - 4327 = 135\n   \\]\n\n7. **Multiply by 7:**\n   \\[\n   135 \\times 7 = 945\n   \\]\n\n8. **Multiply by 3:**\n   \\[",
+     "said": 3,
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "20270101-8",
+   "text": "A rectangle is 28 cm long and 6 cm wide. A square with sides of 3 cm is cut out of it. What is the area left, in square cm? Then multiply that by 4. Then multiply that by 6. Then add 5 to that. Then take away 1488 from that. Then add 10 to that. Then add 18 to that. Then add 14 to that. Then take away 1530 from that. What is the answer now?",
+   "answer": 845,
+   "champion": {
+    "reply": "First, calculate the area of the rectangle: \\(28 \\, \\text{cm} \\times 6 \\, \\text{cm} = 168 \\, \\text{cm}^2\\).\n\nNext, calculate the area of the square: \\(3 \\, \\text{cm} \\times 3 \\, \\text{cm} = 9 \\, \\text{cm}^2\\).\n\nSubtract the area of the square from the area of the rectangle: \\(168 \\, \\text{cm}^2 - 9 \\, \\text{cm}^2 = 159 \\, \\text{cm}^2\\).\n\nMultiply that by 4: \\(159 \\times 4 = 636\\).\n\nThen multiply that by 6: \\(636 \\times 6 = 3816\\).\n\nAdd 5 to that: \\(3816 + 5 = 3821\\).\n\nThen take away 1488 from that: \\(3821 - 1488 = 2333\\).\n\nThen add 10 to that: \\(2333 + 10 = 2343\\).\n\nThen add 18 to that: \\(2343 + 18 = 2361\\).\n\nThen add 14 to that: \\(2",
+    "said": 2,
+    "right": false
+   },
+   "challengers": [
+    {
+     "who": "kar-7b",
+     "reply": "Let's break down the problem step by step:\n\n1. **Calculate the area of the rectangle:**\n   \\[\n   \\text{Area of the rectangle} = \\text{length} \\times \\text{width} = 28 \\, \\text{cm} \\times 6 \\, \\text{cm} = 168 \\, \\text{cm}^2\n   \\]\n\n2. **Calculate the area of the square:**\n   \\[\n   \\text{Area of the square} = \\text{side} \\times \\text{side} = 3 \\, \\text{cm} \\times 3 \\, \\text{cm} = 9 \\, \\text{cm}^2\n   \\]\n\n3. **Calculate the area left after cutting out the square:**\n   \\[\n   \\text{Area left} = \\text{Area of the rectangle} - \\text{Area of the square} = 168 \\, \\text{cm}^2 - 9 \\, \\text{cm}^2 = 159 \\, \\text{cm}^2\n   \\]\n\n4. **Multiply the area left by 4:**\n   \\[\n   159 \\, \\text{cm}^2 \\times 4 = 636\n   \\]\n\n5. **Multiply the result by 6:**\n   \\",
+     "said": 6,
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "20270101-9",
+   "text": "What is (765 - 54) times 6? Then multiply that by 9. Then multiply that by 2. Then take away 22579 from that. Then multiply that by 9. Then take away 206829 from that. Then take away 150799 from that. Then add 19 to that. Then take away 64710 from that. What is the answer now?",
+   "answer": 65562,
+   "champion": {
+    "reply": "First, we solve the expression step by step:\n\n1. Calculate the difference: \\(765 - 54 = 711\\).\n2. Multiply by 6: \\(711 \\times 6 = 4266\\).\n3. Multiply by 9: \\(4266 \\times 9 = 38394\\).\n4. Subtract 22579: \\(38394 - 22579 = 15815\\).\n5. Multiply by 9: \\(15815 \\times 9 = 142335\\).\n6. Subtract 206829: \\(142335 - 206829 = -64494\\).\n7. Subtract 150799: \\(-64494 - 150799 = -215293\\).\n8. Add 19: \\(-215293 + 19 = -215274\\).\n9. Subtract 64710: \\(-215274 - 64710 = -280984\\).\n\nANSWER: -280984",
+    "said": -280984,
+    "right": false
+   },
+   "challengers": [
+    {
+     "who": "kar-7b",
+     "reply": "Let's break down the problem step by step:\n\n1. Calculate \\(765 - 54\\):\n   \\[\n   765 - 54 = 711\n   \\]\n\n2. Multiply the result by 6:\n   \\[\n   711 \\times 6 = 4266\n   \\]\n\n3. Multiply the result by 9:\n   \\[\n   4266 \\times 9 = 38394\n   \\]\n\n4. Subtract 22579 from the result:\n   \\[\n   38394 - 22579 = 15815\n   \\]\n\n5. Multiply the result by 9:\n   \\[\n   15815 \\times 9 = 142335\n   \\]\n\n6. Subtract 206829 from the result:\n   \\[\n   142335 - 206829 = -64494\n   \\]\n\n7. Subtract 150799 from the result:\n   \\[\n   -64494 - 150799 = -215293\n   \\]\n\n8. Add 19 to the result:\n   \\[\n   -215293 + 19 = -2",
+     "said": -2,
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "20270101-10",
+   "text": "What is (121 - 78) times 5? Then add 19 to that. Then multiply that by 2. Then take away 405 from that. Then take away 46 from that. Then multiply that by 8. Then multiply that by 7. Then take away 29 from that. Then take away 745 from that. What is the answer now?",
+   "answer": 178,
+   "champion": {
+    "reply": "First, we solve the expression inside the parentheses: \\(121 - 78 = 43\\).\n\nNext, we multiply this result by 5: \\(43 \\times 5 = 215\\).\n\nThen, we add 19 to this result: \\(215 + 19 = 234\\).\n\nNext, we multiply this result by 2: \\(234 \\times 2 = 468\\).\n\nThen, we subtract 405 from this result: \\(468 - 405 = 63\\).\n\nNext, we subtract 46 from this result: \\(63 - 46 = 17\\).\n\nThen, we multiply this result by 8: \\(17 \\times 8 = 136\\).\n\nNext, we multiply this result by 7: \\(136 \\times 7 = 952\\).\n\nThen, we subtract 29 from this result: \\(952 - 29 = 923\\).\n\nFinally, we subtract 745 from this result: \\(923 - 745 = 178\\).\n\nTherefore, the answer is 178.\n\nANSWER: 178",
+    "said": 178,
+    "right": true
+   },
+   "challengers": [
+    {
+     "who": "kar-7b",
+     "reply": "Let's break down the problem step by step as requested:\n\n1. Calculate \\(121 - 78\\):\n   \\[\n   121 - 78 = 43\n   \\]\n\n2. Multiply the result by 5:\n   \\[\n   43 \\times 5 = 215\n   \\]\n\n3. Add 19 to the result:\n   \\[\n   215 + 19 = 234\n   \\]\n\n4. Multiply the result by 2:\n   \\[\n   234 \\times 2 = 468\n   \\]\n\n5. Subtract 405 from the result:\n   \\[\n   468 - 405 = 63\n   \\]\n\n6. Subtract 46 from the result:\n   \\[\n   63 - 46 = 17\n   \\]\n\n7. Multiply the result by 8:\n   \\[\n   17 \\times 8 = 136\n   \\]\n\n8. Multiply the result by 7:\n   \\[\n   136 \\times 7 = 952\n   \\]\n\n9. Subtract 29 from the result:\n   \\[\n   952 - 29 = 923\n   \\]\n\n10. Subtract 745 from the result:\n    \\",
+     "said": 745,
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "20270101-11",
+   "text": "56 sweets are put into bags of 3. Each full bag is sold, and 2 of the full bags are given away instead. How many bags are sold? Then take away 14 from that. Then multiply that by 4. Then multiply that by 3. Then take away 7 from that. Then add 23 to that. Then multiply that by 4. Then add 29 to that. Then take away 103 from that. What is the answer now?",
+   "answer": 86,
+   "champion": {
+    "reply": "First, we determine how many full bags of 3 sweets can be made from 56 sweets. This is calculated by dividing 56 by 3, which gives us 18 full bags with 2 sweets remaining (since \\(56 \\div 3 = 18\\) remainder \\(2\\)).\n\nNext, we know that 2 of these full bags are given away, so the number of bags sold is \\(18 - 2 = 16\\).\n\nThen, we take away 14 from 16, which gives us \\(16 - 14 = 2\\).\n\nNext, we multiply this result by 4, which gives us \\(2 \\times 4 = 8\\).\n\nThen, we multiply this result by 3, which gives us \\(8 \\times 3 = 24\\).\n\nNext, we take away 7 from 24, which gives us \\(24 - 7 = 17\\).\n\nThen, we add 23 to 17, which gives us \\(17 + 23 = 40\\).\n\nNext, we multiply this result by 4, which gives us \\(40 \\times 4 = 160\\).\n\nThen, we add 29 to 160, which gives us \\(160 + 29 = 189\\).\n\nFinally, we take away 103 from",
+    "said": 103,
+    "right": false
+   },
+   "challengers": [
+    {
+     "who": "kar-7b",
+     "reply": "Let's break down the problem step by step:\n\n1. **Determine the number of full bags:**\n   - Total sweets: 56\n   - Sweets per bag: 3\n   - Number of full bags: \\( \\frac{56}{3} = 18 \\) full bags with 2 sweets left over.\n\n2. **Calculate the number of bags sold:**\n   - Bags sold: 18 - 2 (given away) = 16 bags.\n\n3. **Subtract 14 from the number of bags sold:**\n   - \\( 16 - 14 = 2 \\).\n\n4. **Multiply the result by 4:**\n   - \\( 2 \\times 4 = 8 \\).\n\n5. **Multiply the result by 3:**\n   - \\( 8 \\times 3 = 24 \\).\n\n6. **Subtract 7 from the result:**\n   - \\( 24 - 7 = 17 \\).\n\n7. **Add 23 to the result:**\n   - \\( 17 + 23 = 40 \\).\n\n8. **Multiply the result by 4:**\n   - \\( 40 \\times 4 = 160 \\).\n\n9. **Add 29 to the result:**\n   - \\( 160 + 29 = 189 \\).\n\n1",
+     "said": 1,
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "20270101-12",
+   "text": "A ticket costs 10 pounds. A family buys 5 tickets and pays with 4 twenty-pound notes. How much change do they get, in pounds? Then add 5 to that. Then add 46 to that. Then take away 80 from that. Then multiply that by 2. Then take away 2 from that. Then add 56 to that. Then add 39 to that. Then take away 81 from that. What is the answer now?",
+   "answer": 14,
+   "champion": {
+    "reply": "First, calculate the total cost of the tickets: 5 tickets * 10 pounds/ticket = 50 pounds.\n\nNext, calculate the total amount paid: 4 notes * 20 pounds/note = 80 pounds.\n\nThen, calculate the change received: 80 pounds - 50 pounds = 30 pounds.\n\nNow, add 5 to the change: 30 pounds + 5 pounds = 35 pounds.\n\nThen, add 46 to that: 35 pounds + 46 pounds = 81 pounds.\n\nNext, take away 80 from that: 81 pounds - 80 pounds = 1 pound.\n\nThen, multiply that by 2: 1 pound * 2 = 2 pounds.\n\nNext, take away 2 from that: 2 pounds - 2 pounds = 0 pounds.\n\nThen, add 56 to that: 0 pounds + 56 pounds = 56 pounds.\n\nThen, add 39 to that: 56 pounds + 39 pounds = 95 pounds.\n\nFinally, take away 81 from that: 95 pounds - 81 pounds = 14 pounds.\n\nANSWER: 14",
+    "said": 14,
+    "right": true
+   },
+   "challengers": [
+    {
+     "who": "kar-7b",
+     "reply": "Let's break down the problem step by step:\n\n1. **Calculate the total cost of the tickets:**\n   - Each ticket costs 10 pounds.\n   - The family buys 5 tickets.\n   - Total cost = 10 pounds/ticket * 5 tickets = 50 pounds.\n\n2. **Calculate the total amount paid:**\n   - The family pays with 4 twenty-pound notes.\n   - Total amount paid = 4 * 20 pounds = 80 pounds.\n\n3. **Calculate the change received:**\n   - Change = Total amount paid - Total cost = 80 pounds - 50 pounds = 30 pounds.\n\n4. **Add 5 to the change:**\n   - 30 pounds + 5 pounds = 35 pounds.\n\n5. **Add 46 to the result:**\n   - 35 pounds + 46 pounds = 81 pounds.\n\n6. **Subtract 80 from the result:**\n   - 81 pounds - 80 pounds = 1 pound.\n\n7. **Multiply the result by 2:**\n   - 1 pound * 2 = 2 pounds.\n\n8. **Subtract 2 from the result:**\n   - 2 pounds - 2 pounds = 0 pounds.\n\n9. **Add 56 to the result:**\n   - 0 pounds + 56 pounds = 56 pounds",
+     "said": 56,
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "20270101-13",
+   "text": "Sam had 37 stamps. He bought 6 packs of 6 stamps each, then gave away 12 stamps. How many stamps does Sam have now? Then take away 5 from that. Then add 10 to that. Then add 28 to that. Then multiply that by 6. Then take away 202 from that. Then take away 217 from that. Then multiply that by 4. Then add 50 to that. What is the answer now?",
+   "answer": 630,
+   "champion": {
+    "reply": "First, let's calculate the total number of stamps Sam has after each step:\n\n1. Sam initially had 37 stamps.\n2. He bought 6 packs of 6 stamps each: \\(6 \\times 6 = 36\\) stamps.\n3. Adding the bought stamps to his initial count: \\(37 + 36 = 73\\) stamps.\n4. He gave away 12 stamps: \\(73 - 12 = 61\\) stamps.\n\nNow, we follow the remaining operations step by step:\n\n5. Take away 5 from 61: \\(61 - 5 = 56\\).\n6. Add 10 to 56: \\(56 + 10 = 66\\).\n7. Add 28 to 66: \\(66 + 28 = 94\\).\n8. Multiply 94 by 6: \\(94 \\times 6 = 564\\).\n9. Take away 202 from 564: \\(564 - 202 = 362\\).\n10. Take away 217 from 362: \\(362 - 217 = 145\\).\n11. Multiply 145 by 4: \\(145 \\times 4 = 580\\).\n12. Add",
+    "said": 12,
+    "right": false
+   },
+   "challengers": [
+    {
+     "who": "kar-7b",
+     "reply": "Let's follow the steps carefully:\n\n1. **Initial Stamps**: Sam starts with 37 stamps.\n2. **Buying Stamps**: He buys 6 packs of 6 stamps each.\n   - \\(6 \\times 6 = 36\\) stamps.\n   - Adding to his initial stamps: \\(37 + 36 = 73\\) stamps.\n3. **Giving Away Stamps**: He gives away 12 stamps.\n   - \\(73 - 12 = 61\\) stamps.\n4. **First Operation**: Take away 5 from 61.\n   - \\(61 - 5 = 56\\).\n5. **Second Operation**: Add 10 to 56.\n   - \\(56 + 10 = 66\\).\n6. **Third Operation**: Add 28 to 66.\n   - \\(66 + 28 = 94\\).\n7. **Fourth Operation**: Multiply 94 by 6.\n   - \\(94 \\times 6 = 564\\).\n8. **Fifth Operation**: Take away 202 from 564.\n   - \\(564 - 202 = 362\\).\n9. **Sixth Operation**: Take away 217 from 362.\n   - \\(362 - 217 = 145",
+     "said": 145,
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "20270101-14",
+   "text": "Sam had 87 stamps. He bought 9 packs of 8 stamps each, then gave away 17 stamps. How many stamps does Sam have now? Then add 28 to that. Then add 44 to that. Then add 18 to that. Then add 58 to that. Then add 7 to that. Then take away 165 from that. Then add 29 to that. Then multiply that by 8. What is the answer now?",
+   "answer": 1288,
+   "champion": {
+    "reply": "First, let's calculate the total number of stamps Sam has after each step:\n\n1. Sam initially had 87 stamps.\n2. He bought 9 packs of 8 stamps each: \\(9 \\times 8 = 72\\) stamps.\n3. Adding the bought stamps to his initial count: \\(87 + 72 = 159\\) stamps.\n4. He gave away 17 stamps: \\(159 - 17 = 142\\) stamps.\n\nNow, we will add the numbers step by step:\n\n5. Add 28 to 142: \\(142 + 28 = 170\\).\n6. Add 44 to 170: \\(170 + 44 = 214\\).\n7. Add 18 to 214: \\(214 + 18 = 232\\).\n8. Add 58 to 232: \\(232 + 58 = 290\\).\n9. Add 7 to 290: \\(290 + 7 = 297\\).\n10. Subtract 165 from 297: \\(297 - 165 = 132\\).\n11. Add 29 to 132: \\(132 + 29 =",
+    "said": 29,
+    "right": false
+   },
+   "challengers": [
+    {
+     "who": "kar-7b",
+     "reply": "Let's follow the steps carefully:\n\n1. **Initial Stamps**: Sam starts with 87 stamps.\n2. **Bought Stamps**: He bought 9 packs of 8 stamps each.\n   \\[\n   9 \\times 8 = 72\n   \\]\n   Adding these to his initial count:\n   \\[\n   87 + 72 = 159\n   \\]\n3. **Gave Away Stamps**: He gave away 17 stamps.\n   \\[\n   159 - 17 = 142\n   \\]\n\nNow, we will add the numbers step by step as instructed:\n\n4. **Add 28**:\n   \\[\n   142 + 28 = 170\n   \\]\n5. **Add 44**:\n   \\[\n   170 + 44 = 214\n   \\]\n6. **Add 18**:\n   \\[\n   214 + 18 = 232\n   \\]\n7. **Add 58**:\n   \\[\n   232 + 58 = 290\n   \\]\n8. **Add 7**:\n   \\[\n   290 + 7 = 297\n   \\]\n9. **Subtract 165**:\n   \\[",
+     "said": 165,
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "20270101-15",
+   "text": "A ticket costs 28 pounds. A family buys 6 tickets and pays with 12 twenty-pound notes. How much change do they get, in pounds? Then multiply that by 8. Then add 25 to that. Then take away 401 from that. Then take away 68 from that. Then add 10 to that. Then take away 13 from that. Then take away 20 from that. Then add 32 to that. What is the answer now?",
+   "answer": 141,
+   "champion": {
+    "reply": "First, calculate the total cost of the tickets: 6 tickets * 28 pounds/ticket = 168 pounds.\n\nNext, calculate the total amount paid: 12 notes * 20 pounds/note = 240 pounds.\n\nThen, calculate the change received: 240 pounds - 168 pounds = 72 pounds.\n\nNow, multiply the change by 8: 72 pounds * 8 = 576 pounds.\n\nAdd 25 to that: 576 pounds + 25 pounds = 601 pounds.\n\nSubtract 401 from that: 601 pounds - 401 pounds = 200 pounds.\n\nSubtract 68 from that: 200 pounds - 68 pounds = 132 pounds.\n\nAdd 10 to that: 132 pounds + 10 pounds = 142 pounds.\n\nSubtract 13 from that: 142 pounds - 13 pounds = 129 pounds.\n\nSubtract 20 from that: 129 pounds - 20 pounds = 109 pounds.\n\nAdd 32 to that: 109 pounds + 32 pounds = 141 pounds.\n\nANSWER: 141",
+    "said": 141,
+    "right": true
+   },
+   "challengers": [
+    {
+     "who": "kar-7b",
+     "reply": "Let's break down the problem step by step:\n\n1. **Calculate the total cost of the tickets:**\n   - Each ticket costs 28 pounds.\n   - The family buys 6 tickets.\n   - Total cost = \\( 28 \\times 6 = 168 \\) pounds.\n\n2. **Calculate the total amount paid:**\n   - The family pays with 12 twenty-pound notes.\n   - Total amount paid = \\( 12 \\times 20 = 240 \\) pounds.\n\n3. **Calculate the change received:**\n   - Change = Total amount paid - Total cost\n   - Change = \\( 240 - 168 = 72 \\) pounds.\n\n4. **Multiply the change by 8:**\n   - \\( 72 \\times 8 = 576 \\).\n\n5. **Add 25 to the result:**\n   - \\( 576 + 25 = 601 \\).\n\n6. **Subtract 401 from the result:**\n   - \\( 601 - 401 = 200 \\).\n\n7. **Subtract 68 from the result:**\n   - \\( 200 - 68 = 132 \\).\n\n8. **Add 10 to the result:**\n   - \\( 132 + 10 = 1",
+     "said": 1,
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "20270101-16",
+   "text": "A train goes 94 km every hour for 7 hours, then 15 km more. How many km does it go in all? Then multiply that by 5. Then multiply that by 2. Then take away 3210 from that. Then multiply that by 9. Then multiply that by 5. Then add 54 to that. Then take away 77669 from that. Then add 19 to that. What is the answer now?",
+   "answer": 80804,
+   "champion": {
+    "reply": "First, calculate the total distance the train travels:\n- For 7 hours at 94 km/h: \\(7 \\times 94 = 658\\) km\n- Then 15 km more: \\(658 + 15 = 673\\) km\n\nNow, multiply that by 5: \\(673 \\times 5 = 3365\\)\n\nThen multiply that by 2: \\(3365 \\times 2 = 6730\\)\n\nNext, subtract 3210: \\(6730 - 3210 = 3520\\)\n\nThen multiply that by 9: \\(3520 \\times 9 = 31680\\)\n\nThen multiply that by 5: \\(31680 \\times 5 = 158400\\)\n\nThen add 54: \\(158400 + 54 = 158454\\)\n\nThen subtract 77669: \\(158454 - 77669 = 80785\\)\n\nFinally, add 19: \\(80785 + 19 = 80804\\)\n\nANSWER: 80804",
+    "said": 80804,
+    "right": true
+   },
+   "challengers": [
+    {
+     "who": "kar-7b",
+     "reply": "Let's break down the problem step by step:\n\n1. **Calculate the distance traveled in the first 7 hours:**\n   \\[\n   94 \\text{ km/h} \\times 7 \\text{ h} = 658 \\text{ km}\n   \\]\n\n2. **Add the additional 15 km:**\n   \\[\n   658 \\text{ km} + 15 \\text{ km} = 673 \\text{ km}\n   \\]\n\n3. **Multiply the total distance by 5:**\n   \\[\n   673 \\times 5 = 3365\n   \\]\n\n4. **Multiply the result by 2:**\n   \\[\n   3365 \\times 2 = 6730\n   \\]\n\n5. **Subtract 3210 from the result:**\n   \\[\n   6730 - 3210 = 3520\n   \\]\n\n6. **Multiply the result by 9:**\n   \\[\n   3520 \\times 9 = 31680\n   \\]\n\n7. **Multiply the result by 5:**\n   \\[\n   31680 \\times 5 = 158400\n   \\]\n\n8. **Add 54 to the result:**",
+     "said": 54,
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "20270101-17",
+   "text": "A ticket costs 11 pounds. A family buys 4 tickets and pays with 4 twenty-pound notes. How much change do they get, in pounds? Then add 48 to that. Then add 27 to that. Then take away 33 from that. Then take away 62 from that. Then multiply that by 7. Then multiply that by 8. Then multiply that by 7. Then multiply that by 2. What is the answer now?",
+   "answer": 12544,
+   "champion": {
+    "reply": "First, calculate the total cost of the tickets: 4 tickets * 11 pounds/ticket = 44 pounds.\n\nNext, calculate the total amount paid: 4 * 20 pounds = 80 pounds.\n\nThen, calculate the change received: 80 pounds - 44 pounds = 36 pounds.\n\nNow, add 48 to the change: 36 pounds + 48 pounds = 84 pounds.\n\nThen, add 27 to that: 84 pounds + 27 pounds = 111 pounds.\n\nNext, subtract 33 from that: 111 pounds - 33 pounds = 78 pounds.\n\nThen, subtract 62 from that: 78 pounds - 62 pounds = 16 pounds.\n\nNow, multiply that by 7: 16 pounds * 7 = 112 pounds.\n\nThen, multiply that by 8: 112 pounds * 8 = 896 pounds.\n\nThen, multiply that by 7: 896 pounds * 7 = 6272 pounds.\n\nFinally, multiply that by 2: 6272 pounds * 2 = 12544 pounds.\n\nANSWER: 12544",
+    "said": 12544,
+    "right": true
+   },
+   "challengers": [
+    {
+     "who": "kar-7b",
+     "reply": "Let's break down the problem step by step.\n\n1. **Calculate the total cost of the tickets:**\n   - Each ticket costs 11 pounds.\n   - The family buys 4 tickets.\n   - Total cost = 11 pounds/ticket * 4 tickets = 44 pounds.\n\n2. **Calculate the change received:**\n   - The family pays with 4 twenty-pound notes.\n   - Total payment = 4 * 20 pounds = 80 pounds.\n   - Change received = 80 pounds - 44 pounds = 36 pounds.\n\n3. **Add 48 to the change:**\n   - 36 pounds + 48 pounds = 84 pounds.\n\n4. **Add 27 to the result:**\n   - 84 pounds + 27 pounds = 111 pounds.\n\n5. **Subtract 33 from the result:**\n   - 111 pounds - 33 pounds = 78 pounds.\n\n6. **Subtract 62 from the result:**\n   - 78 pounds - 62 pounds = 16 pounds.\n\n7. **Multiply the result by 7:**\n   - 16 pounds * 7 = 112 pounds.\n\n8. **Multiply the result by 8:**\n   - 112 pounds * 8 = 896 pounds.\n\n9. **Multiply",
+     "said": 9,
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "20270101-18",
+   "text": "A ticket costs 7 pounds. A family buys 3 tickets and pays with 3 twenty-pound notes. How much change do they get, in pounds? Then add 40 to that. Then multiply that by 9. Then add 14 to that. Then take away 176 from that. Then add 41 to that. Then multiply that by 8. Then add 54 to that. Then take away 557 from that. What is the answer now?",
+   "answer": 4217,
+   "champion": {
+    "reply": "First, calculate the total cost of the tickets: 3 tickets * 7 pounds/ticket = 21 pounds.\n\nNext, calculate the change received: 3 * 20 pounds - 21 pounds = 60 pounds - 21 pounds = 39 pounds.\n\nThen, add 40 to the change: 39 pounds + 40 pounds = 79 pounds.\n\nMultiply that by 9: 79 pounds * 9 = 711 pounds.\n\nAdd 14 to that: 711 pounds + 14 pounds = 725 pounds.\n\nSubtract 176 from that: 725 pounds - 176 pounds = 549 pounds.\n\nAdd 41 to that: 549 pounds + 41 pounds = 590 pounds.\n\nMultiply that by 8: 590 pounds * 8 = 4720 pounds.\n\nAdd 54 to that: 4720 pounds + 54 pounds = 4774 pounds.\n\nFinally, subtract 557 from that: 4774 pounds - 557 pounds = 4217 pounds.\n\nANSWER: 4217",
+    "said": 4217,
+    "right": true
+   },
+   "challengers": [
+    {
+     "who": "kar-7b",
+     "reply": "Let's break down the problem step by step:\n\n1. **Calculate the total cost of the tickets:**\n   - Each ticket costs 7 pounds.\n   - The family buys 3 tickets.\n   - Total cost = 7 pounds/ticket * 3 tickets = 21 pounds.\n\n2. **Calculate the change received:**\n   - The family pays with 3 twenty-pound notes.\n   - Total payment = 3 * 20 pounds = 60 pounds.\n   - Change received = 60 pounds - 21 pounds = 39 pounds.\n\n3. **Add 40 to the change:**\n   - 39 pounds + 40 pounds = 79 pounds.\n\n4. **Multiply by 9:**\n   - 79 pounds * 9 = 711 pounds.\n\n5. **Add 14 to the result:**\n   - 711 pounds + 14 pounds = 725 pounds.\n\n6. **Subtract 176 from the result:**\n   - 725 pounds - 176 pounds = 549 pounds.\n\n7. **Add 41 to the result:**\n   - 549 pounds + 41 pounds = 590 pounds.\n\n8. **Multiply by 8:**\n   - 590 pounds * 8 = 4720 pounds.\n\n9. **Add",
+     "said": 9,
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "20270101-19",
+   "text": "A shop has 12 boxes with 12 pens in each box. It sells 104 pens. How many pens are left? Then multiply that by 8. Then add 24 to that. Then add 24 to that. Then take away 223 from that. Then multiply that by 8. Then multiply that by 7. Then multiply that by 8. Then add 7 to that. What is the answer now?",
+   "answer": 64967,
+   "champion": {
+    "reply": "First, calculate the total number of pens the shop initially has:\n12 boxes * 12 pens/box = 144 pens\n\nNext, subtract the number of pens sold:\n144 pens - 104 pens = 40 pens left\n\nThen, multiply that by 8:\n40 pens * 8 = 320\n\nAdd 24 to that:\n320 + 24 = 344\n\nAdd 24 to that:\n344 + 24 = 368\n\nSubtract 223 from that:\n368 - 223 = 145\n\nMultiply that by 8:\n145 * 8 = 1160\n\nMultiply that by 7:\n1160 * 7 = 8120\n\nMultiply that by 8:\n8120 * 8 = 64960\n\nAdd 7 to that:\n64960 + 7 = 64967\n\nANSWER: 64967",
+    "said": 64967,
+    "right": true
+   },
+   "challengers": [
+    {
+     "who": "kar-7b",
+     "reply": "Let's break down the problem step by step:\n\n1. **Calculate the total number of pens initially:**\n   \\[\n   12 \\text{ boxes} \\times 12 \\text{ pens per box} = 144 \\text{ pens}\n   \\]\n\n2. **Subtract the number of pens sold:**\n   \\[\n   144 \\text{ pens} - 104 \\text{ pens} = 40 \\text{ pens}\n   \\]\n\n3. **Multiply the remaining pens by 8:**\n   \\[\n   40 \\text{ pens} \\times 8 = 320\n   \\]\n\n4. **Add 24 to the result:**\n   \\[\n   320 + 24 = 344\n   \\]\n\n5. **Add 24 to the result again:**\n   \\[\n   344 + 24 = 368\n   \\]\n\n6. **Subtract 223 from the result:**\n   \\[\n   368 - 223 = 145\n   \\]\n\n7. **Multiply the result by 8:**\n   \\[\n   145 \\times 8 = 1160\n   \\]\n\n8. **Multiply the result by 7:**\n   \\[\n   1160 \\",
+     "said": 1160,
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "20270101-20",
+   "text": "A train goes 62 km every hour for 6 hours, then 11 km more. How many km does it go in all? Then multiply that by 7. Then add 10 to that. Then add 18 to that. Then take away 1810 from that. Then multiply that by 7. Then take away 2485 from that. Then multiply that by 2. Then multiply that by 2. What is the answer now?",
+   "answer": 15232,
+   "champion": {
+    "reply": "First, calculate the total distance the train travels:\n- For 6 hours at 62 km/h: \\(6 \\times 62 = 372\\) km\n- Then 11 km more: \\(372 + 11 = 383\\) km\n\nNext, multiply this total by 7:\n- \\(383 \\times 7 = 2681\\)\n\nThen add 10 to that:\n- \\(2681 + 10 = 2691\\)\n\nAdd 18 to that:\n- \\(2691 + 18 = 2709\\)\n\nSubtract 1810 from that:\n- \\(2709 - 1810 = 899\\)\n\nMultiply that by 7:\n- \\(899 \\times 7 = 6293\\)\n\nSubtract 2485 from that:\n- \\(6293 - 2485 = 3808\\)\n\nMultiply that by 2:\n- \\(3808 \\times 2 = 7616\\)\n\nMultiply that by 2 again:\n- \\(7616 \\times 2 = 15232\\)\n\nANSWER: 15232",
+    "said": 15232,
+    "right": true
+   },
+   "challengers": [
+    {
+     "who": "kar-7b",
+     "reply": "Let's break down the problem step by step:\n\n1. **Calculate the distance traveled in the first 6 hours:**\n   \\[\n   62 \\text{ km/h} \\times 6 \\text{ h} = 372 \\text{ km}\n   \\]\n\n2. **Add the additional 11 km:**\n   \\[\n   372 \\text{ km} + 11 \\text{ km} = 383 \\text{ km}\n   \\]\n\n3. **Multiply by 7:**\n   \\[\n   383 \\times 7 = 2681\n   \\]\n\n4. **Add 10:**\n   \\[\n   2681 + 10 = 2691\n   \\]\n\n5. **Add 18:**\n   \\[\n   2691 + 18 = 2709\n   \\]\n\n6. **Subtract 1810:**\n   \\[\n   2709 - 1810 = 899\n   \\]\n\n7. **Multiply by 7:**\n   \\[\n   899 \\times 7 = 6293\n   \\]\n\n8. **Subtract 2485:**\n   \\[\n   6293 - 2485 = 38",
+     "said": 38,
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "20270101-21",
+   "text": "Sam had 55 stamps. He bought 5 packs of 5 stamps each, then gave away 10 stamps. How many stamps does Sam have now? Then take away 43 from that. Then add 25 to that. Then multiply that by 5. Then take away 74 from that. Then take away 107 from that. Then take away 16 from that. Then take away 4 from that. Then add 34 to that. What is the answer now?",
+   "answer": 93,
+   "champion": {
+    "reply": "First, let's calculate the total number of stamps Sam has after each step:\n\n1. Sam initially had 55 stamps.\n2. He bought 5 packs of 5 stamps each: \\(5 \\times 5 = 25\\) stamps.\n3. Adding these to his initial amount: \\(55 + 25 = 80\\) stamps.\n4. He then gave away 10 stamps: \\(80 - 10 = 70\\) stamps.\n\nNext, we follow the sequence of operations:\n\n5. Take away 43 from 70: \\(70 - 43 = 27\\).\n6. Add 25 to 27: \\(27 + 25 = 52\\).\n7. Multiply 52 by 5: \\(52 \\times 5 = 260\\).\n8. Take away 74 from 260: \\(260 - 74 = 186\\).\n9. Take away 107 from 186: \\(186 - 107 = 79\\).\n10. Take away 16 from 79: \\(79 - 16 = 63\\).\n11. Take away 4 from 63: \\(63 - 4 = 59\\).\n12. Add 34 to 59",
+    "said": 59,
+    "right": false
+   },
+   "challengers": [
+    {
+     "who": "kar-7b",
+     "reply": "Let's follow the steps carefully:\n\n1. Sam initially had 55 stamps.\n2. He bought 5 packs of 5 stamps each: \\(5 \\times 5 = 25\\) stamps.\n3. Adding the stamps he bought to his initial amount: \\(55 + 25 = 80\\) stamps.\n4. He gave away 10 stamps: \\(80 - 10 = 70\\) stamps.\n5. Then, we take away 43 from that: \\(70 - 43 = 27\\) stamps.\n6. Next, we add 25 to that: \\(27 + 25 = 52\\) stamps.\n7. Then, we multiply that by 5: \\(52 \\times 5 = 260\\) stamps.\n8. We then take away 74 from that: \\(260 - 74 = 186\\) stamps.\n9. Next, we take away 107 from that: \\(186 - 107 = 79\\) stamps.\n10. Then, we take away 16 from that: \\(79 - 16 = 63\\) stamps.\n11. Finally, we add 34 to that: \\(63 + 34 = 97\\) stamps.\n\nSo, the final answer is 97.",
+     "said": 97,
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "20270101-22",
+   "text": "43 sweets are put into bags of 3. Each full bag is sold, and 4 of the full bags are given away instead. How many bags are sold? Then take away 8 from that. Then take away 2 from that. Then multiply that by 6. Then add 15 to that. Then multiply that by 8. Then multiply that by 4. Then take away 226 from that. Then take away 36 from that. What is the answer now?",
+   "answer": 218,
+   "champion": {
+    "reply": "First, we determine how many full bags of 3 sweets can be made from 43 sweets. This is calculated by dividing 43 by 3, which gives 14 full bags with 1 sweet remaining (since \\(43 \\div 3 = 14\\) remainder \\(1\\)).\n\nNext, we account for the 4 bags that are given away. So, the number of bags sold is \\(14 - 4 = 10\\).\n\nThen, we take away 8 from 10, which gives \\(10 - 8 = 2\\).\n\nNext, we take away 2 from 2, which gives \\(2 - 2 = 0\\).\n\nThen, we multiply 0 by 6, which gives \\(0 \\times 6 = 0\\).\n\nNext, we add 15 to 0, which gives \\(0 + 15 = 15\\).\n\nThen, we multiply 15 by 8, which gives \\(15 \\times 8 = 120\\).\n\nNext, we multiply 120 by 4, which gives \\(120 \\times 4 = 480\\).\n\nThen, we take away 226 from 480, which gives \\(480 - 226 = 254\\).\n\nFinally, we take away 36 from 254, which gives",
+    "said": 254,
+    "right": false
+   },
+   "challengers": [
+    {
+     "who": "kar-7b",
+     "reply": "Let's break down the problem step by step:\n\n1. **Calculate the number of full bags:**\n   - Total sweets: 43\n   - Sweets per bag: 3\n   - Number of full bags: \\( \\left\\lfloor \\frac{43}{3} \\right\\rfloor = 14 \\) (since 43 divided by 3 is 14 with a remainder of 1)\n\n2. **Determine the number of bags sold:**\n   - Bags given away: 4\n   - Bags sold: \\( 14 - 4 = 10 \\)\n\n3. **Subtract 8 from the number of bags sold:**\n   - \\( 10 - 8 = 2 \\)\n\n4. **Subtract 2 from the result:**\n   - \\( 2 - 2 = 0 \\)\n\n5. **Multiply the result by 6:**\n   - \\( 0 \\times 6 = 0 \\)\n\n6. **Add 15 to the result:**\n   - \\( 0 + 15 = 15 \\)\n\n7. **Multiply the result by 8:**\n   - \\( 15 \\times 8 = 120 \\)\n\n8. **Multiply the result by 4:**\n   - \\( 120 \\times 4 = 480 \\)\n\n9. **Subtract",
+     "said": 9,
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "20270101-23",
+   "text": "A ticket costs 8 pounds. A family buys 2 tickets and pays with 4 twenty-pound notes. How much change do they get, in pounds? Then add 12 to that. Then add 3 to that. Then add 22 to that. Then multiply that by 3. Then take away 8 from that. Then take away 183 from that. Then multiply that by 3. Then take away 290 from that. What is the answer now?",
+   "answer": 46,
+   "champion": {
+    "reply": "First, calculate the total cost of the tickets: 2 tickets * 8 pounds/ticket = 16 pounds.\n\nThe family pays with 4 twenty-pound notes, which is 4 * 20 = 80 pounds.\n\nThe change they receive is 80 pounds - 16 pounds = 64 pounds.\n\nNow, add 12 to that: 64 + 12 = 76.\n\nThen add 3 to that: 76 + 3 = 79.\n\nThen add 22 to that: 79 + 22 = 101.\n\nNow, multiply that by 3: 101 * 3 = 303.\n\nThen take away 8 from that: 303 - 8 = 295.\n\nThen take away 183 from that: 295 - 183 = 112.\n\nThen multiply that by 3: 112 * 3 = 336.\n\nFinally, take away 290 from that: 336 - 290 = 46.\n\nANSWER: 46",
+    "said": 46,
+    "right": true
+   },
+   "challengers": [
+    {
+     "who": "kar-7b",
+     "reply": "Let's break down the problem step by step:\n\n1. **Calculate the total cost of the tickets:**\n   - Each ticket costs 8 pounds.\n   - The family buys 2 tickets.\n   - Total cost = 2 tickets * 8 pounds/ticket = 16 pounds.\n\n2. **Calculate the amount paid:**\n   - The family pays with 4 twenty-pound notes.\n   - Total amount paid = 4 * 20 pounds = 80 pounds.\n\n3. **Calculate the change received:**\n   - Change received = Total amount paid - Total cost = 80 pounds - 16 pounds = 64 pounds.\n\n4. **Add 12 to the change:**\n   - 64 pounds + 12 pounds = 76 pounds.\n\n5. **Add 3 to the result:**\n   - 76 pounds + 3 pounds = 79 pounds.\n\n6. **Add 22 to the result:**\n   - 79 pounds + 22 pounds = 101 pounds.\n\n7. **Multiply the result by 3:**\n   - 101 pounds * 3 = 303 pounds.\n\n8. **Subtract 8 from the result:**\n   - 303 pounds - 8 pounds = 295 pounds.\n\n9. **Subtract 183 from the result:**\n   - 295",
+     "said": 295,
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "20270101-24",
+   "text": "A rectangle is 7 cm long and 16 cm wide. A square with sides of 3 cm is cut out of it. What is the area left, in square cm? Then take away 12 from that. Then take away 74 from that. Then add 3 to that. Then add 47 to that. Then multiply that by 9. Then take away 415 from that. Then add 13 to that. Then add 13 to that. What is the answer now?",
+   "answer": 214,
+   "champion": {
+    "reply": "First, calculate the area of the rectangle: \\(7 \\, \\text{cm} \\times 16 \\, \\text{cm} = 112 \\, \\text{cm}^2\\).\n\nNext, calculate the area of the square: \\(3 \\, \\text{cm} \\times 3 \\, \\text{cm} = 9 \\, \\text{cm}^2\\).\n\nSubtract the area of the square from the area of the rectangle: \\(112 \\, \\text{cm}^2 - 9 \\, \\text{cm}^2 = 103 \\, \\text{cm}^2\\).\n\nThen, subtract 12 from 103: \\(103 - 12 = 91\\).\n\nNext, subtract 74 from 91: \\(91 - 74 = 17\\).\n\nThen, add 3 to 17: \\(17 + 3 = 20\\).\n\nNext, add 47 to 20: \\(20 + 47 = 67\\).\n\nThen, multiply 67 by 9: \\(67 \\times 9 = 603\\).\n\nNext, subtract 415 from 603: \\(603 - 415 = 188\\).\n\nThen, add 13 to",
+    "said": 13,
+    "right": false
+   },
+   "challengers": [
+    {
+     "who": "kar-7b",
+     "reply": "Let's break down the problem step by step.\n\n1. **Calculate the area of the rectangle:**\n   \\[\n   \\text{Area of the rectangle} = \\text{length} \\times \\text{width} = 7 \\, \\text{cm} \\times 16 \\, \\text{cm} = 112 \\, \\text{cm}^2\n   \\]\n\n2. **Calculate the area of the square:**\n   \\[\n   \\text{Area of the square} = \\text{side} \\times \\text{side} = 3 \\, \\text{cm} \\times 3 \\, \\text{cm} = 9 \\, \\text{cm}^2\n   \\]\n\n3. **Calculate the area left after cutting out the square:**\n   \\[\n   \\text{Area left} = \\text{Area of the rectangle} - \\text{Area of the square} = 112 \\, \\text{cm}^2 - 9 \\, \\text{cm}^2 = 103 \\, \\text{cm}^2\n   \\]\n\n4. **Subtract 12 from the area left:**\n   \\[\n   103 \\, \\text{cm}^2 - 12 = 91\n   \\]\n\n5. **Subtract 74 from the result:",
+     "said": 74,
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "20270101-25",
+   "text": "24 apples are shared equally among 3 children. Each child then eats 6 of their apples. How many apples does each child have left? Then multiply that by 2. Then add 29 to that. Then add 7 to that. Then multiply that by 2. Then take away 3 from that. Then multiply that by 5. Then multiply that by 6. Then take away 603 from that. What is the answer now?",
+   "answer": 1707,
+   "champion": {
+    "reply": "First, we divide the 24 apples equally among the 3 children: \n24 / 3 = 8 apples per child.\n\nEach child eats 6 of their apples:\n8 - 6 = 2 apples left per child.\n\nNow, we multiply that by 2:\n2 * 2 = 4.\n\nThen we add 29 to that:\n4 + 29 = 33.\n\nNext, we add 7 to that:\n33 + 7 = 40.\n\nThen we multiply that by 2:\n40 * 2 = 80.\n\nThen we take away 3 from that:\n80 - 3 = 77.\n\nNext, we multiply that by 5:\n77 * 5 = 385.\n\nThen we multiply that by 6:\n385 * 6 = 2310.\n\nFinally, we take away 603 from that:\n2310 - 603 = 1707.\n\nANSWER: 1707",
+    "said": 1707,
+    "right": true
+   },
+   "challengers": [
+    {
+     "who": "kar-7b",
+     "reply": "Let's break down the problem step by step:\n\n1. **24 apples are shared equally among 3 children.**\n   - Each child gets \\( \\frac{24}{3} = 8 \\) apples.\n\n2. **Each child then eats 6 of their apples.**\n   - Each child has \\( 8 - 6 = 2 \\) apples left.\n\n3. **Then multiply that by 2.**\n   - \\( 2 \\times 2 = 4 \\).\n\n4. **Then add 29 to that.**\n   - \\( 4 + 29 = 33 \\).\n\n5. **Then add 7 to that.**\n   - \\( 33 + 7 = 40 \\).\n\n6. **Then multiply that by 2.**\n   - \\( 40 \\times 2 = 80 \\).\n\n7. **Then take away 3 from that.**\n   - \\( 80 - 3 = 77 \\).\n\n8. **Then multiply that by 5.**\n   - \\( 77 \\times 5 = 385 \\).\n\n9. **Then multiply that by 6.**\n   - \\( 385 \\times 6 = 2310 \\).\n\n10. **Then take away 603 from that.**\n    - \\( 2310 - 603 = 1",
+     "said": 1,
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "20270101-26",
+   "text": "24 apples are shared equally among 4 children. Each child then eats 6 of their apples. How many apples does each child have left? Then multiply that by 5. Then multiply that by 3. Then add 57 to that. Then multiply that by 7. Then take away 136 from that. Then take away 53 from that. Then take away 98 from that. Then multiply that by 9. What is the answer now?",
+   "answer": 1008,
+   "champion": {
+    "reply": "First, we determine how many apples each child gets initially by dividing 24 apples by 4 children:\n24 / 4 = 6 apples per child.\n\nEach child then eats 6 of their apples, leaving them with:\n6 - 6 = 0 apples per child.\n\nSince each child ends up with 0 apples, we proceed with 0 for the rest of the operations.\n\n1. Multiply by 5: 0 * 5 = 0\n2. Multiply by 3: 0 * 3 = 0\n3. Add 57: 0 + 57 = 57\n4. Multiply by 7: 57 * 7 = 399\n5. Subtract 136: 399 - 136 = 263\n6. Subtract 53: 263 - 53 = 210\n7. Subtract 98: 210 - 98 = 112\n8. Multiply by 9: 112 * 9 = 1008\n\nThe answer is 1008. \n\nANSWER: 1008",
+    "said": 1008,
+    "right": true
+   },
+   "challengers": [
+    {
+     "who": "kar-7b",
+     "reply": "Let's break down the problem step by step:\n\n1. **24 apples are shared equally among 4 children.**\n   - Each child gets \\( \\frac{24}{4} = 6 \\) apples.\n\n2. **Each child then eats 6 of their apples.**\n   - Each child has \\( 6 - 6 = 0 \\) apples left.\n\n3. **Then multiply that by 5.**\n   - \\( 0 \\times 5 = 0 \\)\n\n4. **Then multiply that by 3.**\n   - \\( 0 \\times 3 = 0 \\)\n\n5. **Then add 57 to that.**\n   - \\( 0 + 57 = 57 \\)\n\n6. **Then multiply that by 7.**\n   - \\( 57 \\times 7 = 399 \\)\n\n7. **Then take away 136 from that.**\n   - \\( 399 - 136 = 263 \\)\n\n8. **Then take away 53 from that.**\n   - \\( 263 - 53 = 210 \\)\n\n9. **Then take away 98 from that.**\n   - \\( 210 - 98 = 112 \\)\n\n10. **Then multiply that by 9.**\n    - \\( 112 \\times",
+     "said": 112,
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "20270101-27",
+   "text": "63 apples are shared equally among 7 children. Each child then eats 9 of their apples. How many apples does each child have left? Then multiply that by 2. Then multiply that by 8. Then multiply that by 2. Then add 52 to that. Then take away 13 from that. Then add 30 to that. Then take away 24 from that. Then take away 3 from that. What is the answer now?",
+   "answer": 42,
+   "champion": {
+    "reply": "First, we determine how many apples each child gets when 63 apples are shared equally among 7 children. We perform the division:\n\n\\[ 63 \\div 7 = 9 \\]\n\nEach child gets 9 apples. Next, each child eats 9 apples, so the number of apples each child has left is:\n\n\\[ 9 - 9 = 0 \\]\n\nWe then multiply this result by 2:\n\n\\[ 0 \\times 2 = 0 \\]\n\nNext, we multiply that result by 8:\n\n\\[ 0 \\times 8 = 0 \\]\n\nThen, we multiply that result by 2:\n\n\\[ 0 \\times 2 = 0 \\]\n\nNext, we add 52 to that result:\n\n\\[ 0 + 52 = 52 \\]\n\nThen, we take away 13 from that result:\n\n\\[ 52 - 13 = 39 \\]\n\nNext, we add 30 to that result:\n\n\\[ 39 + 30 = 69 \\]\n\nThen, we take away 24 from that result:\n\n\\[ 69 - 24 = 45 \\]\n\nFinally, we take away 3 from that result:\n\n\\[ 45 - 3 = 42 \\]\n\nTherefore, the answer is 42. \n\nANSWER: 42",
+    "said": 42,
+    "right": true
+   },
+   "challengers": [
+    {
+     "who": "kar-7b",
+     "reply": "Let's break down the problem step by step:\n\n1. **Shared apples equally among 7 children:**\n   \\[\n   \\frac{63}{7} = 9 \\text{ apples per child}\n   \\]\n\n2. **Each child eats 9 apples:**\n   \\[\n   9 - 9 = 0 \\text{ apples per child}\n   \\]\n\n3. **Multiply that by 2:**\n   \\[\n   0 \\times 2 = 0\n   \\]\n\n4. **Multiply that by 8:**\n   \\[\n   0 \\times 8 = 0\n   \\]\n\n5. **Multiply that by 2:**\n   \\[\n   0 \\times 2 = 0\n   \\]\n\n6. **Add 52 to that:**\n   \\[\n   0 + 52 = 52\n   \\]\n\n7. **Take away 13 from that:**\n   \\[\n   52 - 13 = 39\n   \\]\n\n8. **Add 30 to that:**\n   \\[\n   39 + 30 = 69\n   \\]\n\n9. **Take away 24 from that:**\n   \\[\n   69 - 24 = 45\n   \\]\n\n10. **Take away 3 from that:**\n    \\[\n    4",
+     "said": 4,
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "20270101-28",
+   "text": "A rectangle is 15 cm long and 9 cm wide. A square with sides of 4 cm is cut out of it. What is the area left, in square cm? Then add 6 to that. Then take away 109 from that. Then take away 13 from that. Then add 48 to that. Then take away 20 from that. Then take away 6 from that. Then add 60 to that. Then multiply that by 9. What is the answer now?",
+   "answer": 765,
+   "champion": {
+    "reply": "First, calculate the area of the rectangle: \\(15 \\, \\text{cm} \\times 9 \\, \\text{cm} = 135 \\, \\text{cm}^2\\).\n\nNext, calculate the area of the square: \\(4 \\, \\text{cm} \\times 4 \\, \\text{cm} = 16 \\, \\text{cm}^2\\).\n\nSubtract the area of the square from the area of the rectangle: \\(135 \\, \\text{cm}^2 - 16 \\, \\text{cm}^2 = 119 \\, \\text{cm}^2\\).\n\nAdd 6 to that: \\(119 + 6 = 125\\).\n\nSubtract 109 from that: \\(125 - 109 = 16\\).\n\nSubtract 13 from that: \\(16 - 13 = 3\\).\n\nAdd 48 to that: \\(3 + 48 = 51\\).\n\nSubtract 20 from that: \\(51 - 20 = 31\\).\n\nSubtract 6 from that: \\(31 - 6 = 25\\).\n\nAdd 60 to that: \\(25 + 60 = 85\\).\n\nMultiply that by 9: \\(85 \\times",
+    "said": 85,
+    "right": false
+   },
+   "challengers": [
+    {
+     "who": "kar-7b",
+     "reply": "Let's break down the problem step by step.\n\n1. **Calculate the area of the rectangle:**\n   \\[\n   \\text{Area of the rectangle} = \\text{length} \\times \\text{width} = 15 \\, \\text{cm} \\times 9 \\, \\text{cm} = 135 \\, \\text{cm}^2\n   \\]\n\n2. **Calculate the area of the square:**\n   \\[\n   \\text{Area of the square} = \\text{side} \\times \\text{side} = 4 \\, \\text{cm} \\times 4 \\, \\text{cm} = 16 \\, \\text{cm}^2\n   \\]\n\n3. **Calculate the area left after cutting out the square:**\n   \\[\n   \\text{Area left} = \\text{Area of the rectangle} - \\text{Area of the square} = 135 \\, \\text{cm}^2 - 16 \\, \\text{cm}^2 = 119 \\, \\text{cm}^2\n   \\]\n\n4. **Add 6 to the area left:**\n   \\[\n   119 \\, \\text{cm}^2 + 6 = 125\n   \\]\n\n5. **Subtract 109 from the result",
+     "said": 109,
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "20270101-29",
+   "text": "What is (380 - 99) times 7? Then take away 880 from that. Then multiply that by 2. Then take away 407 from that. Then multiply that by 2. Then take away 216 from that. Then add 56 to that. Then take away 29 from that. Then multiply that by 3. What is the answer now?",
+   "answer": 10035,
+   "champion": {
+    "reply": "First, we solve the expression step by step:\n\n1. Calculate \\(380 - 99\\):\n   \\[\n   380 - 99 = 281\n   \\]\n\n2. Multiply the result by 7:\n   \\[\n   281 \\times 7 = 1967\n   \\]\n\n3. Subtract 880 from the result:\n   \\[\n   1967 - 880 = 1087\n   \\]\n\n4. Multiply the result by 2:\n   \\[\n   1087 \\times 2 = 2174\n   \\]\n\n5. Subtract 407 from the result:\n   \\[\n   2174 - 407 = 1767\n   \\]\n\n6. Multiply the result by 2:\n   \\[\n   1767 \\times 2 = 3534\n   \\]\n\n7. Subtract 216 from the result:\n   \\[\n   3534 - 216 = 3318\n   \\]\n\n8. Add 56 to the result:\n   \\[\n   3318 + 56 = 3374\n   \\]\n\n9. Subtract 29 from the result:\n   \\[\n   3374 - 29",
+    "said": 29,
+    "right": false
+   },
+   "challengers": [
+    {
+     "who": "kar-7b",
+     "reply": "Let's break down the problem step by step:\n\n1. Calculate \\(380 - 99\\):\n   \\[\n   380 - 99 = 281\n   \\]\n\n2. Multiply the result by 7:\n   \\[\n   281 \\times 7 = 1967\n   \\]\n\n3. Subtract 880 from the result:\n   \\[\n   1967 - 880 = 1087\n   \\]\n\n4. Multiply the result by 2:\n   \\[\n   1087 \\times 2 = 2174\n   \\]\n\n5. Subtract 407 from the result:\n   \\[\n   2174 - 407 = 1767\n   \\]\n\n6. Multiply the result by 2:\n   \\[\n   1767 \\times 2 = 3534\n   \\]\n\n7. Subtract 216 from the result:\n   \\[\n   3534 - 216 = 3318\n   \\]\n\n8. Add 56 to the result:\n   \\[\n   3318 + 56 = 3374\n   \\]\n\n9. Subtract 29 from the result:\n   \\[\n   3374 - 29",
+     "said": 29,
+     "right": false
+    }
+   ]
+  },
+  {
+   "id": "20270101-30",
+   "text": "A ticket costs 13 pounds. A family buys 5 tickets and pays with 6 twenty-pound notes. How much change do they get, in pounds? Then multiply that by 5. Then add 29 to that. Then add 51 to that. Then add 23 to that. Then take away 369 from that. Then multiply that by 8. Then multiply that by 3. Then take away 182 from that. What is the answer now?",
+   "answer": 34,
+   "champion": {
+    "reply": "First, calculate the total cost of the tickets: 5 tickets * 13 pounds/ticket = 65 pounds.\n\nNext, calculate the total amount paid: 6 notes * 20 pounds/note = 120 pounds.\n\nThen, calculate the change received: 120 pounds - 65 pounds = 55 pounds.\n\nNow, multiply the change by 5: 55 pounds * 5 = 275 pounds.\n\nAdd 29 to that: 275 pounds + 29 pounds = 304 pounds.\n\nAdd 51 to that: 304 pounds + 51 pounds = 355 pounds.\n\nAdd 23 to that: 355 pounds + 23 pounds = 378 pounds.\n\nSubtract 369 from that: 378 pounds - 369 pounds = 9 pounds.\n\nMultiply that by 8: 9 pounds * 8 = 72 pounds.\n\nMultiply that by 3: 72 pounds * 3 = 216 pounds.\n\nFinally, subtract 182 from that: 216 pounds - 182 pounds = 34 pounds.\n\nANSWER: 34",
+    "said": 34,
+    "right": true
+   },
+   "challengers": [
+    {
+     "who": "kar-7b",
+     "reply": "Let's break down the problem step by step:\n\n1. **Calculate the total cost of the tickets:**\n   - Each ticket costs 13 pounds.\n   - The family buys 5 tickets.\n   - Total cost = 13 * 5 = 65 pounds.\n\n2. **Calculate the total amount paid:**\n   - The family pays with 6 twenty-pound notes.\n   - Total amount paid = 6 * 20 = 120 pounds.\n\n3. **Calculate the change received:**\n   - Change received = Total amount paid - Total cost = 120 - 65 = 55 pounds.\n\n4. **Multiply the change by 5:**\n   - 55 * 5 = 275.\n\n5. **Add 29 to the result:**\n   - 275 + 29 = 304.\n\n6. **Add 51 to the result:**\n   - 304 + 51 = 355.\n\n7. **Add 23 to the result:**\n   - 355 + 23 = 378.\n\n8. **Subtract 369 from the result:**\n   - 378 - 369 = 9.\n\n9. **Multiply the result by 8:**\n   - 9 * 8 = 72.\n\n10. **Multiply",
+     "said": 10,
+     "right": false
+    }
+   ]
+  }
+ ],
+ "nAsked": 30,
+ "partial": false,
+ "stoppedBy": "done",
+ "status": "all 30 problems answered",
+ "championRight": 20,
+ "alpha": 0.03125,
+ "verdicts": [
+  {
+   "who": "kar-7b",
+   "keep": false,
+   "wins": 0,
+   "losses": 19,
+   "ties": 11,
+   "championRight": 20,
+   "challengerRight": 1,
+   "p": 1,
+   "why": "the challenger won 0 and lost 19 of the problems where they differed: not better"
+  }
+ ],
+ "verdict": {
+  "keep": false,
+  "why": "kar-7b: the challenger won 0 and lost 19 of the problems where they differed: not better"
+ },
+ "finished": "2027-01-01T06:00:39.544Z"
+}
